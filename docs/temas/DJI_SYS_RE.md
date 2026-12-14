@@ -41,7 +41,7 @@ Imports/strings confirman que `dji_sys` **registra y ejecuta** el servicio de re
 
 ### 3.1 USB / Comunicación
 - `init_libusb`, `usbsocket_create_handle`, `usbsocket_init`, `usbsocket_is_conn`, `usbsocket_send`, `libusb.so`.
-- **Interpretación:** `dji_sys` habla USB directamente (probablemente el canal hacia la cámara/the third-party framework o el puerto de debug).
+- **Interpretación:** `dji_sys` habla USB directamente (probablemente el canal hacia la cámara/ThirdParty o el puerto de debug).
 
 ### 3.2 GPS / DUSS HAL / TEE
 - `duss_hal_attach_gps`, `duss_hal_detach_gps`, `duss_hal_gps_get_gnss_sv_status`, `duss_hal_gps_get_location`, `duss_hal_gps_get_status`.
@@ -81,7 +81,7 @@ Imports/strings confirman que `dji_sys` **registra y ejecuta** el servicio de re
 4. **Auth:** Challenge-response `a100x` + verificación ECC/RSA.
 5. **Ejecución:** `popen`/`system` para comandos shell.
 
-> **Conexión con el proyecto:** Entender `dji_sys` explica **dónde vive el RCE** (`android::perfmgr`) y **cómo se comunica** (USB + sockets locales). La inyección the third-party framework probablemente requiere interactuar con este servicio o su canal USB.
+> **Conexión con el proyecto:** Entender `dji_sys` explica **dónde vive el RCE** (`android::perfmgr`) y **cómo se comunica** (USB + sockets locales). La inyección ThirdParty probablemente requiere interactuar con este servicio o su canal USB.
 
 ---
 

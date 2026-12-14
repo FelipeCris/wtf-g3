@@ -22,7 +22,7 @@
 | Prefijo | Uso | Ejemplo |
 |---|---|---|
 | `main` | Rama protegida de integración; siempre publicable. | — |
-| `research/<tema>` | Ingeniería inversa, análisis de protocolos, extracción de datos. | `research/the third-party framework-frontend-js` |
+| `research/<tema>` | Ingeniería inversa, análisis de protocolos, extracción de datos. | `research/thirdparty-frontend-js` |
 | `tools/<tema>` | Scripts, parches de `capture-kit`, clientes WS, herramientas propias. | `tools/capture-kit-fix` |
 | `docs/<tema>` | Actualizaciones puramente documentales o reorganizaciones. | `docs/roadmap-phase2` |
 | `framework/<tema>` | Desarrollo del framework propio (Pilar 4). | `framework/inject-base` |
@@ -64,7 +64,7 @@ Formato: `<tipo>(<alcance>): <descripción>`
 |---|---|---|
 | `feat` | Nueva funcionalidad, framework, scripts nuevos | `feat(inject): script de inyección USB` |
 | `fix` | Parche a `capture-kit`, bugs de parsers | `fix(capture-kit): filtrar handles libusb en master.js` |
-| `docs` | Actualización de `docs/`, README, ROADMAP | `docs(frontend): catalogar device-jobs de the third-party framework.technology` |
+| `docs` | Actualización de `docs/`, README, ROADMAP | `docs(frontend): catalogar device-jobs de thirdparty.technology` |
 | `research` | Hallazgo de ingeniería inversa, análisis binario | `research(ota): extraer rootfs 01.00.1400` |
 | `chore` | Configuración de git, hooks, limpieza | `chore(git): añadir worktree para tools` |
 | `test` | Nuevos tests o validaciones | `test(ws): prueba de get_file_list en vivo` |

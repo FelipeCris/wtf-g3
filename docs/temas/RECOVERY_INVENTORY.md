@@ -1,7 +1,7 @@
 # Inventario de Recuperación — Unidad A (`e3t_zv902`, serial `987654321ABCDEF`)
 
-> **Propósito:** Respuesta a Q1 — qué archivos de las gafas del usuario (Unidad A, post-the third-party framework)
-> se pueden recuperar ahora y qué falta. Basado en la **baseline pre-the third-party framework** inmutable
+> **Propósito:** Respuesta a Q1 — qué archivos de las gafas del usuario (Unidad A, post-ThirdParty)
+> se pueden recuperar ahora y qué falta. Basado en la **baseline pre-ThirdParty** inmutable
 > `snapshots/baseline-20261124/` (capturada 2026-11-25, FW `10.00.67.17` / `01.00.1600` / build `38460`).
 >
 > **Regla de certeza:** `✅ Confirmado` (evidencia en disco), `🟡 Hipótesis/Parcial`, `❌ Descartado`.

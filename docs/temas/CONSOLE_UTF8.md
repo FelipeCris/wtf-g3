@@ -3,13 +3,13 @@
 ## 2026-12-09 — Comparación inicial
 
 - ✅ Confirmado. El diff de `experiment/console-utf8-gemini` (`bb64d23`) respecto de su base común con `main` modifica los 19 scripts del alcance. El punto de partida de `feature/console-utf8-sol` es `9fcca0d`.
-- ✅ Confirmado. Los 19 scripts de partida pasan `Parser::ParseFile` en Windows PowerShell 5.1. `framework/install/install-the third-party framework.ps1` es el único que ya tiene BOM. Los caracteres fuera de ASCII están en comentarios.
+- ✅ Confirmado. Los 19 scripts de partida pasan `Parser::ParseFile` en Windows PowerShell 5.1. `framework/install/install-thirdparty.ps1` es el único que ya tiene BOM. Los caracteres fuera de ASCII están en comentarios.
 - 🟡 Pendiente. Adaptar la configuración de consola y logs sobre los scripts vigentes. Para `framework/install/Test-LoaderOnHardware.ps1` el diff se limitará al bloque UTF-8 inicial. Guardar los scripts sin BOM y repetir el parseo.
 
 ## 2026-12-09 — Scripts de instalación
 
 - ✅ Confirmado. `framework/install/Test-LoaderOnHardware.ps1` solo incorpora el bloque inicial. El diff conserva sus fases, parámetros, rutas, verificación y reversión actuales.
-- ✅ Confirmado. `framework/install/install-the third-party framework.ps1` y `framework/install/uninstall-the third-party framework.ps1` también configuran UTF-8 dentro de sus tres `Start-Job`. Se retiró el BOM preexistente de `install-the third-party framework.ps1` por el formato solicitado.
+- ✅ Confirmado. `framework/install/install-thirdparty.ps1` y `framework/install/uninstall-thirdparty.ps1` también configuran UTF-8 dentro de sus tres `Start-Job`. Se retiró el BOM preexistente de `install-thirdparty.ps1` por el formato solicitado.
 - ✅ Confirmado. Los tres scripts dan `Parse OK` con Windows PowerShell 5.1.26100.10248. Los bytes son UTF-8 sin BOM y los tokens ejecutables coinciden con el parseo del texto decodificado explícitamente como UTF-8.
 
 ## 2026-12-09 — Capture kit y verificación final

@@ -12,7 +12,7 @@ un PR independiente (`contrib/g3-menu-inject-support`, desde `upstream/main` de
 LAP87/OpenDJI), con tablas por firmware elegidas en tiempo de ejecución y **fail-closed**
 (firmware desconocido → el mod se desactiva y lo registra).
 
-Reglas: clean-room (solo firmware stock DJI y código MIT de OpenDJI; nada de the third-party framework),
+Reglas: clean-room (solo firmware stock DJI y código MIT de OpenDJI; nada de ThirdParty),
 sin hardware, evidencia por afirmación (binario + firmware + offset).
 
 ## Fuentes (SHA-256 corto)
@@ -165,7 +165,7 @@ Ninguno ejecutado (no autorizado en este frente). Orden sugerido, solo lectura p
    `/data/local/tmp/wtfg3/menu-inject.log`: debe aparecer `target G3 01.00.1x00`,
    `ew_bias=…`, `late vtable patch done`. `disabled: EW verification failed` = la
    comprobación de identidad rechazó el build (correcto si no es 1400/1600 stock).
-2. Abrir el sidebar: fila **WTF-G3 / Mods** y `item ready`. Si sale
+2. Abrir el sidebar: fila **WTFG3 / Mods** y `item ready`. Si sale
    `no action-row template`, el menú principal G3 no tiene filas con
    `MxBindableMenuItemActionValue` (🟡 hipótesis: los menús definidos por
    `MxMenuDefinitionMenuItem_LoadMenuItemData @0x7acc38` crean ActionValue).

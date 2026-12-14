@@ -12,7 +12,7 @@ Rama `fix/vop-nv12-video0`, base `53cc13b`. Goggles 3 `e3t_zv902`, firmware
   El ioctl usa `kapi_fmt=2`, dos planos lineales y UV intercalado. El conversor
   BT.601 de rango limitado genera Y entre 16 y 235. La prueba anterior solo
   contaba bytes de Y distintos de cero, condición que cumple incluso el negro.
-- ✅ Divergencia verificable en el descriptor wide de `the third-party framework-analog-host`
+- ✅ Divergencia verificable en el descriptor wide de `thirdparty-analog-host`
   (`submit`, `0x108fc`–`0x10908`) frente a `framework/sdr/dji_vop_display.c`.
   El stride del tercero es 2048 B en ambos planos y UV empieza en 2 211 840 B.
   El compositor usaba 1920 B y UV empezaba en 2 073 600 B. El tamaño útil cambia
@@ -27,7 +27,7 @@ Rama `fix/vop-nv12-video0`, base `53cc13b`. Goggles 3 `e3t_zv902`, firmware
 
 ✅ Evidencia local en `captures/full-dump-20261204-160932/system/lib64/libduml_hal.so`
 (Build ID `444eb131dc95f2d66da2092fb5b49c3b`) y en
-`captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/libexec/the third-party framework-analog-host`.
+`captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/libexec/thirdparty-analog-host`.
 Ver también la configuración del plano del tercero.
 
 | Campo | Ruta anterior del compositor | Tercero wide y layout del ajuste |
@@ -64,7 +64,7 @@ Ver también la configuración del plano del tercero.
   slot según el ring existente.
 - ❌ Conversión a luma negra en el host. Se mantiene BT.601 limitado. Los
   coeficientes enteros Y, U y V son `(66,129,25)`, `(-38,-74,112)` y
-  `(112,-94,-18)`, con dithe third-party framework 256 y offsets 16, 128 y 128. Los casos con
+  `(112,-94,-18)`, con dithirdparty 256 y offsets 16, 128 y 128. Los casos con
   color comprueban negro `(16,128,128)`, blanco `(235,128,128)`, rojo
   `(82,90,240)`, verde `(144,54,34)` y azul `(41,240,110)`. Una lectura
   incorrecta de UV puede teñir la imagen. Las muestras del marco y la barra

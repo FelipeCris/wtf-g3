@@ -9,7 +9,7 @@
 
 - Pedido original: "instrucciones para crear y aprovechar un plugin analógico en OpenDJI".
 - **Pivote (2026-12-08):** OpenDJI cerró nuestros PRs por política de procedencia
-  (no acepta material decompilado de firmware propietario ni referencias a the third-party framework).
+  (no acepta material decompilado de firmware propietario ni referencias a ThirdParty).
   Por tanto el entregable **ya no es para subir a OpenDJI**: es **documentación interna**
   para `visualRea` (y, si acaso, base para re-derivación black-box por terceros).
 - Dato útil de upstream: `@MacieGx` (OpenDJI) confirmó que trabaja en una **fila ANALOG en
@@ -18,17 +18,17 @@
 
 ## Estado (qué hay confirmado)
 
-- Confirmado — **Ruta the third-party framework del analógico** (la nuestra, resuelta): gate S2 del
+- Confirmado — **Ruta ThirdParty del analógico** (la nuestra, resuelta): gate S2 del
   `libanalog_loader.so` (admit `runtime-38460.admit`, `.s2.lock` 0600, `.state` AVSTATE1
   sembrado, módem `za530_pro` vía `pigeon_current_type`). Ver
   `docs/temas/RE_PLUGIN_ANALOG_VIDEO.md`, `SESION_GAFAS_20261204.md` (Pasos 28c-32) y
-  memoria `analog-video-gate-s2-loader`. Ya integrado en `install-the third-party framework.ps1 -IncludeAnalog`.
+  memoria `analog-video-gate-s2-loader`. Ya integrado en `install-thirdparty.ps1 -IncludeAnalog`.
 - Confirmado — **Ruta OpenDJI del analógico** (MIT, de ellos): `sdr/s2_sdr_daemon.c`
   (bringup del die Sparrow2 + `fm_cvbs_demod` + IPC `analog.cmd`/`analog.status`) y
   `mods/mods/analog-menu/`. Clon solo-lectura en `REA-QWEN/work/ext/opendji/`.
 - Pendiente — un documento que explique, de forma **propia e interna**, cómo **crear y
   aprovechar** un plugin/menú analógico en G3 contrastando las dos rutas (stock
-  `dji_sdrs_agent`+`za530_pro` vs bringup del die), sin binarios de the third-party framework.
+  `dji_sdrs_agent`+`za530_pro` vs bringup del die), sin binarios de ThirdParty.
 
 ## Entregable esperado
 
@@ -42,7 +42,7 @@ Un markdown en `docs/temas/` (p.ej. `ANALOGICO_PLUGIN_G3.md`) que cubra:
 ## Reglas (contrato de delegación)
 
 - **Clean-room:** solo firmware stock DJI + código MIT de OpenDJI; **nada de binarios de
-  the third-party framework**. El dump `captures/full-dump-20261204-160932/` tiene mod -> contrastar con
+  ThirdParty**. El dump `captures/full-dump-20261204-160932/` tiene mod -> contrastar con
   `snapshots/baseline-20261124/` o la OTA `REA-QWEN/work/ota_rootfs/01.00.1400/`.
 - **Cero hardware**, cero secretos/seriales/usuario/IP. Escribir solo en `docs/temas/`.
 - **Commits incrementales** + bitácora propia; `git add` con rutas explícitas, `commit -F`.
@@ -58,13 +58,13 @@ crear y aprovechar un plugin/menu de VIDEO ANALOGICO en DJI Goggles 3 (e3t_zv902
 SESION_GAFAS_20261204.md (Pasos 28c-32), y el clon MIT de OpenDJI en REA-QWEN/work/ext/opendji/
 (sdr/s2_sdr_daemon.c, mods/mods/analog-menu/, findings/sdr/). Compara las dos rutas:
 (A) usar el agente SDR stock + perfil de modem za530_pro (pigeon_current_type) - ruta tipo
-the third-party framework; (B) bringup del die Sparrow2 + fm_cvbs_demod (ruta OpenDJI). Describe como un menu
+ThirdParty; (B) bringup del die Sparrow2 + fm_cvbs_demod (ruta OpenDJI). Describe como un menu
 anade la entrada "Analog" y dispara la ruta via IPC/estado. Reglas DURAS: clean-room (solo
-firmware stock + MIT OpenDJI, NADA de binarios/formatos de the third-party framework; contrasta con
+firmware stock + MIT OpenDJI, NADA de binarios/formatos de ThirdParty; contrasta con
 snapshots/baseline-20261124, no con el dump modificado), cero hardware, cero
 secretos/seriales/usuario/IP, escribir solo en docs/temas/, commits incrementales con
 bitacora propia (git add explicito + commit -F). Marca evidencia. Al terminar: lista de
-archivos, que quedo sin verificar y que excluiste por ser de the third-party framework.
+archivos, que quedo sin verificar y que excluiste por ser de ThirdParty.
 ```
 
 ## Commits

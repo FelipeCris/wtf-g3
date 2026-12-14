@@ -6,26 +6,26 @@
 > (hipótesis/dominio, sin verificar) · `❌` (descartado).
 >
 > **Aviso de alcance:** casi todo aquí es `🟡`. NO hemos reversado el subsistema de transmisión
-> (ni de las G3 ni de las V2). Es un target distinto y mucho más grande que the third-party framework.
+> (ni de las G3 ni de las V2). Es un target distinto y mucho más grande que ThirdParty.
 
 ## 0. La pregunta
 Si entendiéramos cómo las Goggles 3 se enlazan con las unidades aéreas **O4**, ¿podríamos trasladar
 esa funcionalidad a unas **DJI FPV Goggles V2** (declaradas obsoletas)?
 
 ## 1. Qué dice la evidencia local `✅` (pero acotada)
-El dump que tenemos es la capa **Android/Linux (the third-party framework)** de las G3. Un `grep` del árbol de the third-party framework por
+El dump que tenemos es la capa **Android/Linux (ThirdParty)** de las G3. Un `grep` del árbol de ThirdParty por
 `ocusync|o3|o4|air-unit|baseband|rf|…` **no revela el enlace digital O4**: solo aparece el path
-**analógico** (`lib/plugins/analog-video/`, `libexec/the third-party framework-analog-host`) y plumbing propio de the third-party framework
+**analógico** (`lib/plugins/analog-video/`, `libexec/thirdparty-analog-host`) y plumbing propio de ThirdParty
 (`run/bulk-routing.json`, `duss-routing-overlay.json`); el resto son falsos positivos (nombres de
 fuentes `ARDU_*`). ⇒ `✅` **el enlace digital O4 NO vive en la capa que reversamos**: lo maneja el
 **firmware stock de DJI / un SoC de banda base aparte**. Reversarlo sería otro proyecto (DSP/RF),
-no una continuación de la RE de the third-party framework.
+no una continuación de la RE de ThirdParty.
 
 `✅` **Primera pista concreta del subsistema RF (del RE de analog-video):** el `libanalog_loader.so`
 sube firmware a un **SoC módem** en `/vendor/modem_firmware/sparrow2/za530_pro/` (`ap/cp/dsp/l1c/scp.img`,
 `/dev/.pigeon_bringup_done` → codename "pigeon"). Es el módem del path **analógico**; falta confirmar
 🟡 si el enlace **digital O4** usa el mismo SoC u otro. Pero ya sabemos **dónde empezar a mirar** y que el
-firmware del módem vive en `/vendor` (fuera del dump de the third-party framework). Ver `RE_PLUGIN_ANALOG_VIDEO.md`.
+firmware del módem vive en `/vendor` (fuera del dump de ThirdParty). Ver `RE_PLUGIN_ANALOG_VIDEO.md`.
 
 ## 2. El principio: la compatibilidad la decide la *generación de radio*, no el "modelo" `🟡`
 "Generación de gafas" (V2 / Integra / Goggles 2 / G3) es una frontera de **producto**. Quién-habla-con
@@ -60,7 +60,7 @@ si la brecha es hw o sw.
 
 ## 5. Plan de diagnóstico (si algún día se retoma)
 1. Identificar el **chip/firmware de transmisión** de las G3 (qué SoC de banda base, qué expone, dónde
-   vive su firmware) — target nuevo, fuera del dump de the third-party framework.
+   vive su firmware) — target nuevo, fuera del dump de ThirdParty.
 2. Identificar el equivalente en las **V2**.
 3. Determinar la **generación de transmisión** que soporta el silicio de cada una (O3-class vs O4-class).
 4. Comparar el resto del pipeline (códec de vídeo, resolución/fps, panel, latencia).
@@ -68,6 +68,6 @@ si la brecha es hw o sw.
 
 ## 6. Notas
 - Legítimo: son equipos propios; interoperabilidad/reparación de un aparato obsoleto.
-- Esfuerzo: **grande**, y de naturaleza distinta (RF/baseband/DSP), no una continuación de la RE de the third-party framework.
+- Esfuerzo: **grande**, y de naturaleza distinta (RF/baseband/DSP), no una continuación de la RE de ThirdParty.
 - Mi conocimiento de los modelos DJI tiene fecha de corte; las matrices de compatibilidad exactas
   cambian con firmware. El valor de esta nota es el **principio**, no afirmar una matriz concreta.

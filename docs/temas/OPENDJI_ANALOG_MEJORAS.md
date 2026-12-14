@@ -1,7 +1,7 @@
 # Mejoras al Analógico de OpenDJI — Investigación Clean-Room y Aportes (`G3` / `ZV902`)
 
 > **Inicio:** 2026-12-07 · **Estado:** ✅ **PR #6 ENVIADO** (https://github.com/LAP87/OpenDJI/pull/6)  
-> **Política:** 100 % *clean-room* sobre firmware stock DJI (`01.00.1400` OTA + `01.00.1600` / `38460` baseline/dump de `/system` inmutable) y código MIT original. **Cero** binarios, código ni formatos propietarios de the third-party framework. **Cero** acciones contra hardware físico.  
+> **Política:** 100 % *clean-room* sobre firmware stock DJI (`01.00.1400` OTA + `01.00.1600` / `38460` baseline/dump de `/system` inmutable) y código MIT original. **Cero** binarios, código ni formatos propietarios de ThirdParty. **Cero** acciones contra hardware físico.  
 > **PRs enviados a OpenDJI:** https://github.com/LAP87/OpenDJI/pull/3 (7 commits base) · https://github.com/LAP87/OpenDJI/pull/6 (5 commits analógico v2 + VOP hardware + paridad `1400≡1600`).
 
 ---
@@ -65,7 +65,7 @@ Tras comparar nuestra RE de `analog-video` (`RE_PLUGIN_ANALOG_VIDEO.md`) contra 
   4. **`❌ Descartado`:** que los distintos SHA-256 de `za530_pro`/`za530_lite`/`wa521`/`wa520` entre `1400` y `1600` impliquen cambios de código (es 100 % re-cifrado `TBIE` con nonce nuevo).
 
 ### Paso 3 (2026-12-07 10:19 COT) — ✅ Cierre del Frente B: RE *Clean-Room* del Plano Hardware DUSS/VOP (`/dev/dji_display` + `/dev/ion` + `libduml_hal.so`)
-- **Evidencia (100 % stock DJI, cero binarios de the third-party framework):**
+- **Evidencia (100 % stock DJI, cero binarios de ThirdParty):**
   - Decompilación Ghidra (`DECOMPILE_OK`, `REA-QWEN/work/ghidra-projects/DUML_HAL`) de `/system/lib64/libduml_hal.so`, `libOmxDispSink.so`, `libOmxDuss.so`, `libduml_fb.so` y `test_disp` (FW `01.00.1600`/`38460`).
   - Políticas SELinux stock: `system/etc/selinux/plat_sepolicy.cil`, `plat_file_contexts`, `vendor/etc/selinux/vendor_sepolicy.cil`.
   - Topología de planos stock: `/system/etc/gui/zv90x_{gui,ar}_disp.json`.

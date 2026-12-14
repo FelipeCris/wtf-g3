@@ -78,7 +78,7 @@ defecto), `za530_lite`, `wa140` (Mini 4 Pro), `wm1695` (O3), `wa020`, `wa030`, `
 ### B. Stack ALT del tercero (vídeo analógico FM, build DJI 2024‑12‑11)
 
 Cuatro imágenes que el framework de terceros carga en RAM para activar CVBS. Capturadas en claro
-de `/tmp/g3-analog-the third-party framework/session/` durante una sesión. **Son el perfil `za530_pro` 2024‑12‑11**;
+de `/tmp/g3-analog-thirdparty/session/` durante una sesión. **Son el perfil `za530_pro` 2024‑12‑11**;
 `ap/cp/l1c` = stock de esa época (OTA 1300); **solo el `dsp` está modificado** (+122 KB).
 
 | Componente | Archivo(s) + ruta | Formato | Cifrado / plaintext | RE hecha (herramientas) | Nivel | Doc(s) | Hash (`SHA256SUMS`) |
@@ -92,16 +92,16 @@ de `/tmp/g3-analog-the third-party framework/session/` durante una sesión. **So
 
 | Componente | Archivo + ruta | Formato | Cifrado / plaintext | RE hecha | Nivel | Doc(s) | Hash |
 |---|---|---|---|---|---|---|---|
-| **Región sellada** | `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/lib/plugins/analog-video/libanalog_loader.so`, offsets `0xc400–0x1bbe38` (1,69 MiB) | Blob ChaCha20 del tercero (dentro de un ELF aarch64) | **Cifrado E2E** (entropía 8,000; sin magics `IM*H`) | ✅ análisis estructural + strings fuera de la región (`sealed patch`, `UART path`); 🟡 se infiere que contiene las 4 imágenes alt (suma ≈ 1,75 MB) + parche LK | 🟡 parcial (no se descifra; ya no es el blanco: el bringup lee las `.img` de `/vendor`) | `temas/SEALED_OBJECT_RE.md`, `temas/LK_VERIFY_BYPASS.md` H3/H4 | ELF sha256 `30f98e16…` |
+| **Región sellada** | `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/lib/plugins/analog-video/libanalog_loader.so`, offsets `0xc400–0x1bbe38` (1,69 MiB) | Blob ChaCha20 del tercero (dentro de un ELF aarch64) | **Cifrado E2E** (entropía 8,000; sin magics `IM*H`) | ✅ análisis estructural + strings fuera de la región (`sealed patch`, `UART path`); 🟡 se infiere que contiene las 4 imágenes alt (suma ≈ 1,75 MB) + parche LK | 🟡 parcial (no se descifra; ya no es el blanco: el bringup lee las `.img` de `/vendor`) | `temas/SEALED_OBJECT_RE.md`, `temas/LK_VERIFY_BYPASS.md` H3/H4 | ELF sha256 `30f98e16…` |
 
-### D. Plugins de the third-party framework (lado Android/A53, ELF aarch64)
+### D. Plugins de ThirdParty (lado Android/A53, ELF aarch64)
 
 | Componente | Archivo(s) + ruta | Formato | Cifrado / plaintext | RE hecha (herramientas) | Nivel | Doc(s) |
 |---|---|---|---|---|---|---|
-| **`libgoggles_ui.so`** | `…/full-dump-20261204-160932/.../the third-party framework/lib/plugins/goggles-ui/` | ELF ARM64, **no cifrado** | En claro | ✅ Ghidra: ~60 cmds, hooks GOT a Embedded Wizard, API `the third-party framework_gui_native_menu_register_v1` | ✅ profundo | `temas/RE_PLUGIN_GOGGLES_UI.md` |
-| **`libfont_engine.so`** | `…/the third-party framework/lib/plugins/font-engine/` | ELF ARM64, en claro | En claro | ✅ Ghidra: 16 cmds, atlas `DONF`, hooks GOT render | ✅ profundo | `temas/RE_PLUGIN_FONT_ENGINE.md` |
-| **`libanalog_video.so` / `libanalog_loader.so` / `the third-party framework-analog-host`** | `…/the third-party framework/lib/plugins/analog-video/`, `…/the third-party framework/libexec/` | ELF ARM64, en claro (salvo región sellada de loader) | En claro (loader: stripped) | ✅ Ghidra: doble rol, thunks `av_runtime_*`, despacho `the third-party framework-analog-host` | ✅ profundo (host) / 🟡 parcial (loader sellado) | `temas/RE_PLUGIN_ANALOG_VIDEO.md`, `temas/ALT_MODEM_BRINGUP.md` |
-| **core/standard/bulk/log‑tcp (pluginloaderd, ABI)** | `…/the third-party framework/lib/plugins/…`, `…/the third-party framework/bin/pluginloaderd` | ELF ARM64, en claro | En claro | ✅ Ghidra: dispatcher NDJSON, 37 verbos, firma ELF = ABI (no cripto) | ✅ profundo | `temas/RE_PLUGINLOADERD_DISPATCHER.md`, `temas/RE_ELF_SIGNATURE_FIRMA.md`, `temas/THIRD-PARTY_PLUGINS_ARQUITECTURA.md` |
+| **`libgoggles_ui.so`** | `…/full-dump-20261204-160932/.../thirdparty/lib/plugins/goggles-ui/` | ELF ARM64, **no cifrado** | En claro | ✅ Ghidra: ~60 cmds, hooks GOT a Embedded Wizard, API `thirdparty_gui_native_menu_register_v1` | ✅ profundo | `temas/RE_PLUGIN_GOGGLES_UI.md` |
+| **`libfont_engine.so`** | `…/thirdparty/lib/plugins/font-engine/` | ELF ARM64, en claro | En claro | ✅ Ghidra: 16 cmds, atlas `DONF`, hooks GOT render | ✅ profundo | `temas/RE_PLUGIN_FONT_ENGINE.md` |
+| **`libanalog_video.so` / `libanalog_loader.so` / `thirdparty-analog-host`** | `…/thirdparty/lib/plugins/analog-video/`, `…/thirdparty/libexec/` | ELF ARM64, en claro (salvo región sellada de loader) | En claro (loader: stripped) | ✅ Ghidra: doble rol, thunks `av_runtime_*`, despacho `thirdparty-analog-host` | ✅ profundo (host) / 🟡 parcial (loader sellado) | `temas/RE_PLUGIN_ANALOG_VIDEO.md`, `temas/ALT_MODEM_BRINGUP.md` |
+| **core/standard/bulk/log‑tcp (pluginloaderd, ABI)** | `…/thirdparty/lib/plugins/…`, `…/thirdparty/bin/pluginloaderd` | ELF ARM64, en claro | En claro | ✅ Ghidra: dispatcher NDJSON, 37 verbos, firma ELF = ABI (no cripto) | ✅ profundo | `temas/RE_PLUGINLOADERD_DISPATCHER.md`, `temas/RE_ELF_SIGNATURE_FIRMA.md`, `temas/THIRDPARTY_PLUGINS_ARQUITECTURA.md` |
 
 ### E. Firmware oficial DJI — contenedores `IM*H` v2 (OTA / eMMC)
 
@@ -120,7 +120,7 @@ de `/tmp/g3-analog-the third-party framework/session/` durante una sesión. **So
 | **Firma PRAK (RSA‑3072)** | Firma de cabecera+payload del módem | ❌ no falsificable; se **neutraliza en RAM** (bypass #2: `mb 0x6110b1b9 0xe7` + `mb 0x6110b200 0x04`/`0x6110b201 0xe0`) | `temas/LK_VERIFY_BYPASS.md`, `temas/DSP_FIRMWARE_FORGE.md` |
 | **Keystream TBIE (dsp za530_pro)** | `stock_cipher XOR dsp_plain_real` | ✅ recuperado (entropía 7,999), válido en todo el payload salvo 130 B; habilita **forjar** un `dsp.img` propio sin la clave | `temas/DSP_FIRMWARE_FORGE.md` (breakthrough 2026‑12‑14) |
 | **Clave LOGH `.enc`** | AES‑256‑CBC de logs; clave derivada en TEE | 🟡 motor identificado; captura de clave/IV de runtime pendiente (hardware) | `temas/LOGH_ENC_PROVENIENCE_AND_INVENTORY.md` |
-| **Sobre `VARTD001` / TEE (`/dev/tee0`)** | Canal de instalación sellada de the third-party framework | 🟡 estructura documentada; interno del TEE sin abrir (fuera de alcance) | `temas/RE_INSTALADOR_SELLADO.md` |
+| **Sobre `VARTD001` / TEE (`/dev/tee0`)** | Canal de instalación sellada de ThirdParty | 🟡 estructura documentada; interno del TEE sin abrir (fuera de alcance) | `temas/RE_INSTALADOR_SELLADO.md` |
 
 ---
 

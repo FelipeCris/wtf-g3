@@ -90,7 +90,7 @@ Evidencia: descompilación Ghidra headless de `libduml_frwk.so` 1600
   dominios media.
 - **Punto clave para OpenDJI**: una librería que NO exporta attach/detach también
   se `dlopen`-ea (su constructor corre) cuando alguna entrada falla; el fallo de
-  resolución es benigno. Ese es el patrón the third-party framework.
+  resolución es benigno. Ese es el patrón ThirdParty.
 
 ### 4. `duss_sketch_initialize` — ✅ Confirmado
 
@@ -125,35 +125,35 @@ Evidencia: descompilación Ghidra headless de `libduml_frwk.so` 1600
 - `libduml_frwk.so` 1400: `analysis/1400/lib64/libduml_frwk.so` (mismas cadenas
   `ro.boot.json`/`self_lib`/mensajes, distintos offsets).
 
-### 6. Receta the third-party framework en el dispositivo real (dump 1600 con mod) — ✅ Confirmado
+### 6. Receta ThirdParty en el dispositivo real (dump 1600 con mod) — ✅ Confirmado
 
 Fuente: `captures/full-dump-20261204-160932/` (dispositivo modificado; el handoff
 lo documenta).
 
 - `/vendor/default.prop`: **+1 línea** vs stock:
-  `ro.boot.json=/vendor/lib64/the third-party framework-gui.json` (28 chars ≤31 ✓).
-- `/vendor/lib64/the third-party framework-gui.json` (218238 B) = `dji.json` stock + **exactamente una
+  `ro.boot.json=/vendor/lib64/thirdparty-gui.json` (28 chars ≤31 ✓).
+- `/vendor/lib64/thirdparty-gui.json` (218238 B) = `dji.json` stock + **exactamente una
   línea** (diff `Compare-Object` = 2 líneas): el `},` que cierra
   `process.dji_glasses` se reemplaza por
-  `,"self_lib":[{"name":"/vendor/lib64/libthe third-party framework-gui-boot-<sha256>.so"}]}`.
-- `libthe third-party framework-gui-boot-*.so` (31176 B, 55 FUNC): exporta `the third-party framework_gui_manager_prepare`,
+  `,"self_lib":[{"name":"/vendor/lib64/libthirdparty-gui-boot-<sha256>.so"}]}`.
+- `libthirdparty-gui-boot-*.so` (31176 B, 55 FUNC): exporta `thirdparty_gui_manager_prepare`,
   `log_append`, `log_appendf` + imports libc; **cero `duss_hal_attach/detach`** →
   se usa como disparador de `dlopen` (constructor), no como proveedor de símbolos.
 - **SELinux sin cambios**: `plat_property_contexts` del dump tiene catch-all
   `* → u:object_r:default_prop:s0` (ninguna entrada explícita `ro.boot.json`);
-  ningún `*_contexts` del dump menciona "the third-party framework"; el `/init` del dump (2213456 B)
+  ningún `*_contexts` del dump menciona "thirdparty"; el `/init` del dump (2213456 B)
   contiene las cadenas `/system/etc/prop.default`, `/default.prop`,
   `/vendor/default.prop`, `/vendor/build.prop` y las rutas de
   `plat/vendor_property_contexts` → init importa `/vendor/default.prop` y etiqueta
   las propiedades. `dji_glasses.rc`: servicio sin `seclabel` (dominio por
   transición automática; consistente con `dji_services` según
   `findings/mods-and-ui/mod-framework-and-bionic.md` §2.3).
-- the third-party framework además trae `libthe third-party framework-boot-prep-*.so` (2272080 B) — presuntamente el shim
+- ThirdParty además trae `libthirdparty-boot-prep-*.so` (2272080 B) — presuntamente el shim
   `LD_PRELOAD` (no analizado en este frente).
 
 ### 7. Implicaciones para el PR #3 de OpenDJI — 🟡 Diseño, pendiente de implementación
 
-- Receta mínima (patrón the third-party framework, verificado en dispositivo real):
+- Receta mínima (patrón ThirdParty, verificado en dispositivo real):
   1. Copiar `dji.json` stock → `/vendor/etc/wtfg3.json` (ruta ≤31 chars).
   2. Agregar a `process.dji_glasses`:
      `"self_lib":[{"name":"/vendor/lib64/libwtfg3_loader.so"}]`.
@@ -176,7 +176,7 @@ lo documenta).
 
 - 🟡 Verificar a nivel de política (sesearch sobre `precompiled_sepolicy` del dump)
   la regla de lectura de `default_prop` desde el dominio de `dji_glasses`
-  (empíricamente funciona: the third-party framework corre en el dispositivo).
+  (empíricamente funciona: ThirdParty corre en el dispositivo).
 - 🟡 Volcar la lógica completa de `bb_json_initialize` si el frente lo requiere.
 - 🟡 Analizar la rama `ro.boot.mode=Charger` de `dji_glasses` (0xf834).
 - ❌ Nada ejecutado en hardware aún (sin autorización).
@@ -191,7 +191,7 @@ lo documenta).
 - ✅ **Confirmado (NDK r25c `dlfcn.h:59-64`, LP64 aarch64).** En Android 9 API 28 (64-bit), `RTLD_LOCAL=0`, `RTLD_LAZY=0x1`, `RTLD_NOW=0x2`, `RTLD_NOLOAD=0x4`, `RTLD_GLOBAL=0x100`. La llamada de `libduml_frwk.so` stock `dlopen(name, 0x2)` corresponde a `RTLD_NOW | RTLD_LOCAL` en aarch64, lo que confirma que la auto-promoción a `RTLD_GLOBAL` (`dlopen(self_path, RTLD_NOW | RTLD_NOLOAD | RTLD_GLOBAL)`) es necesaria en modo `self_lib` para que los mods resuelvan `wtfg3_health_signal` con `dlsym(RTLD_DEFAULT, ...)`.
 - ✅ **Confirmado (identidades stock G3 `1400`/`1600`).** `snapshots/baseline-20261124/files/system/build.prop` y `vendor/default.prop` confirman `ro.product.device=e3t_zv902`, `ro.build.version.incremental=38460` (`01.00.1600`, `ro.dji.build.version=10.00.67.17`). `findings/root-and-security/g3-root-and-comparison.md` y `docs/02_CONOCIMIENTO_CONFIRMADO.md` confirman `32055` para `01.00.1400`. `snapshots/baseline-20261124/files/vendor/etc/file_contexts` confirma `/vendor(/.*)?` → `u:object_r:vendor_file:s0`, `/vendor/etc(/.*)?` → `u:object_r:vendor_configs_file:s0`, `/system/bin/dji_glasses` → `u:object_r:dji_services_exec:s0`.
 - ❌ **Regresiones detectadas en el borrador no confiable (`REA-QWEN/work/opendji-pr-boot-json/mods/loader/`):** no se copia a ciegas porque viola `CONTRIBUTING.md` §9 (altera la ruta compartida `LD_PRELOAD` usada en N3+G3):
-  1. `wtfg3_resolve_mods_dir()` cambiaba el fallback sin `WTF-G3_MODS_DIR` de `/vendor/wtfg3/mods` a `/vendor` también en modo `LD_PRELOAD` (cambia el comportamiento de upstream).
+  1. `wtfg3_resolve_mods_dir()` cambiaba el fallback sin `WTFG3_MODS_DIR` de `/vendor/wtfg3/mods` a `/vendor` también en modo `LD_PRELOAD` (cambia el comportamiento de upstream).
   2. `early_disabled_present()` retornaba silenciosamente antes de abrir `loader.log` y antes de `clear_runtime_flags()` también en `LD_PRELOAD` (upstream abre el log, limpia `rt-*` y registra `DISABLED present`).
   3. El comentario citaba `/vendor/lib64/wtfg3-boot.json` en lugar de `/vendor/etc/wtfg3.json` (21 chars ≤ 31).
   4. `wtfg3_loader_ctor()` invocaba `dladdr()` incluso cuando `LD_PRELOAD` está ausente (no hace falta tocar el linker dentro de `.init_array` en la ruta `self_lib`).
@@ -247,7 +247,7 @@ y crea `/data/local/tmp/wtfg3` (`shell_data_file`). Según `OPENDJI_B4_SELINUX_V
   permissive) ⇒ `su` es **enforcing**.
 
 **Consecuencia:** en un device stock (Enforcing) los pasos 7-10 del instalador **serían DENEGADOS**
-por SELinux ⇒ `/vendor` podría quedar a medias. the third-party framework evita esto escribiendo desde un proceso en
+por SELinux ⇒ `/vendor` podría quedar a medias. ThirdParty evita esto escribiendo desde un proceso en
 dominio `dji_services` (vía su instalador sellado/TEE), ruta que un instalador por adb-root no puede
 replicar directamente.
 

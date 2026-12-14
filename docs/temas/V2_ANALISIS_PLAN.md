@@ -33,7 +33,7 @@ NO molde. No asumir que un subsistema de v2 se parece a su equivalente v1 (inclu
 
 ## 3. Caracterización v2 (Fase 0 — seed)
 - **Fuente:** `captures/framework-V2/` (volcado FS completo de una unidad v2 que **funciona**, 5.4 GB,
-  ignorado). Árbol the third-party framework: `captures/framework-V2/blackbox/system/the third-party framework/`.
+  ignorado). Árbol thirdparty: `captures/framework-V2/blackbox/system/thirdparty/`.
 - **Paquetes/versiones (opkg status):** core 0.3.243, standard 0.3.243, goggles‑ui **0.3.193**,
   analog‑video **0.3.122**, font‑engine **0.5.43**, log‑tcp 0.1.11, bulk 0.2.22.
 - **Binarios de plugin (v2 vs v1 dump 2026‑12‑04):** `libanalog_loader.so` 3.593.256 (v1 3.568.616,
@@ -45,10 +45,10 @@ NO molde. No asumir que un subsistema de v2 se parece a su equivalente v1 (inclu
 ## 3b. Volcado limpio — fuente de verdad de Fase 1 (2026-12-12)
 - **Por qué (Felipe, 2026-12-12):** la unidad del tercero trae cifrado/estado ajeno que mete ruido; en
   nuestra unidad limpia con **nuestra** v2 no hay bloqueos de watchdog ni dependencias.
-- **Fuente:** `captures/clean-v2-20261212/` (ignorado). `tree/` = `/blackbox/system/the third-party framework` (386 archivos,
+- **Fuente:** `captures/clean-v2-20261212/` (ignorado). `tree/` = `/blackbox/system/thirdparty` (386 archivos,
   `run/` tmpfs excluido del tar); `cv2/run/` = instantánea de `run/` (status, `dvr-enc/venc.json`, listas
   de preload, `service-descriptor.conf`); `cv2/proc/` = cmdline+maps de `dji_glasses` (978),
-  `pluginloaderd` (2097) y `the third-party framework-analog-host --serve` (3037); `cv2/meta/` = ps, mount, SELinux, uname,
+  `pluginloaderd` (2097) y `thirdparty-analog-host --serve` (3037); `cv2/meta/` = ps, mount, SELinux, uname,
   `ls -lRZ` (contextos), sha256; `cv2/dji_glasses` = binario `/system/bin`.
 - **Manifiesto en git:** `docs/temas/clean-v2-20261212.manifest.txt` (tamaño+sha256+ruta).
   ✅ 386/386 hashes del PC coinciden con los calculados en las gafas.
@@ -60,7 +60,7 @@ NO molde. No asumir que un subsistema de v2 se parece a su equivalente v1 (inclu
   - 11 distintos: 10 logs de `var/log/` + `etc/plugins/analog-video.state`.
   - 1 solo en el limpio: `etc/adb.conf` (ADB persistente propio).
   - 45 solo en el tercero: `var/cache/` (18: previsualizaciones de font-engine, slots de resource-io),
-    `var/install/` (13: 4 `.the third-party frameworkbundle` archivados, 7 receipts, `status.json`, `install.lock`),
+    `var/install/` (13: 4 `.thirdpartybundle` archivados, 7 receipts, `status.json`, `install.lock`),
     5 locks de `var/state/font-engine*`, 3 `etc/*.lock`, `var/lib/font-engine/.lock`,
     `var/recovery/pc-link-install(.lock)`, `var/log/sealed-install.log`, `etc/bulk.token`,
     `var/security/device.id`.
@@ -68,8 +68,8 @@ NO molde. No asumir que un subsistema de v2 se parece a su equivalente v1 (inclu
   artefactos del instalador oficial (pc-link), no estado necesario. Sirven como contraste de cómo
   instala el oficial (frente v2-plugins), no como molde.
 - ✅ **Runtime (maps):** `dji_glasses` mapea goggles-ui + pluginloader(+shim) + analog-video +
-  font-engine; `pluginloaderd` no mapea ningún `.so` de the third-party framework (servicio de comandos);
-  `the third-party framework-analog-host --serve` mapea libpluginloader + libanalog_loader + libanalog_video.
+  font-engine; `pluginloaderd` no mapea ningún `.so` de thirdparty (servicio de comandos);
+  `thirdparty-analog-host --serve` mapea libpluginloader + libanalog_loader + libanalog_video.
 
 ## 3c. Mapa de evidencia ya extraída (2026-12-12) — usarla antes de pedir capturas nuevas
 El volcado limpio (§3b) es la base del **árbol de archivos**, pero no reemplaza las pruebas y
@@ -79,11 +79,11 @@ del nombre, confirmar al abrirla.
 
 | Evidencia (`captures/…`) | Qué contiene | Frente | Doc que la explica |
 |---|---|---|---|
-| `clean-v2-20261212/` | árbol the third-party framework + `run/` + maps + meta de **nuestra** v2 | todos | §3b |
+| `clean-v2-20261212/` | árbol thirdparty + `run/` + maps + meta de **nuestra** v2 | todos | §3b |
 | `framework-V2/` | FS completo de la unidad del tercero (v2) | todos (contraste) | §3, `framework-v2.manifest.txt` |
 | `full-dump-20261204-160932/` | FS completo con v1 | todos (contraste v1) | `dump-full-20261204.manifest.txt` |
 | `v2-ref-working-20261211/` | logs (`analog-session`, `goggles-ui`), inventario de rutas y SHA256 de la v2 de referencia | plugins, ui-panel | `SESION_ADB_FRAMEWORK_V2_20261211.md` |
-| `v2-analog-live-20261211/` | maps + ps + árbol the third-party framework con el analógico del tercero **en vivo** | analog-dsp | `v2-analog-live.manifest.txt` |
+| `v2-analog-live-20261211/` | maps + ps + árbol thirdparty con el analógico del tercero **en vivo** | analog-dsp | `v2-analog-live.manifest.txt` |
 | `v2-live-snaps-20261211-221756/` | `live.log` de instantáneas en vivo | analog-dsp | `SESION_ADB_FRAMEWORK_V2_20261211.md` |
 | `v2-dvr-20261211/` | 2 grabaciones DVR sin procesar, SEI extraído, frames, traza | analog-dsp | `V2_DVR_ANALISIS.md`, `v2-dvr.manifest.txt` |
 | `thirdparty-modem-imgs-20241211/` | `ap/cp/dsp/l1c.img` que carga el tercero + SHA256SUMS | analog-dsp | `ALT_MODEM_BRINGUP.md` |
@@ -91,8 +91,8 @@ del nombre, confirmar al abrirla.
 | `dsp-plain-*-predsp/`, `dsp-plain-oracle/` | `dsp_plain.bin` por perfil (stock, alt, wa140, wa233, wa520, wa521, wm1695) | analog-dsp | `HANDOFF_DSP_RE.md`, `DSP_ISA_RE.md` |
 | `recon-coarse-stock-*/`, `recon-diag*/`, `recon-predsp-stock/` | barridos de reconocimiento (`.tsv`) | analog-dsp | `V2_RECON.md`, `SEALED_OBJECT_RE.md` |
 | `enter-frozen-*/`, `enter-adb-*/` | logs de toolya al entrar por ADB a la unidad del tercero | system-adb-boot | `SESION_ADB_FRAMEWORK_V2_20261211.md` |
-| `adb-the third-party framework-*`, `adb-race-*`, `adb-persist-*`, `coldtest-*`, `initoverride-*`, `diag*`, `setpersist-*`, `free-persist-*`, `apply-persistent-*`, `devaccess-*` | pruebas de persistencia de ADB y carrera con el watchdog (v1, 2026-12-04) | system-adb-boot | `ADB_PERSISTENCIA_GOGGLES3.md`, `RE_WATCHDOG_BOOT_PERSISTENCIA.md` |
-| `the third-party framework-opera-20261203-05/` | app de PC instalando: frida, mitm, procmon, pcap USB | system-adb-boot, plugins | `RE_INSTALADOR_SELLADO.md` 🟡 |
+| `adb-thirdparty-*`, `adb-race-*`, `adb-persist-*`, `coldtest-*`, `initoverride-*`, `diag*`, `setpersist-*`, `free-persist-*`, `apply-persistent-*`, `devaccess-*` | pruebas de persistencia de ADB y carrera con el watchdog (v1, 2026-12-04) | system-adb-boot | `ADB_PERSISTENCIA_GOGGLES3.md`, `RE_WATCHDOG_BOOT_PERSISTENCIA.md` |
+| `thirdparty-opera-20261203-05/` | app de PC instalando: frida, mitm, procmon, pcap USB | system-adb-boot, plugins | `RE_INSTALADOR_SELLADO.md` 🟡 |
 | `session-2026112*`, `session-20261130-*`, `dji-originalfirm-install*/` | sesiones frida y capturas de instalación de firmware stock 🟡 | system-adb-boot | `06_INVENTARIO_FUENTES.md` §2.3 |
 | `tombstone_panel_firstboot_20261210_extracto.txt` | tombstone del primer arranque de nuestro panel | ui-panel | — |
 | `ghidra-v2-*/`, `v2-analog-dsp/`, `v2-ui-panel-scratch/` | proyectos Ghidra y trabajo de cada frente | su frente | bitácora del frente |
@@ -108,7 +108,7 @@ del nombre, confirmar al abrirla.
 - 🟡 Todo lo demás (boot hook, watchdog, UI, crypto) **sin caracterizar en v2** — pertenece a los chats.
 
 ## 5. Receta de instalación v2 (Fase 0.5) — por qué falló y cómo hacerlo bien
-De la unidad v2 que funciona (`framework-V2/.../the third-party framework/var/state/`):
+De la unidad v2 que funciona (`framework-V2/.../thirdparty/var/state/`):
 - `var/state/enabled/` contiene **solo** `bulk`, `goggles-ui`, `log-tcp` (plugins de **sistema**).
   **NO** meter `analog-video` ni `font-engine` en `enabled/` (eso da un toggle visible pero **inerte**).
 - *Features* aprovisionados aparte: `var/state/runtime/{analog-video,font-engine}` (+`.lock`),
@@ -116,12 +116,12 @@ De la unidad v2 que funciona (`framework-V2/.../the third-party framework/var/st
 - `etc/plugins/analog-video.state` = **8192 B** (seed AVSTATE); `etc/plugins/analog-video.s2.lock` en
   **modo 0600, size 0** (en el volcado sale 0644 por pérdida de modos de `adb pull`; **fijar 0600 en vivo**).
 - ✅ **La instalación v2 en sí funciona** (sobre-instalación válida, sin clean install):
-  `install-the third-party framework-v2.ps1 -IncludeAnalog -IncludeFontEngine -Yes` empuja binarios v2 + perms
+  `install-thirdparty-v2.ps1 -IncludeAnalog -IncludeFontEngine -Yes` empuja binarios v2 + perms
   correctos (`.s2.lock` 0600, `resource-io` 0700). font-engine confirmado funcional (8/8 hooks);
   `.so` de analógico cargado. El motor **sí** empuja binarios/perms bajo los `-Include*`; core-only
   **no** instala los features. Fuente: `SESION_ADB_FRAMEWORK_V2_20261211.md` §6.
 - ✅ **Provisión on-demand ya implementada en el wrapper** (2026-12-11): el motor deja los features
-  en `enabled/preload` (modelo v1); `install-the third-party framework-v2.ps1` ahora, tras el motor, los **convierte a
+  en `enabled/preload` (modelo v1); `install-thirdparty-v2.ps1` ahora, tras el motor, los **convierte a
   disabled/on-demand** (quita `var/state/enabled/<feature>`, restaura seed `var/state/runtime/<feature>`
   8192 B + `.lock` 0600 root:root desde el dump) y reinicia. `-NoOnDemand` deja el modelo del motor
   para comparar. Verificado sin hardware: sintaxis + parseo de args + plan `-DryRun` contra el dump.
@@ -185,10 +185,10 @@ _(los chats añaden: «[v2-analog-dsp] el loader v2 referencia X que afecta a v2
   (`adb.conf`), pero una entrada temporal por toolya se cerrará sola, como en la unidad del tercero.
   `V2_SYSTEM_ADB_BOOT.md` §3.
 - **[v2-system-adb-boot → todos]** ✅ `pluginloaderd` v2 = v1 en código (solo cambia la cadena de
-  versión). `pluginloader-gui-boot`, `the third-party framework-device-access`, upgrade-guard, removal y `/vendor` son
+  versión). `pluginloader-gui-boot`, `thirdparty-device-access`, upgrade-guard, removal y `/vendor` son
   idénticos. El arranque activo es `gui-v1`, y `pluginloader-boot` (safe-mode, boot-attempts) es el
   camino retirado. §1–§2.
-- **[v2-system-adb-boot → Fase 2]** ✅ El flag `/dev/.the third-party framework_adb_authorized` exige **uid 0**, modo sin
+- **[v2-system-adb-boot → Fase 2]** ✅ El flag `/dev/.thirdparty_adb_authorized` exige **uid 0**, modo sin
   bits de grupo ni otros y 42 B. Que en el tercero "el flag válido no baste" se debe a una **carrera**:
   la restauración ya está en vuelo y no vuelve a leer el flag. No hay validación oculta. §2.
 - **[v2-ui-panel → v2-plugins]** ✅ Respuesta a los 9× `setting.set failed rc=-1`: font-engine pide a
@@ -212,7 +212,7 @@ _(los chats añaden: «[v2-analog-dsp] el loader v2 referencia X que afecta a v2
 - **[v2-ui-panel → v2-analog-dsp / DVR]** ✅ El REC nativo con analógico lo desvía goggles-ui: GOT
   hooks sobre `handle_record_capture_key_event` y `gls_handle_record_capture_{event,toggle}` de
   `dji_glasses`; modo por `dji.analog.reckey`/`persist.sys.analog.reckey` (sin propiedad = 3 =
-  siempre al DVR analógico); llama `av_dvr_request_v1(1,-1)` desde el hilo `the third-party framework-ui-dvr`. §4.1.
+  siempre al DVR analógico); llama `av_dvr_request_v1(1,-1)` desde el hilo `thirdparty-ui-dvr`. §4.1.
 - **[v2-ui-panel → todos]** ✅ El formato VFR de ajustes (`storage_record.h`) usa **CRC-32** sobre la
   cabecera con `checksum=0` más el payload. Escribir exige 0600 y crea `<nombre>.lock`. §3.1.
 - **[v2-analog-dsp → sealed-object / todos]** ✅ El loader analógico (idéntico v1/v2, byte a byte)
@@ -225,7 +225,7 @@ _(los chats añaden: «[v2-analog-dsp] el loader v2 referencia X que afecta a v2
 - **[v2-analog-dsp → Fase 2]** ✅ Cadena RF→vídeo confirmada en **nuestra v2 limpia** (llega sola a
   `run-video`): `receiver transaction accepted` → loader `preflight/quiet-preflight/load-candidate/
   check-candidate` (reconstrucción+verificación, 4–5,5 s c/u) → `start/run-video`. Datos del módem por
-  `the third-party framework-analog-host --reader --interface 7 --endpoint 0x88` (bulk IN). No RE de la ISA del DSP (regla).
+  `thirdparty-analog-host --reader --interface 7 --endpoint 0x88` (bulk IN). No RE de la ISA del DSP (regla).
   `V2_ANALOG_DSP.md` H6/H7.
 - **[v2-analog-dsp → v2-plugins (cierre)]** ✅ El `.s2.lock` en el volcado sale **0644** por pérdida de
   modos del pull; el gate S2 del loader exige **exactamente 0600** en vivo (ya sabido). El instalador
@@ -246,20 +246,20 @@ Todo esto ya está hecho y documentado; cada chat **parte de aquí**, no reconst
   `set-goggles-driver.ps1`, `dump-goggles.ps1`, `dump-all-frozen.ps1`, `free-and-persist.ps1`),
   `framework/install/Test-LoaderOnHardware.ps1` (enable-adb/permissive). Felipe conecta/desconecta
   ([[felipe-desconecta-gafas]]); `su` no invocable (ya uid0); comillas dobles rompen `adb shell`.
-- **Instaladores / limpieza / stock:** `framework/install/install-the third-party framework.ps1` (v1, modos ui/core),
-  `install-the third-party framework-v2.ps1` (v2), `uninstall-the third-party framework.ps1`, `capture-kit/clean-goggles.ps1`,
+- **Instaladores / limpieza / stock:** `framework/install/install-thirdparty.ps1` (v1, modos ui/core),
+  `install-thirdparty-v2.ps1` (v2), `uninstall-thirdparty.ps1`, `capture-kit/clean-goggles.ps1`,
   `temas/REINSTALAR_FIRMWARE_DJI_STOCK.md` (DJI Assistant, [[dji-assistant-firmware-safe-stock]]),
-  `temas/INSTALL_THIRD-PARTY_UI_OTRAS_GAFAS.md`.
+  `temas/INSTALL_THIRDPARTY_UI_OTRAS_GAFAS.md`.
 - **Captura / traza / análisis (todas reutilizables):** `framework/sdr/` →
   `Observe-ThirdPartyAnalog.ps1`, `Watch-AnalogSession.ps1`, `Watch-ModemCommands.ps1`,
   `Trace-ThirdPartyAnalog.ps1`+`frida_trace_analog.py`, `Measure-ThirdPartyAnalogRate.ps1`,
   `Capture-UsbMon.ps1`, `sparrow2_lk_dump.py`, `oracle_sweep.ps1`, `s2_iq_probe.py`, `lk_*.py`,
   `Invoke-AltModemBringup.ps1`; `framework/install/Observe-ThirdPartyUi.ps1`. Catálogo USB/DUML:
   `05_PAYLOADS_Y_ARTEFACTOS.md`, `temas/PROTOCOLOS_Y_FORMATOS_BINARIOS.md`.
-- **Conocimiento v1 (CONTRASTE, no molde):** `THIRD-PARTY_PLUGINS_ARQUITECTURA.md`, `RE_PLUGIN_ANALOG_VIDEO.md`,
+- **Conocimiento v1 (CONTRASTE, no molde):** `THIRDPARTY_PLUGINS_ARQUITECTURA.md`, `RE_PLUGIN_ANALOG_VIDEO.md`,
   `RE_PLUGIN_GOGGLES_UI.md`, `RE_PLUGIN_FONT_ENGINE.md`, `RE_PLUGINLOADERD_DISPATCHER.md`,
-  `RE_BOOT_HOOK_THIRD-PARTY.md`, `RE_PRELOAD_SHIM_INYECCION.md`, `RE_ELF_SIGNATURE_FIRMA.md`,
-  `RE_INSTALADOR_SELLADO.md`, `THIRD-PARTY_ON_DEVICE_Y_RECOVERY.md`. Y el DSP ya resuelto en v1:
+  `RE_BOOT_HOOK_THIRDPARTY.md`, `RE_PRELOAD_SHIM_INYECCION.md`, `RE_ELF_SIGNATURE_FIRMA.md`,
+  `RE_INSTALADOR_SELLADO.md`, `THIRDPARTY_ON_DEVICE_Y_RECOVERY.md`. Y el DSP ya resuelto en v1:
   `ALT_MODEM_BRINGUP.md`, `DSP_ISA_RE.md`, `LK_BYPASS_PATCH.md`, `HANDOFF_DSP_RE.md`.
 - Mapa completo de todo: `docs/INDEX.md`.
 

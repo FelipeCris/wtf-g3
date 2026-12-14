@@ -151,7 +151,7 @@ intercalados, ni sub-tramas periódicas dentro del payload.
 - Semántica de los campos 🟡 de `MOT1`/`DCB1` y de las constantes 62915 y 10 de la cabecera
   (requiere el código del emisor/lector o capturas en estados controlados: sin señal, otro canal,
   NTSC). Comprobar si 15360/15360000 cambian con la norma.
-- Qué hace el lector con la cola: verificar en `the third-party framework-analog-host --reader` si usa `MOT1`/`DCB1`.
+- Qué hace el lector con la cola: verificar en `thirdparty-analog-host --reader` si usa `MOT1`/`DCB1`.
 - Comportamiento ante pérdida (ninguna tanda tiene saltos) y vuelta del `ts` de 32 bits.
 - Tandas más largas (≥ 10 s seguidos) para ver la vuelta de trama 1023→0 dentro de una misma tanda.
 

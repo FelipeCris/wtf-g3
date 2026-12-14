@@ -2,7 +2,7 @@
 
 > **Criterio de inclusión:** Únicamente hechos **✅ confirmados** con evidencia directa (hashes, logs, capturas PCAP/MITM/Frida, binarios extraídos o dumps eMMC). Cada bloque cita sus fuentes exactas relativas a `<REPO_ROOT>\`.  
 > Para layouts binarios byte a byte ver [`temas/PROTOCOLOS_Y_FORMATOS_BINARIOS.md`](temas/PROTOCOLOS_Y_FORMATOS_BINARIOS.md).  
-> Para internals on-device, 6 ELFs, 6 scripts, 37 RPCs y desinstalación ver `temas/THIRD-PARTY_ON_DEVICE_Y_RECOVERY.md`.
+> Para internals on-device, 6 ELFs, 6 scripts, 37 RPCs y desinstalación ver `temas/THIRDPARTY_ON_DEVICE_Y_RECOVERY.md`.
 
 ---
 
@@ -22,29 +22,29 @@ Fuentes: `snapshots/baseline-20261124/VERIFICATION-D4.md`, `RESTRICTED-FILES-ANA
 
 ---
 
-## 2. Arquitectura de the third-party framework Companion (`0.1.20-4d3a7a905e22ac3f`) en Windows
+## 2. Arquitectura de ThirdParty Companion (`0.1.20-4d3a7a905e22ac3f`) en Windows
 
-Fuentes: `analysis/static/report.md`, `analysis/static/appdata/report.md`, `analysis/static/extracted/manifest_0x2cfa29.txt`, `analysis/the third-party framework-front-B.md`, `gem/front3/deep_front3_api_host.md`.
+Fuentes: `analysis/static/report.md`, `analysis/static/appdata/report.md`, `analysis/static/extracted/manifest_0x2cfa29.txt`, `analysis/thirdparty-front-B.md`, `gem/front3/deep_front3_api_host.md`.
 
 - **Modelo de 2 binarios (Rust + C++ MSVC/`nlohmann/json`):**
-  1. **Launcher GUI (`D:\Descargas\the third-party framework-companion.exe`, `3,171,840 B`, SHA-256 `cf013131...b7ea764`):** Sin imports USB ni de red. Embebe en `.rdata` (2.79 MB) el paquete completo del runtime, valida que `%LOCALAPPDATA%\the third-party framework\Companion\0.1.20-4d3a7a905e22ac3f\` no sea symlink ni difiera de `manifest.json` y lanza un único proceso hijo (`CreateProcessW`).
-  2. **Thin Relay (`...\0.1.20-4d3a7a905e22ac3f\the third-party framework-companion.exe`, `2,531,840 B`, SHA-256 `484c3935...7ac89774`):** Invocado con `connect --server https://the third-party framework.technology --desktop`. Usa `tokio-1.54.1` + `rustls-0.23.46` + `rustls-webpki-0.103.16` + `ring-0.17.14` + `reqwest-0.13.5` + `libusb0.dll` (**libusb 0.1**, 86,016 B, 47 exports, SHA-256 `4f18b5d2...bc2a14`).
+  1. **Launcher GUI (`D:\Descargas\thirdparty-companion.exe`, `3,171,840 B`, SHA-256 `cf013131...b7ea764`):** Sin imports USB ni de red. Embebe en `.rdata` (2.79 MB) el paquete completo del runtime, valida que `%LOCALAPPDATA%\ThirdParty\Companion\0.1.20-4d3a7a905e22ac3f\` no sea symlink ni difiera de `manifest.json` y lanza un único proceso hijo (`CreateProcessW`).
+  2. **Thin Relay (`...\0.1.20-4d3a7a905e22ac3f\thirdparty-companion.exe`, `2,531,840 B`, SHA-256 `484c3935...7ac89774`):** Invocado con `connect --server https://thirdparty.technology --desktop`. Usa `tokio-1.54.1` + `rustls-0.23.46` + `rustls-webpki-0.103.16` + `ring-0.17.14` + `reqwest-0.13.5` + `libusb0.dll` (**libusb 0.1**, 86,016 B, 47 exports, SHA-256 `4f18b5d2...bc2a14`).
 - **Comportamiento de red (confirmado en Frida `session-04`):**
-  - **Bypass total de proxy MITM:** El relay abre 2 conexiones TLS directas a **`104.207.87.205:443`** (`the third-party framework.technology`, endpoints `/v1/relay/poll`, `/v1/relay/alive`, `application/vnd.the third-party framework.relay-chunk-v1`, User-Agent `the third-party frameworkCompanion/0.1.20`) usando raíces TLS embebidas (`rustls-webpki`). Descargó ~82.28 MB en `session-04`.
-  - **Servidor HTTP local de emparejamiento (`src\discovery.rs`):** Escucha en **`http://127.0.0.1:17843/v1/pairing/discover`** con CORS/PNA estrictos (`Access-Control-Allow-Origin: https://the third-party framework.technology`, `Access-Control-Allow-Private-Network: true`). Máquina de estados: `pairing → paired → waiting → pairing → paired` (119 requests en `session-04`: 60 `OPTIONS 204` + 59 `POST 200`).
+  - **Bypass total de proxy MITM:** El relay abre 2 conexiones TLS directas a **`104.207.87.205:443`** (`thirdparty.technology`, endpoints `/v1/relay/poll`, `/v1/relay/alive`, `application/vnd.thirdparty.relay-chunk-v1`, User-Agent `ThirdPartyCompanion/0.1.20`) usando raíces TLS embebidas (`rustls-webpki`). Descargó ~82.28 MB en `session-04`.
+  - **Servidor HTTP local de emparejamiento (`src\discovery.rs`):** Escucha en **`http://127.0.0.1:17843/v1/pairing/discover`** con CORS/PNA estrictos (`Access-Control-Allow-Origin: https://thirdparty.technology`, `Access-Control-Allow-Private-Network: true`). Máquina de estados: `pairing → paired → waiting → pairing → paired` (119 requests en `session-04`: 60 `OPTIONS 204` + 59 `POST 200`).
 - **Cero modificación de drivers Windows:** `SETUPAPI.dll` se importa solo para enumeración (`CM_Get_DevNode_Status`, `SetupDi*`); `README.txt` declara que no instala drivers y requiere `libusb-win32` previo en `MI_04`; Frida registró **0 llamadas** a las 7 APIs `usb_install_*` / `usb_touch_inf_file_np`.
 
 ---
 
-## 3. API Web de `the third-party framework.technology`, Licencias y Orquestación de Jobs
+## 3. API Web de `thirdparty.technology`, Licencias y Orquestación de Jobs
 
-Fuentes: `analysis/the third-party framework-front-A.md`, `gem/front3/deep_front3_api_host.md`, `gem/front3/api_{mutations,schemas_and_key_states}_redacted.json`.
+Fuentes: `analysis/thirdparty-front-A.md`, `gem/front3/deep_front3_api_host.md`, `gem/front3/api_{mutations,schemas_and_key_states}_redacted.json`.
 
 - **Tráfico web (`mitm.session.flow`, 640 respuestas HTTP 200 JSON, `browser_auth: cookie-csrf-v2`):**
   - **Consultas `GET`:** `/v1/site`, `/v1/me/goggles`, `/v1/me/core-installations`, `/v1/me/plugin-licenses`, `/v1/me/sealed-releases`, `/v1/me/workspace`, `/v1/me/notifications?limit=30`, `/v1/me/companions?view=current`.
   - **8 mutaciones `POST` en `session-04`:**
     1. Emparejamiento #1 (`companion-7e16ba88cdad`): `POST /v1/me/companion-pairings/{inspect,confirm}`.
-    2. **Job 1 (`usbjob-547f4bedca13`):** `POST .../device-jobs` `kind="sealed-core-bootstrap"`, `release_id="the third-party framework-core-0.3.156-38460-stable"` → éxito (`the third-party framework_installed=true`, `removal.enabled=true`).
+    2. **Job 1 (`usbjob-547f4bedca13`):** `POST .../device-jobs` `kind="sealed-core-bootstrap"`, `release_id="thirdparty-core-0.3.156-38460-stable"` → éxito (`thirdparty_installed=true`, `removal.enabled=true`).
     3. **Job 2 (`usbjob-0477f5dd5c7a`):** `POST .../device-jobs` `kind="sealed-plugin-install"`, `release_id="font-engine-0.5.42"` + `POST .../storage-consent` (`{"consent":true}`) tras reportar 175 MB libres vs 435.7 MB requeridos → `update_state=committed` (`font-engine` queda `state=disabled`, `boot_enabled=true`).
     4. **Job 3 (`usbjob-0490f2f8eb27`):** `POST .../device-jobs` `kind="device-reboot"` → DUML `0x00/0x0b`.
     5. Re-emparejamiento automático #2 (`companion-bdadc0d5d92e`) tras `transport.error="inspection_unavailable"` por el 4º corte USB `-EIO` (mismo `PID 3216`).
@@ -52,13 +52,13 @@ Fuentes: `analysis/the third-party framework-front-A.md`, `gem/front3/deep_front
   - `goggles`: `used_units: 0 → 1` (de `max_units: 2`), `unit_id: ‹keyvault:goggles_unit_id›` (`reserved → issued → verified`). *(valor redactado por política de privacidad; obtén el tuyo con `secrets/keyvault.py` / extracción en `secrets/README.md`)*
   - `core-installations`: `has_available_token: true → false`, unidad pasa a `registered_units`.
   - `plugin-licenses`: catálogo de 9 plugins (`requires_tokens: true`); el grant de `font-engine` ($10 USD) se auto-vinculó a `unit_id` durante `core.bootstrap` y pasó a `state: "active", bound: 1`.
-- **Frontend SPA capturado sin explotar:** `captures/session-20261124-clean/mitm-bodies/` contiene en HTTP 200 todos los `.js` de `the third-party framework.technology` (`/app.js`, `/workspace-model.js`, `/debug-support.js`, `/core-approval.js`, `/storage-consent.js`, etc.) + endpoints extra (`/v1/auth/browser-session`, `/v1/companion/release`, `/v1/market/plugins`, `/v1/me/companions/{id}/check-connection`).
+- **Frontend SPA capturado sin explotar:** `captures/session-20261124-clean/mitm-bodies/` contiene en HTTP 200 todos los `.js` de `thirdparty.technology` (`/app.js`, `/workspace-model.js`, `/debug-support.js`, `/core-approval.js`, `/storage-consent.js`, etc.) + endpoints extra (`/v1/auth/browser-session`, `/v1/companion/release`, `/v1/market/plugins`, `/v1/me/companions/{id}/check-connection`).
 
 ---
 
-## 4. Flujo Completo de Instalación de the third-party framework y Estado en las Gafas
+## 4. Flujo Completo de Instalación de ThirdParty y Estado en las Gafas
 
-Fuentes: `REA-QWEN/analysis/{dumlv1_protocol,plb1_protocol,artifact_reconstruction,capsule_scripts,capsule_binaries,crypto_envelope,the third-party frameworkbundle_format,pluginloader_goggles_ui}.md`, `gem/front1_capsule_log.md`, `gem/front2_usb_logs_log.md`.
+Fuentes: `REA-QWEN/analysis/{dumlv1_protocol,plb1_protocol,artifact_reconstruction,capsule_scripts,capsule_binaries,crypto_envelope,thirdpartybundle_format,pluginloader_goggles_ui}.md`, `gem/front1_capsule_log.md`, `gem/front2_usb_logs_log.md`.
 
 ### 4.1 Canal USB, Reconstrucción 100 % y Re-enumeraciones
 - **Correlación 1:1 Frida ↔ USBPcap:** `83,279,180 B` OUT en `EP 0x04` (`83,772` tramas DUML v1, 0 errores CRC) y `121,261 B` IN en `EP 0x85` (`752` DUML v1 + `787` DUSS `0xDEAD1221`). **0 tramas ADB**, **0 comandos `0x64`**, **0 paquetes RNDIS válidos desde gafas**, **0 `WRITE(10)` en USBSTOR**.
@@ -71,27 +71,27 @@ Fuentes: `REA-QWEN/analysis/{dumlv1_protocol,plb1_protocol,artifact_reconstructi
 
 ### 4.2 Cadena de Ejecución Root y Persistencia `gui-v1`
 1. **Reconocimiento vía DCS (`0x97`, `0x50/0x10`):** Sube `vbs000*.tar` y `vbsf8b*.tar` (symlinks) para extraer `/system/build.prop`, `/system/etc/sys_perf_common.conf` y `/blackbox/system/sys_perf/emmc_index` (`"2\n"`).
-2. **RCE root vía `sys_perf` (`ktop.log`):** Sube `vbrf8b*.tar` (`hf8b*.sh`) y `vbkf8b*.tar` con 16 symlinks que inyectan comandos en nombres de log (`/blackbox/system/sys_perf/2/ktop.log.999999;x=${PATH:0:1};sh ${x}tmp${x}vf8b60077726077dc;# .999999`). Al rotar logs, ejecuta como **`uid=0`** → escapa cgroups (`/acct/tasks`, `/dev/cpuctl/tasks`) → lanza `the third-party framework-upload-launch` (`6,179 B`).
-3. **Staging nativo + descifrado TEE:** `the third-party framework-upload-launch` verifica `capsule` (4.29 MB, 19 miembros), copia temporalmente `the third-party framework-native-bootstrap` y `libthe third-party framework-native-installer.so` a `/vendor/lib64/the third-party framework-bootstrap-$SESSION*` y ejecuta `the third-party framework_native_installer_run`. Este valida HW (`e3t_zv902`), FW (`38460`), perfil USB stock (`rndis,mass_storage,bulk,acm` × 5 lecturas), ticket `THIRD-PARTY-BOOTSTRAP-RECOVERY-V2` (`recovery.pub`), consulta **`/dev/tee0`** para emitir `/data/export/exported/the third-party framework_evidence.json` (`rtk_header` 24 B + `rtk_ciphertext` 16 B), espera `the third-party framework-upload-wrap` (`WRAP`) + `GO`, descifra `the third-party framework-upload-core` (`VARTD001`, AES-256-GCM) e instala `core.the third-party frameworkbundle` + `standard.the third-party frameworkbundle` (`THIRD-PARTYBND` v1, 4 `.ipk` verificados con `packages.pub`) vía `the third-party framework-package` + `opkg` bajo `/blackbox/system/the third-party framework/`.
+2. **RCE root vía `sys_perf` (`ktop.log`):** Sube `vbrf8b*.tar` (`hf8b*.sh`) y `vbkf8b*.tar` con 16 symlinks que inyectan comandos en nombres de log (`/blackbox/system/sys_perf/2/ktop.log.999999;x=${PATH:0:1};sh ${x}tmp${x}vf8b60077726077dc;# .999999`). Al rotar logs, ejecuta como **`uid=0`** → escapa cgroups (`/acct/tasks`, `/dev/cpuctl/tasks`) → lanza `thirdparty-upload-launch` (`6,179 B`).
+3. **Staging nativo + descifrado TEE:** `thirdparty-upload-launch` verifica `capsule` (4.29 MB, 19 miembros), copia temporalmente `thirdparty-native-bootstrap` y `libthirdparty-native-installer.so` a `/vendor/lib64/thirdparty-bootstrap-$SESSION*` y ejecuta `thirdparty_native_installer_run`. Este valida HW (`e3t_zv902`), FW (`38460`), perfil USB stock (`rndis,mass_storage,bulk,acm` × 5 lecturas), ticket `THIRDPARTY-BOOTSTRAP-RECOVERY-V2` (`recovery.pub`), consulta **`/dev/tee0`** para emitir `/data/export/exported/thirdparty_evidence.json` (`rtk_header` 24 B + `rtk_ciphertext` 16 B), espera `thirdparty-upload-wrap` (`WRAP`) + `GO`, descifra `thirdparty-upload-core` (`VARTD001`, AES-256-GCM) e instala `core.thirdpartybundle` + `standard.thirdpartybundle` (`THIRDPARTYBND` v1, 4 `.ipk` verificados con `packages.pub`) vía `thirdparty-package` + `opkg` bajo `/blackbox/system/thirdparty/`.
 4. **Persistencia exacta en disco (`gui-v1` — NO modifica `/system`, NO toca `gps.default.so`):**
-   - `/vendor/default.prop` (backup `the third-party framework-default.prop.stock`) añade `ro.boot.json=/vendor/lib64/the third-party framework-gui.json`.
-   - `/vendor/lib64/the third-party framework-gui.json` (copia de `/system/etc/dji.json` añadiendo `self_lib: libthe third-party framework-gui-boot-<hash>.so` en `dji_glasses`) + `libthe third-party framework-boot-prep-<hash>.so`.
-   - `/blackbox/system/the third-party framework/` (core `0.3.156`, plugins `bulk 0.2.22`, `goggles-ui 0.3.142`, `log-tcp 0.1.11`, `font-engine 0.5.42`, `etc/boot-permissive-pa = scan:0x17b0000:65536`, `etc/bulk.token`, DB `opkg`, tmpfs `run/`).
-   - En el primer arranque (`Dev 25→26`), `capsule-recovery-superthe third-party framework.sh finalize-gui` confirma `pluginloaderctl status`, corre `the third-party framework-pc-link-install prepare` y borra `/vendor/lib64/the third-party framework-bootstrap-$SESSION*` y `recovery-active`.
-5. **Plugin `libgoggles_ui.so` (526 KB, ELF limpio sin ofuscar, 449 funciones):** Valida 75 SHA-256 de ABI/activos, instala motor propio de inline hooking ARM64 (`±128 MB`) sobre 17+ funciones de Embedded Wizard/DJI, expone 47 RPCs (menú nativo, temas, PiP cámara `the third-party framework-pip-camera` / RGB24 TCP/UDP en `192.168.60.2`, uinput 5D, captura de pantalla, `pc-link`, `keep-sd`, `security.approve-install`). **0 conexiones externas, 0 DRM propio.**
-6. **Plugin `pluginloader-bulk` (51 KB):** Registra DUSS `test:0` (`0x3f/0x7f` `PLB1`) sin modificar `/system/etc/dji.json` (usa copia privada tmpfs `run/bulk-routing.json`) y expone **37 métodos públicos**, incluyendo `device.adb.{temporary,persistent,disable}` y `the third-party framework.remove.{prepare,start}`.
+   - `/vendor/default.prop` (backup `thirdparty-default.prop.stock`) añade `ro.boot.json=/vendor/lib64/thirdparty-gui.json`.
+   - `/vendor/lib64/thirdparty-gui.json` (copia de `/system/etc/dji.json` añadiendo `self_lib: libthirdparty-gui-boot-<hash>.so` en `dji_glasses`) + `libthirdparty-boot-prep-<hash>.so`.
+   - `/blackbox/system/thirdparty/` (core `0.3.156`, plugins `bulk 0.2.22`, `goggles-ui 0.3.142`, `log-tcp 0.1.11`, `font-engine 0.5.42`, `etc/boot-permissive-pa = scan:0x17b0000:65536`, `etc/bulk.token`, DB `opkg`, tmpfs `run/`).
+   - En el primer arranque (`Dev 25→26`), `capsule-recovery-superthirdparty.sh finalize-gui` confirma `pluginloaderctl status`, corre `thirdparty-pc-link-install prepare` y borra `/vendor/lib64/thirdparty-bootstrap-$SESSION*` y `recovery-active`.
+5. **Plugin `libgoggles_ui.so` (526 KB, ELF limpio sin ofuscar, 449 funciones):** Valida 75 SHA-256 de ABI/activos, instala motor propio de inline hooking ARM64 (`±128 MB`) sobre 17+ funciones de Embedded Wizard/DJI, expone 47 RPCs (menú nativo, temas, PiP cámara `thirdparty-pip-camera` / RGB24 TCP/UDP en `192.168.60.2`, uinput 5D, captura de pantalla, `pc-link`, `keep-sd`, `security.approve-install`). **0 conexiones externas, 0 DRM propio.**
+6. **Plugin `pluginloader-bulk` (51 KB):** Registra DUSS `test:0` (`0x3f/0x7f` `PLB1`) sin modificar `/system/etc/dji.json` (usa copia privada tmpfs `run/bulk-routing.json`) y expone **37 métodos públicos**, incluyendo `device.adb.{temporary,persistent,disable}` y `thirdparty.remove.{prepare,start}`.
 
 ### 4.3 Acceso ADB: activación transitoria, watchdog y persistencia *(verificado 2026-12-04)*
 
-Referencia completa: [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md). Binarios extraídos del dispositivo en `captures/pull-core-145521/` (`pluginloaderd` 135K) y `captures/devaccess-150253/` (`the third-party framework-device-access` 27K, sha256 `949b572c…`).
+Referencia completa: [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md). Binarios extraídos del dispositivo en `captures/pull-core-145521/` (`pluginloaderd` 135K) y `captures/devaccess-150253/` (`thirdparty-device-access` 27K, sha256 `949b572c…`).
 
 1. **Activación transitoria (`toolya` `cmd_id 0x64`):** ✅ Da **ADB root** real (shell `uid=0 context=u:r:su:s0`, banner `e3t_zv902`, handshake `CNXN`). El dispositivo re-enumera a composición `acm,adb`. **El watchdog lo revierte en ~4–5 s** → ventana útil ~1.7 s.
-2. **Watchdog ADB (en `pluginloaderd`, ✅ confirmado):** `device.access.status` reporta `watchdog.running=true`. En boot y en caliente restaura la USB stock (`"stock USB confirmed"`) y **mata adb/ssh no autorizados** (`"unauthorized ADB restore"`, `"unauthorized ssh server … signal=KILL"`). Delega las acciones de acceso en `libexec/the third-party framework-device-access` (`--device-access-helper`).
-3. **Helper `the third-party framework-device-access` (CLI):** `{status|temporary|persistent|persistent-disable|disable|boot}`. **Sin gate de peer/uid** (solo registra `uid/gid/context` en log). Env-vars `THIRD-PARTY_ADB_POLICY`/`THIRD-PARTY_DEVICE_ACCESS_LOG` son overrides de ruta, no rechazan la acción.
+2. **Watchdog ADB (en `pluginloaderd`, ✅ confirmado):** `device.access.status` reporta `watchdog.running=true`. En boot y en caliente restaura la USB stock (`"stock USB confirmed"`) y **mata adb/ssh no autorizados** (`"unauthorized ADB restore"`, `"unauthorized ssh server … signal=KILL"`). Delega las acciones de acceso en `libexec/thirdparty-device-access` (`--device-access-helper`).
+3. **Helper `thirdparty-device-access` (CLI):** `{status|temporary|persistent|persistent-disable|disable|boot}`. **Sin gate de peer/uid** (solo registra `uid/gid/context` en log). Env-vars `THIRDPARTY_ADB_POLICY`/`THIRDPARTY_DEVICE_ACCESS_LOG` son overrides de ruta, no rechazan la acción.
 4. **Estado runtime vs persistente (clave; NO confundir los dos resultados):**
-   - Runtime: flag `/dev/.the third-party framework_adb_authorized` (formato `VA1 <uuid-36> <estado>`). Está en **tmpfs** → se borra en boot y el watchdog lo re-evalúa. **Escribirlo a mano NO persiste** (❌ probado con cold-test 2026-12-04) — esto es solo sobre el flag.
-   - Persistente: `write_persistent` → **`/blackbox/system/the third-party framework/etc/adb.conf`** (`persistent=1`, partición persistente). En boot, `the third-party framework-device-access boot` → `read_persistent(adb.conf)` → reaplica `sys.usb.config=rndis,mass_storage,bulk,acm,adb` (stock **+ adb**). **✅ Esta vía SÍ da persistencia tras reboot, confirmado en hardware** con un cold-test real posterior (Paso 9, `captures/coldtest-persist-20261204-172751/`): ADB arriba sin `toolya`, `sys.usb.config=…,acm,adb`, sin reversión. **Objetivo #1 (ADB persistente) cerrado.** Ver [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md) §0/§6.
-5. **Autorización del transporte PLB1:** los RPC `device.adb.*`/`device.access.*` autenticados exigen token `/blackbox/system/the third-party framework/etc/bulk.token` (32 B) + `security.challenge`. Con root transitorio se evita ese gate ejecutando el helper oficial directamente.
+   - Runtime: flag `/dev/.thirdparty_adb_authorized` (formato `VA1 <uuid-36> <estado>`). Está en **tmpfs** → se borra en boot y el watchdog lo re-evalúa. **Escribirlo a mano NO persiste** (❌ probado con cold-test 2026-12-04) — esto es solo sobre el flag.
+   - Persistente: `write_persistent` → **`/blackbox/system/thirdparty/etc/adb.conf`** (`persistent=1`, partición persistente). En boot, `thirdparty-device-access boot` → `read_persistent(adb.conf)` → reaplica `sys.usb.config=rndis,mass_storage,bulk,acm,adb` (stock **+ adb**). **✅ Esta vía SÍ da persistencia tras reboot, confirmado en hardware** con un cold-test real posterior (Paso 9, `captures/coldtest-persist-20261204-172751/`): ADB arriba sin `toolya`, `sys.usb.config=…,acm,adb`, sin reversión. **Objetivo #1 (ADB persistente) cerrado.** Ver [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md) §0/§6.
+5. **Autorización del transporte PLB1:** los RPC `device.adb.*`/`device.access.*` autenticados exigen token `/blackbox/system/thirdparty/etc/bulk.token` (32 B) + `security.challenge`. Con root transitorio se evita ese gate ejecutando el helper oficial directamente.
 
 ---
 
@@ -115,13 +115,13 @@ Validado en **116 respuestas CDN** (`terra-2-g-a.djicdn.com`, Alibaba OSS con `a
   - **Cifrado `UFIE` (`auth_alg=0x00040003`, entropía ~7.9998):** `01.00.1500` (`10.00.62.25`) y `01.00.1600` (`10.00.67.17`, `288,007,328 B`).
 - **Módulos auxiliares siempre en claro:** `2803` CPLD (`146,560 B`, v`22.11.11.52`, idéntico en las 6 versiones) y `1403` GFSK (v`48.00.00.83` en 0900/1000; v`48.00.00.84` en 1300–1600).
 
-### 5.3 Protocolo USB Oficial DJI vs the third-party framework
+### 5.3 Protocolo USB Oficial DJI vs ThirdParty
 - **Flujo oficial (`dji-originalfirm-install2/3`):** `DJIService.exe` descarga los `IM*H` a `DJIData\firm_cache\`, y los envía **íntegros sin descifrar ni quitar firma** por `EP 0x04 OUT` en DUML v1 `0x00/0x2A` hacia destino **`0xBC`** (`2A → BC`, `op=0x01` anuncio, `op=0x04` bloques de **980 B** a offset `idx*980`, `op=0x03` MD5 de cierre). Orden USB real: **`CNFG → 2803 → 2805 → 1403`**. Verificado byte a byte en 28,342 bloques (27.77 MB, 0 discrepancias).
-- **Diferencias clave frente a the third-party framework:**
-  - the third-party framework envía 1 trama DUML por URB hacia `0x97` (`op=0x02`) y `0x5D` (`op=0x04`), más RPC `PLB1` (`0x3f/0x7f`).
+- **Diferencias clave frente a ThirdParty:**
+  - ThirdParty envía 1 trama DUML por URB hacia `0x97` (`op=0x02`) y `0x5D` (`op=0x04`), más RPC `PLB1` (`0x3f/0x7f`).
   - DJI Assistant 2 envía un stream DUML continuo cortado en URBs de 2,048 B hacia `0xBC` (`op=0x04`), con 0 tramas `PLB1` ni `0x97`; en exportaciones (`I1`, 683.5 MB IN) usa `5D → 0A` en contenedores DUSS `0xDEAD1221` de 31,832 B (32×994 B, 976 B útiles/bloque).
 
-## 6. Arquitectura Interna de the third-party framework — Dispatcher, "Firma", Instalación y Plugins (✅ verificado 2026-12-04)
+## 6. Arquitectura Interna de ThirdParty — Dispatcher, "Firma", Instalación y Plugins (✅ verificado 2026-12-04)
 
 RE estática (Ghidra, subagentes Opus) sobre el dump completo descifrado
 (`captures/full-dump-20261204-160932/`). NO se tocó hardware para estos hallazgos.
@@ -135,25 +135,25 @@ RE estática (Ghidra, subagentes Opus) sobre el dump completo descifrado
   **ABI** (estilo FLIRT) sobre libs **stock** de DJI (identidad/ABI del binario anfitrión), y **NO
   valida los `.so` de plugins** cargados por el plan `run/preload/<svc>.list`. Consecuencia directa:
   **inyectar un plugin propio NO requiere firma.** El cripto real vive, desacoplado, en
-  `the third-party framework-security` (unlock, Ed25519 + `authorization.pub`) y en `the third-party framework-sealed-installer` (TEE, P3.1).
+  `thirdparty-security` (unlock, Ed25519 + `authorization.pub`) y en `thirdparty-sealed-installer` (TEE, P3.1).
   Ver `temas/RE_ELF_SIGNATURE_FIRMA.md`.
-- **Modelo de instalación (`the third-party framework-sealed-installer`, bundles `VARTD001`):** `✅` La cadena de
-  confianza de the third-party framework autentica el **canal** (TEE/`/dev/tee0`, contenedor `VARTD001` AES+CMAC, atado
+- **Modelo de instalación (`thirdparty-sealed-installer`, bundles `VARTD001`):** `✅` La cadena de
+  confianza de ThirdParty autentica el **canal** (TEE/`/dev/tee0`, contenedor `VARTD001` AES+CMAC, atado
   al equipo en el momento de instalar/actualizar), **no el contenido**: al **cargar** en runtime no
   se re-verifican los `.so`. Pipeline `inbox → sealed → opkg → receipts`. Con root+escritura ya
   logrados, la inyección propia no necesita derrotar el instalador. Internals del TEE siguen siendo
   el pendiente **P3.1**. Ver `temas/RE_INSTALADOR_SELLADO.md`.
-- **Portabilidad entre unidades:** `✅` Copiar el árbol de the third-party framework/plugins entre gafas del **mismo
+- **Portabilidad entre unidades:** `✅` Copiar el árbol de ThirdParty/plugins entre gafas del **mismo
   modelo+build** funciona **sin firmar nada**, porque el gate de carga valida ABI/hash contra libs
   *stock* (idénticas en unidades iguales), no contra un secreto por-dispositivo. Límite: solo
   mismo-modelo+build; no se probó cripto. (Hay una 2.ª G3 idéntica para pruebas.)
-- **Inyección vía `LD_PRELOAD` + shim:** `✅` the third-party framework entra en procesos DJI
+- **Inyección vía `LD_PRELOAD` + shim:** `✅` ThirdParty entra en procesos DJI
   (`dji_glasses`/`dji_sys`/`dji_media_server`) con `pluginloader-service-wrapper` + un shim
   bind-montado a `/vendor/lib64`, siguiendo un plan `run/preload/<svc>.list` +
   `android_dlopen_ext`. Ver `temas/RE_PRELOAD_SHIM_INYECCION.md`.
 - **Plugin `libgoggles_ui.so` — API de menú exportada:** `✅` Además de los ~60 comandos
   `goggles-ui.*` y el gate `security.confirm`, expone la API nativa
-  `the third-party framework_gui_native_menu_register_v1` / `_osd_register_v1` / `_native_widgets_v1` para que **otros
+  `thirdparty_gui_native_menu_register_v1` / `_osd_register_v1` / `_native_widgets_v1` para que **otros
   plugins** añadan menú/OSD propios secuestrando el render de Embedded Wizard (vtable `nw_api`). Ver
   `temas/RE_PLUGIN_GOGGLES_UI.md`.
 - **Plugin `libfont_engine.so`:** `✅` Patrón mínimo de un plugin real: `font_engine_start` → hilos,
@@ -162,25 +162,25 @@ RE estática (Ghidra, subagentes Opus) sobre el dump completo descifrado
   `temas/RE_PLUGIN_FONT_ENGINE.md`.
 - **Plugin de vídeo analógico (`libanalog_video.so` / `libanalog_loader.so`):** `✅` Demodulación por
   DSP propio (namespace `parallel::`, no H.264); doble rol plugin-UI/core-decoder según
-  `THIRD-PARTY_ANALOG_CORE_HOST`; `libanalog_loader.so` **carga firmware del módem de banda base**
+  `THIRDPARTY_ANALOG_CORE_HOST`; `libanalog_loader.so` **carga firmware del módem de banda base**
   `sparrow2`/`za530` (código "pigeon") on-demand. Esta es la pista principal hacia el subsistema de
-  radio O4 (fuera de the third-party framework, ver §4 de `04_INGENIERIA_INVERSA_PENDIENTE.md`). Ver
+  radio O4 (fuera de ThirdParty, ver §4 de `04_INGENIERIA_INVERSA_PENDIENTE.md`). Ver
   `temas/RE_PLUGIN_ANALOG_VIDEO.md`.
 
-### 6.1 Mapa de cripto de the third-party framework — qué necesita un framework propio (open-source) `✅`
+### 6.1 Mapa de cripto de ThirdParty — qué necesita un framework propio (open-source) `✅`
 
-the third-party framework usa cripto en muy pocos sitios, y **ninguno es necesario para instalar ni ejecutar un
+ThirdParty usa cripto en muy pocos sitios, y **ninguno es necesario para instalar ni ejecutar un
 plugin** (con root). Inventario (aclaración 2026-12-04):
 
 | Superficie | Cripto | Para qué | ¿La necesita el framework propio? |
 |---|---|---|---|
-| `the third-party framework-sealed-installer` (**P3.1**) | TEE `/dev/tee0`, `VARTD001` AES+CMAC, atado al equipo | autenticar el **canal** de instalación/actualización | ❌ No — con root, instalar = copiar (ADB u otro canal) |
-| `the third-party framework-security` (unlock) | Ed25519 + SHA-256, `authorization.pub`, reto `THIRD-PARTY-AUTHORIZATION-V1`+nonce | gatea comandos **privilegiados** del dispatcher | ❌ No — salvo invocar verbos privilegiados *de the third-party framework*; un stack propio define su política (🟡 alcance exacto del flag "par privilegiado" = P4.4) |
+| `thirdparty-sealed-installer` (**P3.1**) | TEE `/dev/tee0`, `VARTD001` AES+CMAC, atado al equipo | autenticar el **canal** de instalación/actualización | ❌ No — con root, instalar = copiar (ADB u otro canal) |
+| `thirdparty-security` (unlock) | Ed25519 + SHA-256, `authorization.pub`, reto `THIRDPARTY-AUTHORIZATION-V1`+nonce | gatea comandos **privilegiados** del dispatcher | ❌ No — salvo invocar verbos privilegiados *de ThirdParty*; un stack propio define su política (🟡 alcance exacto del flag "par privilegiado" = P4.4) |
 | `bulk.token` + `security.challenge` | token 32 B (`/dev/urandom`, por-unidad) + reto | control de acceso de clientes **externos** (USB/web/companion) | ❌ No — canal remoto; el framework propio define el suyo (o ninguno) |
 | Integridad (`DONF` SHA-256, `pluginloader-elf-signature`) | SHA-256 de assets; hashes ABI/FLIRT de libs **stock** | integridad/compat, **no** valida tus `.so` | ❌ No ([[inyeccion-no-requiere-firma]]) |
 | Transporte `control.sock` | **ninguno** (NDJSON en claro sobre unix socket) | — | — |
 
-**Consecuencia:** la cripto de the third-party framework queda **fuera del camino crítico** del framework propio. `P3.1`
+**Consecuencia:** la cripto de ThirdParty queda **fuera del camino crítico** del framework propio. `P3.1`
 (TEE/`VARTD001`) se reclasifica a **opcional/no bloqueante** (ver `04_INGENIERIA_INVERSA_PENDIENTE.md`).
 **Matiz:** `P3.1` también contiene lógica **no-cripto** (`try_set_permissive` → SELinux a permissive en
 boot) que **sí** es relevante para el inyector independiente (Fase 5.1); esa parte se cruza con `P4.3`.
@@ -188,26 +188,26 @@ boot) que **sí** es relevante para el inyector independiente (Fase 5.1); esa pa
 
 ---
 
-## Qué modifica the third-party framework en el sistema (✅ confirmado por diff limpio vs con-the third-party framework, 2026-12-04)
+## Qué modifica ThirdParty en el sistema (✅ confirmado por diff limpio vs con-ThirdParty, 2026-12-04)
 
-Comparación `snapshots/baseline-20261124/files/` (sin the third-party framework) vs `captures/full-dump-20261204-160932/`
-(con the third-party framework), verificada por sha256. Detalle y manifiestos en
-`temas/DIFF_LIMPIO_VS_THIRD-PARTY.md` e índice del árbol en
-`temas/THIRD-PARTY_TREE_INDEX.md`. Fuera del árbol propio de the third-party framework
-(`/blackbox/.../system/the third-party framework` + `the third-party framework-update` + cápsula), los cambios al sistema stock son **mínimos
+Comparación `snapshots/baseline-20261124/files/` (sin ThirdParty) vs `captures/full-dump-20261204-160932/`
+(con ThirdParty), verificada por sha256. Detalle y manifiestos en
+`temas/DIFF_LIMPIO_VS_THIRDPARTY.md` e índice del árbol en
+`temas/THIRDPARTY_TREE_INDEX.md`. Fuera del árbol propio de ThirdParty
+(`/blackbox/.../system/thirdparty` + `thirdparty-update` + cápsula), los cambios al sistema stock son **mínimos
 y acotados**:
 
-1. **Secuestro del actualizador:** `system/bin/dji_upgrade` se reemplaza por `the third-party framework-upgrade-launcher`
-   (byte-idéntico a `the third-party framework/libexec/the third-party framework-upgrade-launcher`, `91befda3…`); el original stock
-   (`edfac369…`) se respalda en `the third-party framework/var/originals/dji_upgrade`.
-2. **Bloqueo de updates DJI:** `the third-party framework/lib/libthe third-party framework-upgrade-guard.so` contiene
-   *"Blocked new DJI firmware update (%s); uninstall the third-party framework and reboot before updating"*.
-3. **Prop de arranque:** `vendor/default.prop` gana `ro.boot.json=/vendor/lib64/the third-party framework-gui.json`;
-   el stock se guarda como `vendor/lib64/the third-party framework-default.prop.stock`.
-4. **`vendor/lib64` +4 archivos:** `libthe third-party framework-boot-prep-<sha>.so`, `libthe third-party framework-gui-boot-<sha>.so`
-   (idénticos a `the third-party framework/share/gui-boot/*.so`), `the third-party framework-gui.json`, `the third-party framework-default.prop.stock`.
-5. **`dji_glasses` NO se modifica** (mismo sha, con copia en `var/originals/`); 🟡 the third-party framework probablemente
+1. **Secuestro del actualizador:** `system/bin/dji_upgrade` se reemplaza por `thirdparty-upgrade-launcher`
+   (byte-idéntico a `thirdparty/libexec/thirdparty-upgrade-launcher`, `91befda3…`); el original stock
+   (`edfac369…`) se respalda en `thirdparty/var/originals/dji_upgrade`.
+2. **Bloqueo de updates DJI:** `thirdparty/lib/libthirdparty-upgrade-guard.so` contiene
+   *"Blocked new DJI firmware update (%s); uninstall ThirdParty and reboot before updating"*.
+3. **Prop de arranque:** `vendor/default.prop` gana `ro.boot.json=/vendor/lib64/thirdparty-gui.json`;
+   el stock se guarda como `vendor/lib64/thirdparty-default.prop.stock`.
+4. **`vendor/lib64` +4 archivos:** `libthirdparty-boot-prep-<sha>.so`, `libthirdparty-gui-boot-<sha>.so`
+   (idénticos a `thirdparty/share/gui-boot/*.so`), `thirdparty-gui.json`, `thirdparty-default.prop.stock`.
+5. **`dji_glasses` NO se modifica** (mismo sha, con copia en `var/originals/`); 🟡 ThirdParty probablemente
    lo envuelve en runtime vía shim/service-wrapper (sin confirmar por ejecución).
 
-Esto explica el comportamiento observado: the third-party framework se interpone en el arranque (prop `ro.boot.json`) y en
+Esto explica el comportamiento observado: ThirdParty se interpone en el arranque (prop `ro.boot.json`) y en
 la actualización (reemplazo de `dji_upgrade` + guard) para sobrevivir, sin tocar el grueso de `/system`.

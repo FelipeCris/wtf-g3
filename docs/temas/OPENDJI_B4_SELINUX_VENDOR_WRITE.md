@@ -8,7 +8,7 @@ si `dji_services` puede `dlopen()` un `.so` de mods desde ahí, y elegir un *sta
 **Veredicto (resumen):** `su`/`shell` **NO** pueden crear ni escribir `vendor_file` bajo `/vendor`
 aunque hagan `remount,rw`; **solo `dji_services`** tiene `create` sobre `vendor_file`. El `.so`
 debe colocarse donde `dji_services` tenga `map` (+`execute`/`execute_no_trans`): lo probado es
-`/vendor/lib64` (`vendor_file`), y the third-party framework lo confirma empíricamente. Para *config/JSON/state*
+`/vendor/lib64` (`vendor_file`), y ThirdParty lo confirma empíricamente. Para *config/JSON/state*
 (que `dji_services` solo lee/escribe) sirve `/data/dji` o `/blackbox` (`system_data_file`),
 escribibles también por `su`/`shell`. `/data/local/tmp` (`shell_data_file`) es escribible por
 `shell` y legible/escribible por `dji_services` (vía atributo), pero **no** por `su`.
@@ -26,14 +26,14 @@ Leyenda de estados: ✅ Confirmado (con `archivo:línea` o `dump:ruta`) · 🟡 
 - **Fuentes stock (solo lectura):**
   - `snapshots/baseline-20261124/files/vendor/etc/selinux/vendor_sepolicy.cil` (política vendor, 2581 líneas)
   - `snapshots/baseline-20261124/files/vendor/etc/selinux/plat_pub_versioned.cil`
-  - `captures/full-dump-20261204-160932/system/etc/selinux/plat_sepolicy.cil` (plataforma; **stock** pese a estar en el dump con the third-party framework — se justifica más abajo)
+  - `captures/full-dump-20261204-160932/system/etc/selinux/plat_sepolicy.cil` (plataforma; **stock** pese a estar en el dump con ThirdParty — se justifica más abajo)
   - `snapshots/baseline-20261124/files/vendor/etc/selinux/vendor_file_contexts`
   - `snapshots/baseline-20261124/files/vendor/etc/file_contexts` (file_contexts **mergeado**, el que usa el sistema)
   - `captures/full-dump-20261204-160932/system/etc/selinux/plat_file_contexts`
-- **Fuente empírica (the third-party framework instalado):** `captures/full-dump-20261204-160932/` (dump *con* the third-party framework).
+- **Fuente empírica (ThirdParty instalado):** `captures/full-dump-20261204-160932/` (dump *con* ThirdParty).
   Se usa como *oracle* de qué funciona de verdad, marcando procedencia `dump:ruta`.
-- **Política stock ⟺ the third-party framework (clave para usar el dump como fuente válida):** los binarios de
-  política y file_contexts son **idénticos** entre el baseline stock y el dump con the third-party framework
+- **Política stock ⟺ ThirdParty (clave para usar el dump como fuente válida):** los binarios de
+  política y file_contexts son **idénticos** entre el baseline stock y el dump con ThirdParty
   (SHA256):
   - `vendor_sepolicy.cil`: `EB24976375B9A716C0D907153ABB95A903C9BBC1082DDF592D9AA5EBF3927AD3`
   - `vendor_file_contexts`: `F536C83A2E466519D67DCFCA021E757D7B600D829B71212B0FAB1E0954C50CD9`
@@ -41,7 +41,7 @@ Leyenda de estados: ✅ Confirmado (con `archivo:línea` o `dump:ruta`) · 🟡 
   - sha256 plat+mapping: `447c1fc02c1808a6680ca6926fb5fba2a747056e3d857e4dbb9e09339718ee61`
     (baseline `precompiled_sepolicy.plat_and_mapping.sha256` == dump `plat_and_mapping_sepolicy.cil.sha256`)
 
-  ⇒ **the third-party framework NO parchea la política ni los file_contexts**: lo que hace es *aprovechar* la política
+  ⇒ **ThirdParty NO parchea la política ni los file_contexts**: lo que hace es *aprovechar* la política
   stock (remount + chcon + writes desde el dominio correcto). Por eso el dump sirve como evidencia
   válida de la política stock.
 
@@ -105,7 +105,7 @@ SELinux** de los ficheros bajo `/vendor` es `vendor_file`, y ni `su` ni `shell` 
 
 ## 2. Q2 — ¿`dji_services` puede leer/map un `.so` bajo `/vendor/lib64` y usar `/data/local/tmp` como state dir?
 
-**Respuesta corta: SÍ a lo primero (probado por the third-party framework). Para el *state dir*, `/data/local/tmp`
+**Respuesta corta: SÍ a lo primero (probado por ThirdParty). Para el *state dir*, `/data/local/tmp`
 funciona para `dji_services` pero NO para `su`; la opción más robusta y compartida es
 `/data/dji` o `/blackbox` (`system_data_file`).**
 
@@ -117,7 +117,7 @@ funciona para `dji_services` pero NO para `su`; la opción más robusta y compar
   (y decenas más: `:617,637,639,640,644-647,649,651,653-655,657-660,663,664,668-674,676,678-679,681-682,686,688,690`)
 - ✅ `vendor_sepolicy.cil:1742` — `(typetransition init_28_0 dji_services_exec process dji_services)`
   ⇒ al arrancar un binario etiquetado `dji_services_exec`, el proceso corre en dominio
-  **`dji_services`**. Por tanto el "writer" efectivo de the third-party framework es `dji_services`
+  **`dji_services`**. Por tanto el "writer" efectivo de ThirdParty es `dji_services`
   (no `su`, no `shell`, no un dominio `dji_glasses` separado).
 - ✅ `vendor_sepolicy.cil:2` — `(typeattributeset dji_domain (… dji_services dji_glasses …))`
   (ambos ∈ `dji_domain`; `su`/`shell` **no** están).
@@ -131,11 +131,11 @@ funciona para `dji_services` pero NO para `su`; la opción más robusta y compar
 - ✅ `vendor_sepolicy.cil:1523` — `dji_services` → `vendor_file (file (… map …))`.
 - 🟡 **dlopen:** para `dlopen()` de un `.so` PIC bastan `map` (+`read`); `execute`/`execmod`
   importan en casos de text-relocations/`mprotect`. `dji_services` tiene `map`+`execute`+`execute_no_trans`
-  sobre `vendor_file`, y **the third-party framework lo prueba empíricamente**:
-  - `dump:meta_getprop.txt` — `[ro.boot.json]: [/vendor/lib64/the third-party framework-gui.json]`,
+  sobre `vendor_file`, y **ThirdParty lo prueba empíricamente**:
+  - `dump:meta_getprop.txt` — `[ro.boot.json]: [/vendor/lib64/thirdparty-gui.json]`,
     `[init.svc.dji_glasses]: [running]`.
-  - `dump:vendor/lib64/` contiene `the third-party framework-gui.json` (218238 B), `libthe third-party framework-boot-prep-a7aee21c….so`
-    (2272080 B), `libthe third-party framework-gui-boot-1c163e69….so` (31176 B), `the third-party framework-default.prop.stock` (210 B).
+  - `dump:vendor/lib64/` contiene `thirdparty-gui.json` (218238 B), `libthirdparty-boot-prep-a7aee21c….so`
+    (2272080 B), `libthirdparty-gui-boot-1c163e69….so` (31176 B), `thirdparty-default.prop.stock` (210 B).
   ⇒ **✅ confirmado (política + empírico):** un `.so`/JSON en `/vendor/lib64` (`vendor_file`) es
   mapeable y `dlopen`-able por `dji_services`.
 
@@ -177,7 +177,7 @@ funciona para `dji_services` pero NO para `su`; la opción más robusta y compar
 - 🟡 **`system_file` NO sirve para `.so`:** `vendor_sepolicy.cil:1548` —
   `(allow dji_services system_file_28_0 (file (read entrypoint open)))` ⇒ **sin `map`**
   ⇒ un `.so` etiquetado `system_file` (bajo `/system`, `file_contexts:188`) **no** es mapeable por
-  `dji_services`. Por eso the third-party framework pone los `.so` en `/vendor/lib64`, no en `/system`.
+  `dji_services`. Por eso ThirdParty pone los `.so` en `/vendor/lib64`, no en `/system`.
 
 ---
 
@@ -206,17 +206,17 @@ funciona para `dji_services` pero NO para `su`; la opción más robusta y compar
   con `labeledfs` (`plat:77`), un fichero creado **sin** `setxattr` explícito típicamente **hereda la
   etiqueta del directorio padre** (o queda con el contexto por defecto del `sb`). Por eso **no hay
   que fiarse** de la etiqueta de creación: hay que hacer `chcon`/`restorecon` explícito.
-- ✅ **the third-party framework siempre hace chcon explícito** (evidencia empírica, `dump:` scripts en
-  `blackbox/blackbox/system/the third-party framework/libexec/`):
+- ✅ **ThirdParty siempre hace chcon explícito** (evidencia empírica, `dump:` scripts en
+  `blackbox/blackbox/system/thirdparty/libexec/`):
   - `pluginloader-shim-manager`: `mount -o remount,rw /vendor`; `chcon u:object_r:vendor_file:s0 "$TARGET"`
     (`TARGET=/vendor/lib64/libpluginloader-shim.so`); `chcon … "$SOURCE"`; `mount -o remount,ro /vendor`.
-  - `the third-party framework-gui-files`: contexts `vendor_file` + `system_file`, `security.selinux`,
-    `ro.boot.json=/vendor/lib64/the third-party framework-gui.json`, `/vendor/lib64/libthe third-party framework-boot-prep-%s.so`.
-  - `the third-party framework-removal`: `cp /system/etc/dji.json /vendor/lib64/the third-party framework-gui.json` +
+  - `thirdparty-gui-files`: contexts `vendor_file` + `system_file`, `security.selinux`,
+    `ro.boot.json=/vendor/lib64/thirdparty-gui.json`, `/vendor/lib64/libthirdparty-boot-prep-%s.so`.
+  - `thirdparty-removal`: `cp /system/etc/dji.json /vendor/lib64/thirdparty-gui.json` +
     `chcon u:object_r:system_file:s0`; `WORK_ROOT` bajo `/data/local/tmp`.
   - `pluginloader-service-wrapper`/`-descriptor`: `u:object_r:dji_services_exec:s0`,
     `/vendor/etc/selinux/vendor_file_contexts`, `/vendor/etc/init/`.
-  ⇒ **✅ confirmado (empírico):** el flujo the third-party framework = *remount rw* → *escribir* → *chcon etiqueta
+  ⇒ **✅ confirmado (empírico):** el flujo ThirdParty = *remount rw* → *escribir* → *chcon etiqueta
   correcta* → *remount ro*. El `chcon` es imprescindible (coherente con 🟡 3.2).
 
 ### 3.3 Quién puede relabel (`chcon`) ficheros
@@ -227,7 +227,7 @@ funciona para `dji_services` pero NO para `su`; la opción más robusta y compar
   ⇒ puede chcon ficheros `system_data_file`/`shell_data_file` (p. ej. `/blackbox`, `/data/dji`,
   `/data/local/tmp`).
 - 🟡 **`vendor_file`/`system_file` no están en `base_typeattr_87/89`** ⇒ el relabel *genérico* de
-  `dji_domain` no cubre `vendor_file`/`system_file`. Aun así the third-party framework chconea a `vendor_file`/`system_file`
+  `dji_domain` no cubre `vendor_file`/`system_file`. Aun así ThirdParty chconea a `vendor_file`/`system_file`
   con éxito (empírico) ⇒ el chcon concreto a `vendor_file`/`system_file` debe estar permitido por otra
   regla (p. ej. `dji_domain`→`dji_file_type`, o reglas específicas); **no se cerró el grep completo de
   `file relabelto`** (quedó truncado). Marca 🟡: el mecanismo exacto del chcon a `vendor_file` no está
@@ -246,7 +246,7 @@ funciona para `dji_services` pero NO para `su`; la opción más robusta y compar
    `vendor_file` (`vendor_sepolicy.cil:1729`).
    ⇒ Si el instalador corre como `su`/`shell` (adb), **no puede** crear el `.so`/JSON ya etiquetado
    `vendor_file` bajo `/vendor`. O bien (a) se ejecuta el write desde un proceso `dji_services`
-   (como hace the third-party framework), o bien (b) se evita `/vendor` (punto 2).
+   (como hace ThirdParty), o bien (b) se evita `/vendor` (punto 2).
 
 2. **Para config/JSON/state (que `dji_services` solo lee/escribe): usar `/data/dji` o `/blackbox`
    (`system_data_file`).** ✅ 2.4: `su`, `shell` y `dji_services` pueden todos escribir ahí;
@@ -257,15 +257,15 @@ funciona para `dji_services` pero NO para `su`; la opción más robusta y compar
      Para un `.so` ahí, el `dlopen` es 🟡 (falta `execute`/`execmod` bare en `:5562`).
 
 3. **Para el `.so` que `dji_services` hace `dlopen()`: lo probado es `/vendor/lib64` (`vendor_file`).**
-   ✅ 2.2 (política `map`+`execute`+`execute_no_trans` + the third-party framework en ejecución). Un `.so` en
+   ✅ 2.2 (política `map`+`execute`+`execute_no_trans` + ThirdParty en ejecución). Un `.so` en
    `system_data_file` (`/data/dji`, `/blackbox`) tiene `map` pero `execute`/`execmod` 🟡 no trazado;
    un `.so` en `system_file` (`/system`) **no** es mapeable (`:1548` sin `map`, ✅ 2.4).
    ⇒ Si el loader stock exige el `.so` en `/vendor/lib64` (pendiente de RE de Frente 3: si
    `ro.boot.json` acepta rutas absolutas fuera de `/vendor`), entonces **hay** que ponerlo en
    `/vendor/lib64` y el write debe salir de `dji_services` (o replicar el flujo remount+chcon de
-   the third-party framework desde un proceso con ese dominio).
+   ThirdParty desde un proceso con ese dominio).
 
-4. **Flujo replicable (patrón the third-party framework, ✅ empírico 3.2):**
+4. **Flujo replicable (patrón ThirdParty, ✅ empírico 3.2):**
    `mount -o remount,rw /vendor` → escribir fichero → `chcon u:object_r:<tipo>_file:s0` →
    `mount -o remount,ro /vendor`. El `chcon` explícito es imprescindible (🟡 3.2: no fiarse de la
    etiqueta de creación en ext4/`labeledfs`).

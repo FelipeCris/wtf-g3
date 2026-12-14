@@ -1,4 +1,4 @@
-# RE del watchdog ADB y la persistencia en el arranque (the third-party framework / Goggles 3)
+# RE del watchdog ADB y la persistencia en el arranque (ThirdParty / Goggles 3)
 
 > **Pregunta resuelta:** ¿qué comprueba el watchdog ADB en el ARRANQUE para decidir si
 > restaura/permite ADB, y por qué (según el cold-test previo) escribir `adb.conf=persistent=1`
@@ -7,38 +7,38 @@
 > Fecha: 2026-12-04. Convención de rigor: `✅ Confirmado` (con ruta/offset/evidencia) ·
 > `🟡 Hipótesis/Parcial` · `❌ Descartado`.
 > Complementa (no repite) a [`ADB_PERSISTENCIA_GOGGLES3.md`](ADB_PERSISTENCIA_GOGGLES3.md),
-> `THIRD-PARTY_TREE_INDEX.md` y `THIRD-PARTY_PLUGINS_ARQUITECTURA.md`.
+> `THIRDPARTY_TREE_INDEX.md` y `THIRDPARTY_PLUGINS_ARQUITECTURA.md`.
 
 ---
 
 ## 0. Veredicto (TL;DR)
 
-- `✅ El mecanismo de persistencia por archivo SÍ funciona a nivel de `the third-party framework-device-access`.**
+- `✅ El mecanismo de persistencia por archivo SÍ funciona a nivel de `thirdparty-device-access`.**
   El propio log del dispositivo (`var/log/device-access.log`) registra un arranque real, posterior
-  a escribir `adb.conf=persistent=1`, en el que `the third-party framework-device-access boot` ejecutó
+  a escribir `adb.conf=persistent=1`, en el que `thirdparty-device-access boot` ejecutó
   `set sys.usb.config=rndis,mass_storage,bulk,acm,adb rc=0` → `result=0`. Es decir, **el boot
   restauró ADB persistente** y el watchdog NO lo revirtió. Esto **afina/contradice** la conclusión
   previa "escribir adb.conf no basta" (ver §7).
-- `✅ Qué valida el watchdog en runtime:` el flag `/dev/.the third-party framework_adb_authorized`, cuyo formato es
+- `✅ Qué valida el watchdog en runtime:` el flag `/dev/.thirdparty_adb_authorized`, cuyo formato es
   **`VA1 <boot_id> <0|1>`** (42 bytes). El "`uuid`" **es el `boot_id` del kernel**
   (`/proc/sys/kernel/random/boot_id`), **no** un uuid secreto ni una firma/HMAC. El watchdog
   (`aw_run`) solo deja ADB en paz si `va_read(boot_id_actual) == 1`; si detecta `adb` en la
   composición sin flag válido, reinicia `setup_usb` (`ctl.start`) que en producción revierte a
   stock. **No hay criptografía en el flag.**
-- `✅ Qué valida `the third-party framework-device-access boot`:` lee el flag con el `boot_id` actual; si **falta**
+- `✅ Qué valida `thirdparty-device-access boot`:` lee el flag con el `boot_id` actual; si **falta**
   (tmpfs recién arrancado → `ENOENT`, devuelve `-2`) consulta `read_persistent()` =
   `strstr(adb.conf,"persistent=1")`. Con `persistent=1`, **re-sella el flag** para el `boot_id`
   de ESTE arranque (`va_write`) y aplica la composición `...,acm,adb`. Por eso el watchdog, que
   corre después, ve `va_read==1` y acepta ADB.
 - `✅ Qué hay que escribir para que ADB persista:` **solo** `persistent=1` en
-  `/blackbox/system/the third-party framework/etc/adb.conf` (partición persistente). **No** sirve ni hace falta
-  pre-escribir el flag `/dev/.the third-party framework_adb_authorized` (es tmpfs y está atado al `boot_id`; lo
-  recrea `the third-party framework-device-access boot` en cada arranque). La condición indispensable es que la
-  **cadena de boot de the third-party framework ejecute `the third-party framework-device-access boot`** (ver §5 y §6): the third-party framework no en
+  `/blackbox/system/thirdparty/etc/adb.conf` (partición persistente). **No** sirve ni hace falta
+  pre-escribir el flag `/dev/.thirdparty_adb_authorized` (es tmpfs y está atado al `boot_id`; lo
+  recrea `thirdparty-device-access boot` en cada arranque). La condición indispensable es que la
+  **cadena de boot de ThirdParty ejecute `thirdparty-device-access boot`** (ver §5 y §6): ThirdParty no en
   safe-mode, `boot-attempts ≤ 2`, y `lifecycle`/`services` OK.
 - `🟡 Por qué el cold-test dio ❌:` no fue una reversión del watchdog (el log lo desmiente). Las
   causas probables son ambientales/de medición: `/blackbox` al 100 % (impedía escrituras y podía
-  tumbar el boot de the third-party framework a safe-mode) y/o observación del host demasiado temprana (ADB aparece
+  tumbar el boot de ThirdParty a safe-mode) y/o observación del host demasiado temprana (ADB aparece
   **tarde** en el arranque, tras montar `/blackbox` y correr el handoff) y/o re-enumeración RNDIS
   confundiendo al driver del PC. Ver §7.
 
@@ -58,18 +58,18 @@
 - `✅ Apoyo:` `nm` (tabla de símbolos), `strings -a -t x` (offsets de literales), `cat`/`grep` de
   scripts e init.rc del dump, y los **logs de runtime del propio dispositivo** (`var/log/*`), que
   resultaron ser la evidencia más concluyente.
-- Binarios (READ-ONLY, en `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/`):
-  `libexec/the third-party framework-device-access` (sha256 `949b572c…`), `sbin/pluginloaderd` (sha256 `c07fed1b…`).
+- Binarios (READ-ONLY, en `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/`):
+  `libexec/thirdparty-device-access` (sha256 `949b572c…`), `sbin/pluginloaderd` (sha256 `c07fed1b…`).
 
 > Nota de offsets: Ghidra mapea la imagen en base `0x100000`. Debajo cito el **offset de archivo**
 > (el que da `nm`, p. ej. `main @ 0x2ce4`); en Ghidra aparece como `0x102ce4`.
 
 ---
 
-## 2. El flag runtime `/dev/.the third-party framework_adb_authorized` (formato y validación)
+## 2. El flag runtime `/dev/.thirdparty_adb_authorized` (formato y validación)
 
 `✅ Confirmado (desensamblado de `va_read`/`va_write`).` Idéntico en los dos binarios
-(`the third-party framework-device-access` y `pluginloaderd`, que comparte la misma `va_read @ 0x112098`).
+(`thirdparty-device-access` y `pluginloaderd`, que comparte la misma `va_read @ 0x112098`).
 
 - **Formato exacto:** `VA1 <boot_id> <estado>` → `snprintf(..., "VA1 %s %d", boot_id, estado!=0)`.
   Longitud fija **42 bytes = 0x2a**. `<boot_id>` = 36 chars (`strspn` sobre `"0123456789abcdef-"`
@@ -91,7 +91,7 @@
 
 ---
 
-## 3. `the third-party framework-device-access` — CLI y lógica de `main`
+## 3. `thirdparty-device-access` — CLI y lógica de `main`
 
 `✅ Confirmado (desensamblado de `main @ 0x2ce4`).` Sub-comandos:
 `status | temporary | persistent | persistent-disable | disable | boot`.
@@ -99,7 +99,7 @@
 - `main` lee `/proc/self/attr/current` (etiqueta SELinux) y `getuid/getgid` **solo para el log**
   (`append_log("action=%s uid=%ld gid=%ld context=%s", …)`). **No hay gate de uid/peer en el
   helper** (confirma lo ya documentado).
-- Toma un lock global vía `/dev/.the third-party framework_usb_transition` (`open O_CREAT|O_EXCL…` + `flock(…,LOCK_EX)`;
+- Toma un lock global vía `/dev/.thirdparty_usb_transition` (`open O_CREAT|O_EXCL…` + `flock(…,LOCK_EX)`;
   mismos chequeos de modo que el flag). Lee el `boot_id` actual (`/proc/sys/kernel/random/boot_id`).
 - `iVar6 = va_read(boot_id)` y según el sub-comando:
   - **`persistent`:** `write_persistent(1)` (adb.conf) → `va_write(boot_id,1)`. (No cambia la
@@ -123,7 +123,7 @@
 
 ### 3.1 `read_persistent` / `write_persistent`
 - `✅ read_persistent @ 0x3514`: `open(adb.conf, O_RDONLY)`, lee ≤0x3f, `strstr(buf,"persistent=1")`.
-  Ruta override por env `THIRD-PARTY_ADB_POLICY` (default `/blackbox/system/the third-party framework/etc/adb.conf`).
+  Ruta override por env `THIRDPARTY_ADB_POLICY` (default `/blackbox/system/thirdparty/etc/adb.conf`).
   **Solo busca la subcadena** → por eso el workaround de escribir el archivo a mano funciona.
 - `✅ write_persistent @ 0x37e8`: crea `<conf>.tmp.<pid>` (`O_WRONLY|O_CREAT|O_EXCL`, 0600),
   `"persistent=%d\n"`, `fsync`, `rename`, `chmod 0600`. (Es el que, según sesiones previas, devolvía
@@ -164,13 +164,13 @@
 Familia `aw_*` = "adb-watchdog". Hilo con bucle de ~1 s (`clock_nanosleep`).
 
 1. `✅ Activación ligada al boot_id:` al inicio lee el `boot_id`. Solo pasa a fase activa cuando
-   `/blackbox/system/the third-party framework/run/gui-adopted` contiene **ese mismo `boot_id`** (compara 0x24 bytes).
+   `/blackbox/system/thirdparty/run/gui-adopted` contiene **ese mismo `boot_id`** (compara 0x24 bytes).
    Antes de la adopción de GUI el watchdog está inactivo.
 2. `✅ Estado "bueno" (stock):` lee `sys.usb.config`, `sys.usb.state`, `init.svc.setup_usb`. Si la
    composición es exactamente `rndis,mass_storage,bulk,acm`, el estado coincide y `setup_usb` está
    `stopped` → log **`adb-watchdog: stock USB confirmed`**, `aw_phase=1`, `aw_result=0`.
 3. `✅ Enforcement (reversión):` si detecta el token **`adb`** en `config`/`state`, toma
-   `/dev/.the third-party framework_usb_transition` (flock) y llama **`va_read(boot_id)`**:
+   `/dev/.thirdparty_usb_transition` (flock) y llama **`va_read(boot_id)`**:
    - **`va_read == 1`** (flag válido para este boot) → **deja ADB en paz** (corto-circuito
      `&& va != 1`). ← así persiste ADB legítimo.
    - **`va_read != 1`** y `setup_usb` no está en transición → si `attempts ≤ 2`:
@@ -185,14 +185,14 @@ Familia `aw_*` = "adb-watchdog". Hilo con bucle de ~1 s (`clock_nanosleep`).
 5. `✅ aw_status` expone al socket de control `,"watchdog":{"running":…,"phase":…,"attempts":…,
    "last_result":…}}` (el mismo JSON capturado por PLB1).
 
-`✅ Conclusión del watchdog:` se guía **exclusivamente por el flag** `/dev/.the third-party framework_adb_authorized`
+`✅ Conclusión del watchdog:` se guía **exclusivamente por el flag** `/dev/.thirdparty_adb_authorized`
 validado contra el `boot_id` actual. **No lee `adb.conf`** (confirmado: `pluginloaderd` no contiene
 la cadena `adb.conf`). La "autoridad persistente" vive en `adb.conf` pero solo la consulta
-`the third-party framework-device-access boot`, que traduce esa decisión al flag de la sesión al arrancar.
+`thirdparty-device-access boot`, que traduce esa decisión al flag de la sesión al arrancar.
 
 ---
 
-## 5. Cadena de arranque (cómo llega a ejecutarse `the third-party framework-device-access boot`)
+## 5. Cadena de arranque (cómo llega a ejecutarse `thirdparty-device-access boot`)
 
 `✅`/`🟡` Secuencia (confirmado salvo donde se indica):
 1. `init` (Android): `on fs`/`on boot` → `init_usb1`/`init_usb2` (crea el `usb_gadget g1` en configfs,
@@ -203,24 +203,24 @@ la cadena `adb.conf`). La "autoridad persistente" vive en `adb.conf` pero solo l
    **sin adb**) y además `rm /blackbox/system/adb/*`. **No usa `persist.sys.usb.config`** (no hay
    ningún `setprop sys.usb.config ${persist…}` en los init.rc del dump). Por eso **Android por sí
    solo nunca persiste ADB** en esta cámara: siempre arranca stock.
-3. `🟡 Handoff de the third-party framework:` `vendor/default.prop` añade `ro.boot.json=/vendor/lib64/the third-party framework-gui.json`;
-   el arranque de DJI carga `/vendor/lib64/libthe third-party framework-boot-prep-<sha>.so`, que valida la seguridad de
+3. `🟡 Handoff de ThirdParty:` `vendor/default.prop` añade `ro.boot.json=/vendor/lib64/thirdparty-gui.json`;
+   el arranque de DJI carga `/vendor/lib64/libthirdparty-boot-prep-<sha>.so`, que valida la seguridad de
    arranque (`etc/boot-permissive-pa`: `allow:29020,35808,38460`; el firmware de esta unidad es
-   **38460**, en la lista → pasa) y despacha `libexec/the third-party framework-boot-handoff` → `pluginloader-boot`.
-   (El único binario que referencia `boot_handoff`/`bootstrap` es `libthe third-party framework-boot-prep.so`; el punto
-   exacto de carga por `ro.boot.json` queda en `THIRD-PARTY_PLUGINS_ARQUITECTURA.md`.)
-4. `✅ pluginloader-boot` (script): corre `the third-party framework-device-access boot` **solo si** no hay
+   **38460**, en la lista → pasa) y despacha `libexec/thirdparty-boot-handoff` → `pluginloader-boot`.
+   (El único binario que referencia `boot_handoff`/`bootstrap` es `libthirdparty-boot-prep.so`; el punto
+   exacto de carga por `ro.boot.json` queda en `THIRDPARTY_PLUGINS_ARQUITECTURA.md`.)
+4. `✅ pluginloader-boot` (script): corre `thirdparty-device-access boot` **solo si** no hay
    `var/recovery/safe-mode`, el contador `var/recovery/boot-attempts ≤ 2`, y `lifecycle reconcile`
    + `activate_services` tienen éxito. Si algo falla 2 veces, **escribe `safe-mode` y a partir de
-   ahí omite el boot de the third-party framework** (arranca stock sin adb).
-5. `✅ the third-party framework-device-access boot` → §3 (lee adb.conf vía flag ausente, re-sella flag, aplica
+   ahí omite el boot de ThirdParty** (arranca stock sin adb).
+5. `✅ thirdparty-device-access boot` → §3 (lee adb.conf vía flag ausente, re-sella flag, aplica
    composición). Luego la adopción de GUI activa el watchdog, que ve `va_read==1` y respeta ADB.
 
 ---
 
 ## 6. Evidencia de runtime en el dump (lo que realmente pasó)
 
-`✅ Fuente: `…/the third-party framework/var/log/device-access.log` (dentro del dump, READ-ONLY).` Los timestamps son
+`✅ Fuente: `…/thirdparty/var/log/device-access.log` (dentro del dump, READ-ONLY).` Los timestamps son
 epoch; el reloj del equipo va en UTC (desfase +5 h respecto a la hora local del PC).
 
 - Varios arranques previos (sin persistencia): `action=boot … usb already target
@@ -240,9 +240,9 @@ epoch; el reloj del equipo va en UTC (desfase +5 h respecto a la hora local del 
   stock que había puesto `setup_usb`). El dump (`…-160932` = 16:09 local ≈ 21:09 UTC) se tomó ~12 min
   después, con ADB disponible.
 - `✅ No hay ninguna línea de reversión del watchdog` (`unauthorized ADB restore`) asociada a ese
-  boot en `device-access.log`, coherente con que `the third-party framework-device-access boot` re-selló el flag
+  boot en `device-access.log`, coherente con que `thirdparty-device-access boot` re-selló el flag
   (`va_write(boot_id,1)`) y el watchdog lo aceptó.
-- `var/recovery/`: **no existe `safe-mode` ni `boot-attempts`** en el dump → the third-party framework no estaba en
+- `var/recovery/`: **no existe `safe-mode` ni `boot-attempts`** en el dump → ThirdParty no estaba en
   safe-mode al tomar el dump.
 
 ---
@@ -253,14 +253,14 @@ El `device-access.log` **desmiente** que "el watchdog revierte en boot aunque ad
 persistent=1". El modelo correcto:
 
 - `❌ Descartado:` que el boot valide un uuid/firma secreto del flag, o que lea otra ruta/propiedad
-  (`persist.*`, etc.). No hay tal cosa (ni en `the third-party framework-device-access` ni en `pluginloaderd`).
+  (`persist.*`, etc.). No hay tal cosa (ni en `thirdparty-device-access` ni en `pluginloaderd`).
   `read_persistent` (adb.conf, `strstr`) **sí** es lo que el boot consulta cuando el flag falta.
-- `✅ Confirmado:` escribir `adb.conf=persistent=1` **es suficiente** a nivel de `the third-party framework-device-access
+- `✅ Confirmado:` escribir `adb.conf=persistent=1` **es suficiente** a nivel de `thirdparty-device-access
   boot`, y el watchdog respeta el ADB resultante porque el flag se re-sella con el `boot_id` vivo.
 - `🟡 Causas probables del ❌ observado` (ambientales/medición, no lógicas):
   1. **`/blackbox` al 100 %** (ver memoria del proyecto): con la partición llena, la escritura de
-     `adb.conf`, de `boot-attempts`/`boot.log` o de estado de `lifecycle` puede fallar → the third-party framework cae a
-     **safe-mode** → `pluginloader-boot` **omite** `the third-party framework-device-access boot` → stock sin adb. El
+     `adb.conf`, de `boot-attempts`/`boot.log` o de estado de `lifecycle` puede fallar → ThirdParty cae a
+     **safe-mode** → `pluginloader-boot` **omite** `thirdparty-device-access boot` → stock sin adb. El
      boot exitoso del log ocurrió **después** de liberar `/blackbox`.
   2. **Observación del host demasiado temprana:** ADB no está en el arranque inicial (setup_usb pone
      stock); aparece **segundos después**, al montar `/blackbox` y correr el handoff. Un `cold-test`
@@ -277,15 +277,15 @@ persistent=1". El modelo correcto:
 ## 8. Qué hacer para que ADB persista (receta)
 
 `✅ Necesario y suficiente a nivel de device-access:`
-1. Dejar `/blackbox/system/the third-party framework/etc/adb.conf` con una línea que **contenga** `persistent=1`
+1. Dejar `/blackbox/system/thirdparty/etc/adb.conf` con una línea que **contenga** `persistent=1`
    (basta `printf 'persistent=1\n' > adb.conf; chmod 600`; `read_persistent` solo hace `strstr`).
-   Equivalente oficial: `the third-party framework-device-access persistent`.
-2. **No** pre-escribir `/dev/.the third-party framework_adb_authorized` (tmpfs + atado al `boot_id`; lo recrea el boot).
-3. Asegurar que la **cadena de boot de the third-party framework pueda correr** `the third-party framework-device-access boot`:
+   Equivalente oficial: `thirdparty-device-access persistent`.
+2. **No** pre-escribir `/dev/.thirdparty_adb_authorized` (tmpfs + atado al `boot_id`; lo recrea el boot).
+3. Asegurar que la **cadena de boot de ThirdParty pueda correr** `thirdparty-device-access boot`:
    - `/blackbox` con espacio libre (no 100 %).
-   - **Borrar** `/blackbox/system/the third-party framework/var/recovery/safe-mode` si existe y poner
+   - **Borrar** `/blackbox/system/thirdparty/var/recovery/safe-mode` si existe y poner
      `…/var/recovery/boot-attempts` a `0` (si quedó >2 por boots fallidos).
-   - Que `lifecycle reconcile` y `activate_services` no fallen (si the third-party framework arranca normal, lo hacen).
+   - Que `lifecycle reconcile` y `activate_services` no fallen (si ThirdParty arranca normal, lo hacen).
 4. Verificación robusta tras reboot: **esperar** a que termine el handoff (varias decenas de s),
    mirar `getprop sys.usb.config` (debe ser `rndis,mass_storage,bulk,acm,adb`) y la cola de
    `…/var/log/device-access.log` (línea `action=boot … result=0`), **antes** de concluir por
@@ -300,11 +300,11 @@ es que **ADB persiste**.
 
 ## 9. Mapa de funciones/offsets (para el siguiente agente)
 
-`the third-party framework-device-access` (sha256 `949b572c…`; base Ghidra `0x100000`, offsets de archivo abajo):
+`thirdparty-device-access` (sha256 `949b572c…`; base Ghidra `0x100000`, offsets de archivo abajo):
 
 | Función | Offset | Rol |
 |---|---|---|
-| `main` | `0x2ce4` | Dispatch CLI; lock `/dev/.the third-party framework_usb_transition`; rama `boot` (§3) |
+| `main` | `0x2ce4` | Dispatch CLI; lock `/dev/.thirdparty_usb_transition`; rama `boot` (§3) |
 | `read_persistent` | `0x3514` | `strstr(adb.conf,"persistent=1")` |
 | `write_persistent` | `0x37e8` | escribe `adb.conf` (tmp+rename+chmod) |
 | `va_read` | `0x366c` | lee/valida flag vs `boot_id` (ret -2/-1/0/1) |
@@ -328,23 +328,23 @@ es que **ADB persiste**.
 | `aw_start`/`aw_ssh_server`/`aw_ssh_started` | — | arranque del hilo / detección de ssh |
 | `handle_device_access`/`device_access_action`/`device_access_context` | `0x165d4`/`0x1bdb0`/`0x1bca4` | puente RPC→helper (`device.adb.*`) |
 
-Strings guía (offsets en `the third-party framework-device-access`): `/dev/.the third-party framework_adb_authorized` `0x1799`,
+Strings guía (offsets en `thirdparty-device-access`): `/dev/.thirdparty_adb_authorized` `0x1799`,
 `VA1 %s %d` `0x17b4`, `/proc/sys/kernel/random/boot_id` `0x1693`,
-`/blackbox/system/the third-party framework/etc/adb.conf` `0x153a`, `persistent=1` `0x15b8`,
-`rndis,mass_storage,bulk,acm,adb` `0x14d8`, `THIRD-PARTY_ADB_POLICY` `0x15e8`.
+`/blackbox/system/thirdparty/etc/adb.conf` `0x153a`, `persistent=1` `0x15b8`,
+`rndis,mass_storage,bulk,acm,adb` `0x14d8`, `THIRDPARTY_ADB_POLICY` `0x15e8`.
 En `pluginloaderd`: `adb-watchdog: stock USB confirmed`, `adb-watchdog: unauthorized ADB restore
-attempt=%d rc=%d`, `THIRD-PARTY-DEVICE-ACCESS-V1\nmode=%s\n`, `--device-access-helper`.
+attempt=%d rc=%d`, `THIRDPARTY-DEVICE-ACCESS-V1\nmode=%s\n`, `--device-access-helper`.
 
 ---
 
 ## 10. Limitaciones / pendientes
 
-- `🟡` El punto exacto en que el arranque de DJI **carga `libthe third-party framework-boot-prep.so`** vía
-  `ro.boot.json` no se reversó aquí (ver `THIRD-PARTY_PLUGINS_ARQUITECTURA.md`); se asume por la evidencia
+- `🟡` El punto exacto en que el arranque de DJI **carga `libthirdparty-boot-prep.so`** vía
+  `ro.boot.json` no se reversó aquí (ver `THIRDPARTY_PLUGINS_ARQUITECTURA.md`); se asume por la evidencia
   del diff y de strings.
 - `🟡` No se analizó `usb_recovery_needed`/`usb_contract_line`/`usb_function_kind` en detalle (solo
   su papel en el gate); no afectan al veredicto.
 - `🟡` La confirmación final del cold-test corregido es **en hardware** y requiere autorización
   explícita (no se tocó el equipo en esta sesión).
-- Evidencia de runtime citada: `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/
+- Evidencia de runtime citada: `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/
   var/log/device-access.log` y `etc/adb.conf`.

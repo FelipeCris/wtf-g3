@@ -18,7 +18,7 @@ Reload hook entered -> data source located -> construct action -> construct item
 Sin embargo, quedaron **dos fallos** en HW:
 
 1. **Estabilidad de arranque:** `dji_glasses` crashea 2 veces al iniciar (`loader.log`: `crashes=1`, `crashes=2`) antes de estabilizar en el tercer intento (mientras `mod_probe.so` arrancaba con 0 crashes en `docs/temas/SESION_HW_LOADER_20261209.md`).
-2. **Render ausente:** la fila `"WTF-G3"` no aparece en el sidebar izquierdo aunque el log reporte `wrapped Size=0x6`, `item supplied at index 0` e `item inserted by stock Reload`.
+2. **Render ausente:** la fila `"WTFG3"` no aparece en el sidebar izquierdo aunque el log reporte `wrapped Size=0x6`, `item supplied at index 0` e `item inserted by stock Reload`.
 
 ---
 
@@ -67,7 +67,7 @@ Binarios locales auditados (solo lectura):
    - Resolver `pthread_detach` (opcional, libc bionic) y desacoplar `late_thread` al lanzarlo.
    - En `late_thread` (rama fw1600): tras verificar símbolos/build-ID/slots, esperar a que `ew_gui_ready_1600()` sea verdadero (`*ew_handle != NULL`, `(*ew_handle)->root != NULL`, `*ew_loop_ts != 0`) y sostener una ventana de estabilización de `1000 ms` (4 ticks consecutivos de `250 ms`) antes de llamar a `patch_reload_1600()`. Fail-closed en timeout.
    - En `hook_reload_1600`: guardas atómicas (`noinline, target("no-outline-atomics")` para evitar imports `getauxval`/LSE) de reentrada/concurrencia (`in_reload`), `disabled` y comprobación de `ew_gui_ready_1600()` antes de inyectar (si EW no está listo, ejecuta solo `Reload` stock sin deshabilitar permanentemente).
-2. **Renderizado de fila `"WTF-G3"` (fw1600):**
+2. **Renderizado de fila `"WTFG3"` (fw1600):**
    - Antes de envolver `source`, validar `stock_size` (`0 <= n < 256`) y tomar prestado un `ResourcesBitmap*` (`ITEM_ICON`) de la primera fila stock `MxBindableMenuItemData` con icono no nulo (fail-open a `0` si ninguna tiene icono).
    - Asignar `*(uint32_t *)((char *)item + 144) = 1U` (`Type = 1`, igual que `Action4`).
    - Validar el puntero devuelto por `g_new_str(...)` antes de pasarlo a `EwShareString(...)`.
@@ -77,18 +77,18 @@ Binarios locales auditados (solo lectura):
    - Inspección read-only post-`Reload` de `CoreOutline` (con validación previa del tamaño de instancia de `DuThemedControlsMainMenu >= 5504` y tope de 64 nodos): `menu_focus`, `def_focus`, `outline_views`, `view0`, `view0_cls`, `view0_state`, `view0_vmt_match`, `view0_caption`, `view0_bitmap`.
 4. **Verificación:**
    - Tests host ampliados en `test_menu_inject.c` (icono prestado + `Type=1`, gate de disponibilidad EW, reentrada atómica, inspección `CoreOutline`, y regresión N3 + G3 1400).
-   - `test_contract.py` (PLFC1) y compilación NDK r25c aarch64 bionic (`mod_menu_inject.so` con `-DWTF-G3_LOADER` y `menu_inject_n3mods.so` sin él) con `-Wall -Wextra -Werror` + auditoría de imports ELF (`llvm-nm -D`).
+   - `test_contract.py` (PLFC1) y compilación NDK r25c aarch64 bionic (`mod_menu_inject.so` con `-DWTFG3_LOADER` y `menu_inject_n3mods.so` sin él) con `-Wall -Wextra -Werror` + auditoría de imports ELF (`llvm-nm -D`).
 
 ---
 
 ## Resultados de compilación y pruebas
 
 - ✅ **Compilación NDK r25c (`aarch64-linux-android28-clang -O2 -Wall -Wextra -Werror -fPIC -fvisibility=hidden -shared`):**
-  - `mod_menu_inject.so` (`-DWTF-G3_LOADER`): **0 warnings, 0 errors**, ELF64 AArch64 DYN.
+  - `mod_menu_inject.so` (`-DWTFG3_LOADER`): **0 warnings, 0 errors**, ELF64 AArch64 DYN.
     - Imports dinámicos (`llvm-nm -D`): únicamente `__cxa_atexit@LIBC`, `__cxa_finalize@LIBC`, `__register_atfork@LIBC`, `dlopen@LIBC`, `dlsym@LIBC` (cero `getauxval`, `memcpy`, `memset`, `pthread_*`, `clock_gettime`, `getpid`).
     - Exports: `wtfg3_mod_entry`, `natartos_mod_init`, `natartos_mod_register`.
     - SHA-256 (compilación local de verificación): `3C83B94199B50C1B9C7D132B5A8ACCEF602F0CA19429A1219CBBB44D00DBCB74`.
-  - `menu_inject_n3mods.so` (sin `-DWTF-G3_LOADER`): **0 warnings, 0 errors**, ELF64 AArch64 DYN.
+  - `menu_inject_n3mods.so` (sin `-DWTFG3_LOADER`): **0 warnings, 0 errors**, ELF64 AArch64 DYN.
     - Imports dinámicos (`llvm-nm -D`): únicamente `__cxa_atexit@LIBC`, `__cxa_finalize@LIBC`, `__register_atfork@LIBC` (cero `dlopen`/`dlsym` ni helpers LSE).
     - Exports: `natartos_mod_init`, `natartos_mod_register`.
     - SHA-256 (compilación local de verificación): `D18EB6C36BBD7BFE73FCA64FD97CD970763C075405B4C01244E7A3DB12BB6285`.
@@ -98,7 +98,7 @@ Binarios locales auditados (solo lectura):
   - `test_menu_inject: OK (gate, G3 identity, N3 legacy, G3 1400, fw1600 scoped Reload, command cycle)`.
 - ✅ **Suite host con ASan + UBSan (`cc -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined` vía WSL):**
   - `test_menu_inject: OK` sin fugas, accesos fuera de límites ni UB (incluyendo el recorrido de `CoreOutline` sobre un mock completo de `5584` bytes de `DuThemedControlsMainMenu`).
-- 🟡 **Pendiente de verificación en hardware físico (fw `01.00.1600`):** confirmar 0 crashes en `loader.log` y aparición de la fila `"WTF-G3"` en el sidebar izquierdo.
+- 🟡 **Pendiente de verificación en hardware físico (fw `01.00.1600`):** confirmar 0 crashes en `loader.log` y aparición de la fila `"WTFG3"` en el sidebar izquierdo.
 
 ## Qué esperar en `menu-inject.log` en el próximo arranque HW (fw1600)
 

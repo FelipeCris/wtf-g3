@@ -1,7 +1,7 @@
 # Bitácora de scripts de `capture-kit/` (sesión ADB Goggles 3, 2026-12-04)
 
 > **Propósito:** historia de **cada script** de `capture-kit/` relacionado con la recuperación
-> de ADB en las Goggles 3 CON the third-party framework: qué hace, cómo evolucionó (iteraciones/fixes con su commit
+> de ADB en las Goggles 3 CON ThirdParty: qué hace, cómo evolucionó (iteraciones/fixes con su commit
 > y el porqué) y su estado actual. Complementa el catálogo rápido de
 > [`ADB_PERSISTENCIA_GOGGLES3.md`](ADB_PERSISTENCIA_GOGGLES3.md) §5 (que solo dice qué hace cada uno).
 >
@@ -36,7 +36,7 @@ comparten ese esqueleto; se diferencian en **qué hacen dentro de la ventana**.
   - `0eb9478` creado (distinguir watchdog H-A vs lease H-B).
   - `af7afb6` fix parseo PS 5.1 (el string de salto de línea con backticks rompía el parser → `[regex]` + `.Replace()`).
   - `c24550d` añade recon on-sight + confirma ROOT (adb-race-01).
-  - `1cf204f` recon v2 (red RNDIS + flags the third-party framework, tras hallar adbd TCP 5555).
+  - `1cf204f` recon v2 (red RNDIS + flags ThirdParty, tras hallar adbd TCP 5555).
   - `d903180` front-load de lecturas instantáneas (adb-race-03 se cortaba en comandos lentos).
   - `24ebc83` añade `-MakePersistent` (test empírico: reescribe flag `VA1 <uuid> 1`).
   - `d606ad6` fix: comillas dobles corrompidas por PS 5.1 → `OnSightCmd` vacío.
@@ -59,18 +59,18 @@ comparten ese esqueleto; se diferencian en **qué hacen dentro de la ventana**.
 - **Evolución:** `505e990` creado. Trajo `pluginloaderd` (135K), `bulk.token`, configs. Reveló
   que la ventana es amplia (pulls en decenas de ms) → habilitó la idea del espejo completo.
 
-## 6. `pull-the third-party framework-mirror.ps1` — espejo organizado de `/blackbox/system/the third-party framework`
-- **Propósito:** pull priorizado (libexec→var→árbol completo→adb) del árbol de the third-party framework.
+## 6. `pull-thirdparty-mirror.ps1` — espejo organizado de `/blackbox/system/thirdparty`
+- **Propósito:** pull priorizado (libexec→var→árbol completo→adb) del árbol de ThirdParty.
 - **Evolución:** `1f63f9c` creado (tras confirmar watchdog/handler en `pluginloaderd`).
 - **Estado:** disponible para la extracción completa posterior.
 
 ## 7. `pull-device-access.ps1` — pull mínimo del helper
-- **Propósito:** traer solo `libexec/the third-party framework-device-access` + `var/state` + `/blackbox/system/adb`
+- **Propósito:** traer solo `libexec/thirdparty-device-access` + `var/state` + `/blackbox/system/adb`
   para crackear la persistencia sin bajar el árbol entero.
-- **Evolución:** `e69681f` creado. Trajo `the third-party framework-device-access` (27K) → RE del mecanismo.
+- **Evolución:** `e69681f` creado. Trajo `thirdparty-device-access` (27K) → RE del mecanismo.
 
 ## 8. `apply-persistent.ps1` — ejecutar el helper oficial `persistent`
-- **Propósito:** correr `the third-party framework-device-access <modo>` (`persistent` por defecto) como root y leer
+- **Propósito:** correr `thirdparty-device-access <modo>` (`persistent` por defecto) como root y leer
   de vuelta `adb.conf`/flag/log/status. Reversible con `-Mode persistent-disable`.
 - **Evolución:** `8970fc7` creado (tras RE final del helper).
 - **Resultado:** `rc=1` — no era autorización; `write_persistent` fallaba. Disparó los diag-*.
@@ -84,22 +84,22 @@ comparten ese esqueleto; se diferencian en **qué hacen dentro de la ventana**.
 
 ## 12. `free-and-persist.ps1` — liberar `/blackbox` y reintentar
 - **Propósito:** borrar datos descartables (`flight*`, `coredump`, `crash_log` — logs de vuelo
-  irrelevantes para Felipe) SIN tocar `/blackbox/system/{the third-party framework,adb,bootstrap}` ni `/blackbox/upgrade`,
-  y reintentar `the third-party framework-device-access persistent`.
+  irrelevantes para Felipe) SIN tocar `/blackbox/system/{thirdparty,adb,bootstrap}` ni `/blackbox/upgrade`,
+  y reintentar `thirdparty-device-access persistent`.
 - **Evolución:** `0e2efcf` creado.
 - **Estado:** superado por `free-blackbox-bg.ps1` (foreground se cortaba a mitad del `rm`).
 
 ## 13. `free-blackbox-bg.ps1` — liberar `/blackbox` en segundo plano
 - **Propósito:** borrar `flight*`/`coredump`/`crash_log` con `nohup … &` para que el borrado
   (GB, más largo que la ventana ADB) sobreviva al cierre de la ventana; marca fin en
-  `/data/local/tmp/.rmdone`. No toca `the third-party framework`/`adb`/`bootstrap`/`upgrade`.
+  `/data/local/tmp/.rmdone`. No toca `thirdparty`/`adb`/`bootstrap`/`upgrade`.
 - **Evolución:** `af1439f` creado (tras que `free-and-persist.ps1` en foreground se cortara a
   mitad del `rm`). Dejó `/blackbox` al 29% (2.7G libres).
 - **Estado:** cumplió (desbloqueó la escritura). El `rc=1` persistió pese al espacio → motivó
   el análisis de `write_persistent` (O_EXCL/rename) y `set-persist-manual.ps1`.
 
 ## 14. `set-persist-manual.ps1` — escribir `adb.conf` directo (el que funcionó)
-- **Propósito:** en la ventana de root, escribir `/blackbox/system/the third-party framework/etc/adb.conf`=
+- **Propósito:** en la ventana de root, escribir `/blackbox/system/thirdparty/etc/adb.conf`=
   `persistent=1` DIRECTAMENTE (`printf > ; chmod 600`), saltando el `write_persistent` del helper
   (que falla por `O_EXCL`+rename). Lee `status`/`conf`/`flag`/`stale-tmp` antes y después.
 - **Fundamento (RE):** `read_persistent` (0x3514), lo que el watchdog lee en boot, solo hace
@@ -107,11 +107,11 @@ comparten ese esqueleto; se diferencian en **qué hacen dentro de la ventana**.
 - **Evolución:** `bd3d361` creado.
 - **Resultado ✅:** `write_rc=0`, `adb.conf` (13 B) escrito, `status` → `"persistent":true`
   (`captures/setpersist-154552/`). **Pendiente:** reboot + `cold-test-adb.ps1` para confirmar
-  que ADB sube solo. Reversible: `rm adb.conf` o `the third-party framework-device-access persistent-disable`.
+  que ADB sube solo. Reversible: `rm adb.conf` o `thirdparty-device-access persistent-disable`.
 
 ## 15. `dump-all-frozen.ps1` — dump COMPLETO congelando el watchdog
 - **Propósito:** como el cold-test probó que la persistencia-tras-reboot `❌` no se logra y la
-  ventana de root dura ~5 s, este script hace el **backup completo de las gafas-con-the third-party framework** sin
+  ventana de root dura ~5 s, este script hace el **backup completo de las gafas-con-ThirdParty** sin
   depender de persistencia: en la ventana de root hace **`SIGSTOP` a `pluginloaderd`** (congela el
   watchdog, que deja de revertir) → ADB queda estable → `adb pull -a` por carpeta de nivel
   superior (orden alfabético, excluye `/proc /sys /dev /acct /config /d /storage /mnt`),
@@ -121,7 +121,7 @@ comparten ese esqueleto; se diferencian en **qué hacen dentro de la ventana**.
   matarlo (init no lo respawnea), reversible. No borra/modifica datos.
 - **Evolución:** creado esta sesión (tras cold-test `❌` y decisión de Felipe de priorizar el dump).
 - **Estado:** **✅ ejecutado con éxito (full-dump-160932).** Freeze aguantó (sonda estable 26 s);
-  dump de **3.9 GB / 5344 archivos** con the third-party framework; restauración OK (`SIGCONT`+driver). Salida en
+  dump de **3.9 GB / 5344 archivos** con ThirdParty; restauración OK (`SIGCONT`+driver). Salida en
   `captures/full-dump-20261204-160932/` (ignorada). Fix aplicado tras 1ª corrida: quitar `2>&1 | Out-Host`
   (convertía la salida normal de adb en errores rojos `NativeCommandError`) + resumen por carpeta/total.
 
@@ -129,7 +129,7 @@ comparten ese esqueleto; se diferencian en **qué hacen dentro de la ventana**.
 
 ## Scripts pre-existentes (contexto, no de esta sesión ADB)
 - `run-session.ps1` / `stop-session.ps1` — orquestación de captura multicapa (Frida/USBPcap/mitm).
-- `run-the third-party framework-opera.ps1` — captura de the third-party framework en Opera (`d321b90`, `bf24100`: `-KeepAdb`,
+- `run-thirdparty-opera.ps1` — captura de ThirdParty en Opera (`d321b90`, `bf24100`: `-KeepAdb`,
   `-RemoveMitmCertOnExit`).
 - `clean-failed-captures.ps1` — cuarentena de capturas fallidas (`bf24100`).
 - `frida/master.js` y `mitm/` — correcciones en `d321b90`, `fe1e30a` (LOGH, `DeviceIoControl`,

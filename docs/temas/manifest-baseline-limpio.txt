@@ -1,4 +1,4 @@
-# manifest baseline LIMPIO (sin the third-party framework) - snapshots/baseline-20261124/files/ - 2026-12-04
+# manifest baseline LIMPIO (sin ThirdParty) - snapshots/baseline-20261124/files/ - 2026-12-04
 # columnas: ruta_relativa<TAB>bytes<TAB>sha256 (los *.symlink son marcadores de symlink del baseline: contenido = destino)
 blackbox/camera/log/af_ch0.dat	835	db24cc62c67433d04f968b115e2da552d945089cbc8ab587da0e9da0ff98f7bb
 blackbox/camera/log/af_ch0_1.dat	835	aa7ee64abc91b422ea222cf6703ab103dcfbe6c7a562503b0751f5889d4bddfb

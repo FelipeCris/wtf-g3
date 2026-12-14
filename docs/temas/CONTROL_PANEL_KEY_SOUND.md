@@ -21,7 +21,7 @@ Bitácora propia de este frente. Contexto en `CONTROL_PANEL_NATIVE_MENU.md` §9.
 | Evidencia | Ruta (solo lectura, fuera de git) |
 | --- | --- |
 | `libew_gls.so` stock 38460 (Build ID `54323da7526004b9e5c3d75d172539e5`) | `captures/full-dump-20261204-160932/system/lib64/libew_gls.so` |
-| Framework de terceros (procedencia: conocimiento, no se copia código) | `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/lib/core/components/goggles-ui/libgoggles_ui.so` |
+| Framework de terceros (procedencia: conocimiento, no se copia código) | `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/lib/core/components/goggles-ui/libgoggles_ui.so` |
 
 Herramientas: NDK r25c (`llvm-nm`, `llvm-objdump`, `llvm-readelf`) y Ghidra headless del repo.
 Las salidas de desensamblado quedan fuera del repositorio (`%TEMP%`).
@@ -88,7 +88,7 @@ Las salidas de desensamblado quedan fuera del repositorio (`%TEMP%`).
     descarta las rutas que contienen `ButtonAndSelectBox`, `Selector`, `Back`, `SwitchSelectedBox`,
     `EnterMenu`, `ExitMenu`, `SwitchGear`, `MoveFocus`, `ParentMenu` o `SubMenu`. Con `mute_warnings`
     descarta `Warn`, `LowPower`, … .
-  - Sus sonidos propios (`play_the third-party framework_sound @ 0x47d2c`, con `the third-party framework_navigation`) llaman al `buzzer_play` original.
+  - Sus sonidos propios (`play_thirdparty_sound @ 0x47d2c`, con `thirdparty_navigation`) llaman al `buzzer_play` original.
   - **Consecuencia:** si nuestro clic sale por la misma ruta stock (`MxAudioSoundEffect_Play` del mismo
     efecto), llega al mismo `buzzer_play` con la misma fuente. Respeta el volumen stock y, si el
     framework de terceros está instalado, su `mute_ui`/`mute_all`, sin leer ningún ajuste nosotros.

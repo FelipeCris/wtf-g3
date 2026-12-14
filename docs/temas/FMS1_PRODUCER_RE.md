@@ -5,7 +5,7 @@ perfil `za530_pro`. Rama de trabajo: `research/fms1-producer-re` (worktree del
 agente, desde `main` `3c41201`).
 
 **Procedencia de la evidencia.** Binarios del framework de terceros en el volcado
-local **solo lectura** `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/`
+local **solo lectura** `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/`
 (no se modifica nada dentro de `captures/`). Direcciones = VA del ELF salvo que se
 diga "offset de archivo". No se copia código, bytes, tablas ni constantes del
 tercero al repositorio: se describe el mecanismo y se citan direcciones.
@@ -13,7 +13,7 @@ tercero al repositorio: se describe el mecanismo y se citan direcciones.
 Hashes (SHA-256, iguales al manifiesto del volcado):
 - `lib/plugins/analog-video/libanalog_loader.so` `0b3315168cc62a1e770284aa96dad636699e9991aab871442dc178057bed5bf7`
 - `lib/plugins/analog-video/libanalog_video.so` `dca05c5cd54e756f7a6c9156f0fd1f882338e72ee870e00f8081426fb8836f14`
-- `libexec/the third-party framework-analog-host` `30f98e16390cadd7b4c5842fafbf69c095114d1110130be5babc2f29e3764676`
+- `libexec/thirdparty-analog-host` `30f98e16390cadd7b4c5842fafbf69c095114d1110130be5babc2f29e3764676`
 
 ## Objetivo
 
@@ -28,7 +28,7 @@ Hashes (SHA-256, iguales al manifiesto del volcado):
 
 - ✅ (inicio) Lectura de AGENTS, HANDOFF, INDEX, `THIRDPARTY_ANALOG_OBSERVE.md`,
   `ANALOG_FASE2_FM_STREAMING.md`, `FM_S8_M7_RATE.md`, y las RE previas del plugin
-  (`RE_PLUGIN_ANALOG_VIDEO.md`, `THIRD-PARTY_DIVERSITY_ANALISIS_SOL.md`).
+  (`RE_PLUGIN_ANALOG_VIDEO.md`, `THIRDPARTY_DIVERSITY_ANALISIS_SOL.md`).
 
 ### 1. Dónde está el productor y cómo se carga
 
@@ -36,7 +36,7 @@ Hashes (SHA-256, iguales al manifiesto del volcado):
   tercero **arranca el firmware del módem Sparrow2 completo** y la discriminación
   corre dentro de ese firmware (DSP/L1C), no en el Cortex-M7 del AP ni en el host
   ARM64. Evidencia convergente:
-  - `libanalog_loader.so` es un **cargador/superthe third-party framework de firmware del módem**, no un
+  - `libanalog_loader.so` es un **cargador/superthirdparty de firmware del módem**, no un
     códec (ya fijado en `RE_PLUGIN_ANALOG_VIDEO.md` §3). Exporta solo
     `av_protected_session_v1/v2` y `av_protected_upload_v1`.
   - Cadenas (offsets de archivo, `llvm-strings -t x`): imágenes stock

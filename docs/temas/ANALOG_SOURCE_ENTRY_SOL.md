@@ -1,4 +1,4 @@
-# Tarjeta WTF-G3 Analog en Status → Switch
+# Tarjeta WTFG3 Analog en Status → Switch
 
 Rama `feature/analog-source-entry-sol`. DJI Goggles 3 `e3t_zv902`, firmware
 `01.00.1600`, build `38460`. Alcance de esta fase: tarjeta y diagnóstico de
@@ -70,7 +70,7 @@ tarjeta. El log del hilo GUI usa envíos no bloqueantes a un hilo de escritura.
 ## Build y pruebas
 
 ✅ `sh framework/mods/mods/analog-source/build.sh` compiló con NDK **r25c**
-a API **28** con `-DWTF-G3_LOADER -Wall -Wextra -Werror`. `llvm-readelf`
+a API **28** con `-DWTFG3_LOADER -Wall -Wextra -Werror`. `llvm-readelf`
 confirmó ELF AArch64, dependencias Bionic `libc.so` y `libdl.so`, flag
 `NODELETE` y exportación `wtfg3_mod_entry`.
 
@@ -103,14 +103,14 @@ relro: RO page=... errno=0
 ready: six slots installed, RELRO restored; waiting for Status > Switch
 switch: native type 22 and outlet verified
 switch: native type 23 locked stock=N
-switch: At served WTF-G3 Analog index=N
-selection: opening WTF-G3 Analog confirmation
-selection: WTF-G3 Analog confirmed (diagnostic)
-switch: Done unlocked WTF-G3 Analog
+switch: At served WTFG3 Analog index=N
+selection: opening WTFG3 Analog confirmation
+selection: WTFG3 Analog confirmed (diagnostic)
+switch: Done unlocked WTFG3 Analog
 ```
 
 El último mensaje depende de cuándo EW recolecta el data source. Cancelar
-registra `selection: WTF-G3 Analog cancelled`. Sin flag se registra
+registra `selection: WTFG3 Analog cancelled`. Sin flag se registra
 `disabled: opt-in flag absent`. Un fallo de admisión registra el detalle
 `gate:` o `relro:`, seguido de `disabled: selector feature inactive for this
 process`. Ante una modificación concurrente o un fallo de permisos durante la

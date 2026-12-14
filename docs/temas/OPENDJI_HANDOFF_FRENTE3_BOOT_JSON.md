@@ -28,9 +28,9 @@ reversor seguro en el host.
   `api.h` modificados, más un `loader_config.h` nuevo de 259 líneas. Haz diff contra el upstream y
   conserva solo lo que puedas justificar.
 - Contexto ya publicado en el **PR #3**: `ro.boot.json` en `/vendor/default.prop` selecciona el JSON
-  de la GUI, y `self_lib` se carga con `dlopen`. Nuestro `RE_BOOT_HOOK_THIRD-PARTY.md` describe el
-  mecanismo, pero mezcla datos de the third-party framework: úsalo solo como pista y **re-verifica cada hecho en binarios
-  stock**. No reutilices nombres de archivo, JSON ni `.so` de the third-party framework.
+  de la GUI, y `self_lib` se carga con `dlopen`. Nuestro `RE_BOOT_HOOK_THIRDPARTY.md` describe el
+  mecanismo, pero mezcla datos de ThirdParty: úsalo solo como pista y **re-verifica cada hecho en binarios
+  stock**. No reutilices nombres de archivo, JSON ni `.so` de ThirdParty.
 
 ## 3. Fuentes
 
@@ -70,7 +70,7 @@ reversor seguro en el host.
 
 - `AGENTS.md` del repo G3: evidencia ✅/🟡/❌ y documentar cada paso en el momento.
 - `CONTRIBUTING.md` de OpenDJI (PR #7; copia en `REA-QWEN/work/opendji-wt-dev-rules/`) y `SECURITY.md`.
-- *Clean-room* (nada de the third-party framework).
+- *Clean-room* (nada de ThirdParty).
 - **Cero hardware.** El instalador **no se ejecuta** contra las gafas sin autorización explícita de
   Felipe.
 - Commits atómicos en el worktree. Antes de cada uno, correr
@@ -79,7 +79,7 @@ reversor seguro en el host.
 - Publicar:
   1. `git push -u origin contrib/g3-ro-boot-json-loader`;
   2. `gh pr create -R LAP87/OpenDJI --base main --head user:contrib/g3-ro-boot-json-loader --body-file <md>`;
-  3. revisar antes el diff: sin rutas personales, sin "the third-party framework", sin binarios.
+  3. revisar antes el diff: sin rutas personales, sin "thirdparty", sin binarios.
 - Toolchain: NDK r25c en PATH (`aarch64-linux-android28-clang`, `llvm-objdump/readelf/nm`), Ghidra
   headless (`scripts/Invoke-GhidraHeadless.cmd`, ruta absoluta del `.cmd`) y Python 3.12 (`python -I`).
 
@@ -90,6 +90,6 @@ Trabajas en <REPO_ROOT> (DJI Goggles 3 propias de Felipe; aportes MIT a LAP87/Op
 Lee primero: AGENTS.md, docs/temas/OPENDJI_HANDOFF_FRENTE3_BOOT_JSON.md y
 REA-QWEN/work/opendji-wt-dev-rules/CONTRIBUTING.md. Ejecuta el Frente 3 según §4 del handoff, en el
 worktree REA-QWEN/work/opendji-wt-boot-json (rama contrib/g3-ro-boot-json-loader). Clean-room (nada
-de the third-party framework), cero hardware, documenta cada hallazgo o fallo en docs/temas/OPENDJI_FRENTE3_BOOT_JSON.md en
+de ThirdParty), cero hardware, documenta cada hallazgo o fallo en docs/temas/OPENDJI_FRENTE3_BOOT_JSON.md en
 el momento. Antes de publicar el PR, verifica tests y build y entrega un resumen ✅/⚠️/❌.
 ```

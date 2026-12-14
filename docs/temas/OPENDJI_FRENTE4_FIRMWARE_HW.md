@@ -13,7 +13,7 @@ Entregable: rama `contrib/g3-firmware-venc-usb-telemetry` en
 `REA-QWEN/work/opendji-wt-firmware-hw` (desde `upstream/main` de LAP87/OpenDJI) + borrador de PR en
 `REA-QWEN/work/opendji-wt-firmware-hw.PR.md`. Sin push ni PR (lo hace el coordinador).
 
-Reglas: clean-room (nada de the third-party framework: se ignoran `/blackbox/system/the third-party framework`, `/vendor/lib64/the third-party framework-*`
+Reglas: clean-room (nada de ThirdParty: se ignoran `/blackbox/system/thirdparty`, `/vendor/lib64/thirdparty-*`
 y cualquier archivo no stock del dump), sin hardware, sin secretos.
 
 ## Fuentes (SHA-256 corto = primeros 16 hex)
@@ -202,20 +202,20 @@ y cualquier archivo no stock del dump), sin hardware, sin secretos.
 
 ## Commits
 
-(G3 = este repo; WTF-G3 = rama `contrib/g3-firmware-venc-usb-telemetry`.)
+(G3 = este repo; WTFG3 = rama `contrib/g3-firmware-venc-usb-telemetry`.)
 
 - G3 `fbcf93d` docs(opendji): Frente 4 - VENC HAL y telemetria (bateria/temperatura) estaticos
-- WTF-G3 `e48130b` research(firmware): document G3 duss_hal_venc encoder HAL and DVR pipeline
-- WTF-G3 `008c185` research(firmware): document G3 battery, temperature and armed sources
-- G3 `d8a43d1` docs(opendji): Frente 4 - armed (0x03/0x43 bit3) y commits WTF-G3
-- WTF-G3 `edd1dd9` research(firmware): map G3 USB gadget compositions, input binding and cameras
+- WTFG3 `e48130b` research(firmware): document G3 duss_hal_venc encoder HAL and DVR pipeline
+- WTFG3 `008c185` research(firmware): document G3 battery, temperature and armed sources
+- G3 `d8a43d1` docs(opendji): Frente 4 - armed (0x03/0x43 bit3) y commits WTFG3
+- WTFG3 `edd1dd9` research(firmware): map G3 USB gadget compositions, input binding and cameras
 - G3 `142b3d1` docs(opendji): Frente 4 - seccion USB/entrada/camaras que faltaba
-- WTF-G3 `b7f7dd7` docs(findings): index G3 encoder, telemetry and USB findings
-- WTF-G3 `66162ba` docs(findings): correct setup_usb.sh acm,adb note for G3
+- WTFG3 `b7f7dd7` docs(findings): index G3 encoder, telemetry and USB findings
+- WTFG3 `66162ba` docs(findings): correct setup_usb.sh acm,adb note for G3
 
 ## Estado y pendientes (cierre 2026-12-07)
 
-- Rama WTF-G3 `contrib/g3-firmware-venc-usb-telemetry`: 5 commits sobre `upstream/main` `c140dbf`,
+- Rama WTFG3 `contrib/g3-firmware-venc-usb-telemetry`: 5 commits sobre `upstream/main` `c140dbf`,
   9 archivos, solo documentación. Borrador de PR: `REA-QWEN/work/opendji-wt-firmware-hw.PR.md`.
   Sin push ni PR (lo hace el coordinador).
 - Pendientes de hardware (en orden de seguridad): `ls -lZ /dev/codec-*`; `cat .../f8046000.omc/temp5`

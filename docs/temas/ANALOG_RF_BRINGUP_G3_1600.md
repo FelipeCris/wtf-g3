@@ -294,7 +294,7 @@ dos `ping`).
 
 b4. `& $rf -Phase start`. Estado: proceso `s2_sdr_daemon` y archivos IPC en
 `/data/local/tmp/wtfg3`. Revertir: `-Phase stop`. Esperado:
-`s2_sdr_daemon v2 online (Sparrow2 USB3 5GHz SDR <-> WTF-G3 analog-menu)`,
+`s2_sdr_daemon v2 online (Sparrow2 USB3 5GHz SDR <-> WTFG3 analog-menu)`,
 `pid=<n>` y `analog.status` con `link=0`, `signal_db=-105`,
 `die=Sparrow2-USB3-5G`.
 
@@ -329,7 +329,7 @@ d1. `& $rf -Phase show`. Estado: escribe
 `analog-compositor.conf` = `mode=plane-punch` + `fmt=argb` (la combinación
 validada) y publica `analog` en `menu.cmd`; el daemon crea `analog-on`.
 Revertir: `-Phase hide`. Alternativa con el mod `analog-source`: Status →
-Switch → «WTF-G3 Analog» → Confirm. Esperado en la consola: `analog-on` listado
+Switch → «WTFG3 Analog» → Confirm. Esperado en la consola: `analog-on` listado
 y, en `analog-compositor.log`, `analog-on: present`,
 `plane: acquired VIDEO0 fmt=ARGB8888 … order=0 …`, `punch: open GRAPH0 hole`
 y `view: off -> canvas`. En las gafas: el canvas ocupa toda la pantalla como

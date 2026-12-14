@@ -1,6 +1,6 @@
 # ALT_MODEM_BRINGUP — bringup del módem con las imágenes alternativas (2024-12-11)
 
-> Frente: replicar el flujo del framework de terceros (the third-party framework; fuente de conocimiento interna,
+> Frente: replicar el flujo del framework de terceros (ThirdParty; fuente de conocimiento interna,
 > procedencia marcada) para activar vídeo analógico CVBS con las **4 imágenes alternativas**
 > `dsp/l1c/cp/ap` (build DJI 2024-12-11) **sin** nuestro hook del M7, cargando solo en RAM del
 > módem (volátil, restaurable al reiniciar). Rama: `research/alt-modem-bringup`.
@@ -10,25 +10,25 @@
 > Imágenes locales **ignoradas**: `captures/thirdparty-modem-imgs-20241211/` (+ `SHA256SUMS`).
 > **Nunca** subir firmware/imágenes/binarios al repo.
 
-## Objetivo 1 — RE estático de `the third-party framework-analog-host`
+## Objetivo 1 — RE estático de `thirdparty-analog-host`
 
 Material (solo lectura):
-`captures/full-dump-20261204-160932/.../system/the third-party framework/libexec/the third-party framework-analog-host`
+`captures/full-dump-20261204-160932/.../system/thirdparty/libexec/thirdparty-analog-host`
 (ELF aarch64, **no stripped**, NDK r25c, sha256 `30f98e16…`) y los `.so` del plugin en
-`.../system/the third-party framework/lib/plugins/analog-video/` (`libanalog_video.so`, `libanalog_loader.so`).
+`.../system/thirdparty/lib/plugins/analog-video/` (`libanalog_video.so`, `libanalog_loader.so`).
 Decompilación: Ghidra 12.1.4 headless (`scripts/Invoke-GhidraHeadless.cmd` +
 `DecompileFunctions.java`) — REA/Ghidra en Windows no acepta ELF ARM64, así que el host se
 decompiló con el harness del proyecto; copia en `framework/sdr/build/re/host_clean.c` (ignorada).
 Desensamblado puntual con `llvm-objdump`/`llvm-readelf` del NDK.
 
-### Hallazgo marco (✅): `the third-party framework-analog-host` es un **lanzador fino**
+### Hallazgo marco (✅): `thirdparty-analog-host` es un **lanzador fino**
 
 `main` (`@0x106520`) sólo despacha `argv[1]` y delega el trabajo real en el plugin:
 
 - Exige `getuid()==0` y comprueba que `libanalog_video.so` y `libpluginloader.so` sean regulares
   y de modo esperado (lstat); fija RT (`sched_setscheduler` FIFO, `setpriority`, afinidad CPU0-3),
-  `prctl(PR_SET_NAME,"the third-party framework-analog")`, `setenv THIRD-PARTY_ANALOG_CORE_HOST=1`.
-- `dlopen("/blackbox/system/the third-party framework/lib/libpluginloader.so")` →
+  `prctl(PR_SET_NAME,"thirdparty-analog")`, `setenv THIRDPARTY_ANALOG_CORE_HOST=1`.
+- `dlopen("/blackbox/system/thirdparty/lib/libpluginloader.so")` →
   `dlopen(".../analog-video/libanalog_video.so")` y resuelve los **thunks** del motor:
   `av_runtime_describe_v1`, `av_runtime_run_v1`, `av_runtime_role_v1`, `av_runtime_session_v1/_v2`,
   `av_runtime_direct_writer_v1`, `av_runtime_scanout_policy_v1`, `av_runtime_ui_layers_v2/_v3`.
@@ -41,15 +41,15 @@ Despacho por `argc`/`argv[1]` (de `main`):
 | Invocación | Rama en `main` | Entrada al motor |
 |---|---|---|
 | `--inspect` | imprime descriptor JSON y sale | `av_runtime_describe_v1` |
-| `--recover-only` | preflight de recuperación | `the third-party framework_recovery_preflight` + describe |
-| `--serve` | bucle de servicio **en el host** | `the third-party framework_analog_service` → `av_runtime_session_v2` |
+| `--recover-only` | preflight de recuperación | `thirdparty_recovery_preflight` + describe |
+| `--serve` | bucle de servicio **en el host** | `thirdparty_analog_service` → `av_runtime_session_v2` |
 | `--reader …` | — | `av_runtime_run_v1(argc-1, argv+1)` |
 | `--controller <ses> <MHz> <sc> [memfd:fd]` | rol 1 | `av_runtime_role_v1(1, 5, argv)` |
 | `--controller-upload <ses>` | rol 5 (worker, no `dlclose`) | `av_runtime_role_v1(5, argc-1, argv+1)` |
 | `<ses> stdin` | rol 2 (proceso de sesión) | `av_runtime_role_v1(2, …)` |
 | `--guard <ses>` | rol 3 | `av_runtime_role_v1(3, 4, argv)` + `%s/reader.pid` |
 | `--guard-inspect` | rol 4 | `av_runtime_role_v1(4, 2, argv)` |
-| `--scanout-guardian` | `the third-party framework_scanout_guardian_main` | (independiente) |
+| `--scanout-guardian` | `thirdparty_scanout_guardian_main` | (independiente) |
 
 ### (a) `--controller-upload <session>` — ✅ parcial / 🟡 bytes
 
@@ -70,10 +70,10 @@ Despacho por `argc`/`argv[1]` (de `main`):
 ### (b) `--controller <session> <MHz> <n> memfd:<fd>` — ✅ contrato / 🟡 modem
 
 - ✅ **Contrato de argumentos (de `main`):** `argv[2]`=dir de sesión; `argv[3]`→
-  `setenv THIRD-PARTY_ANALOG_INITIAL_MHZ` (=`5880`, **frecuencia de sintonía en MHz**);
-  `argv[4]`→ `setenv THIRD-PARTY_ANALOG_INITIAL_SCALE` (=`36`); con `argc==6`, `argv[5]`=`memfd:<fd>` se
+  `setenv THIRDPARTY_ANALOG_INITIAL_MHZ` (=`5880`, **frecuencia de sintonía en MHz**);
+  `argv[4]`→ `setenv THIRDPARTY_ANALOG_INITIAL_SCALE` (=`36`); con `argc==6`, `argv[5]`=`memfd:<fd>` se
   pasa tal cual (handle de memoria compartida del vídeo; con `argc==5` usa una local). Construye
-  `{argv0, session, "/blackbox/system/the third-party framework/libexec/the third-party framework-analog-host", memfd|local, &DAT, 0}` y
+  `{argv0, session, "/blackbox/system/thirdparty/libexec/thirdparty-analog-host", memfd|local, &DAT, 0}` y
   llama `av_runtime_role_v1(1, 5, …)` (rol 1 = controller, `controller.cpp`).
 - ✅ **Retune en caliente (protocolo de texto host↔controller):** `send_controller(ctx, str)`
   (`@0x10c490`) escribe líneas de texto sin NUL en el fd `ctx+0x168` (gate: fd≥0 y `ctx+0x41a8==0`).
@@ -83,7 +83,7 @@ Despacho por `argc`/`argv[1]` (de `main`):
   32 hex lo genera `session_token()` (`@0x10c930`, sembrado por pid) para atar un retune a su sesión.
 - ✅ **Rango válido (esquema JSON en `libanalog_video.so`):** `frequency_mhz` **5470–5945**,
   `scale_percent` **100–225** `multipleOf 5`, `minProperties 1`, control oculto.
-- 🟡 **`36` NO es `scale_percent`** (su rango es 100–225). `THIRD-PARTY_ANALOG_INITIAL_SCALE=36` queda con
+- 🟡 **`36` NO es `scale_percent`** (su rango es 100–225). `THIRDPARTY_ANALOG_INITIAL_SCALE=36` queda con
   significado **sin confirmar** (posible unidad/zoom distinto del `scale_percent` del status). `5880` sí
   es MHz (R-band). Los comandos MHz→módem salen por `dji_mb_ctrl` dentro del rol 1 (no en el host).
 
@@ -112,7 +112,7 @@ Despacho por `argc`/`argv[1]` (de `main`):
   `source_clock_identity`. Lee **iface 7 / EP 0x88** por bulk en lecturas de **65536 B** con hasta
   **32 URB asíncronos** (`--async-urbs 32`); la variante de vídeo va FIFO 10 / CPU 2.
 - ✅ Descriptor (`av_runtime_describe_v1`, comprobado por el host): `abi=1`, tamaño de descriptor
-  `0x28`; `the third-party framework_analog_service` valida búfer de muestras `0x784a8` B/bloque (492712) y, para las capas
+  `0x28`; `thirdparty_analog_service` valida búfer de muestras `0x784a8` B/bloque (492712) y, para las capas
   UI v3, display `0x780`×`0x438` (1920×1080) con stride `0x800` (2048). `sample_rate`,
   `samples_per_block`, `wire_block_bytes`, `code_bits`, `sample_storage_bits`, `width`, `height` salen
   en el status JSON.
@@ -129,7 +129,7 @@ por `dji_mb_ctrl`) vive en el plugin de terceros** (`libanalog_video.so` → loa
 reconstruible** desde el host. Por tanto el script (Objetivo 2):
 1. replica la **carga de firmware** de las 4 imágenes alternativas (nuestra parte), y
 2. para el streaming/tune expone pasos **opcionales con gate** que invocan el **binario de terceros
-   ya presente en el dispositivo** (`the third-party framework-analog-host --controller-upload` / `--controller`) con el
+   ya presente en el dispositivo** (`thirdparty-analog-host --controller-upload` / `--controller`) con el
    `argv` reconstruido, para poder probar por fases. Sin ese handshake, la lectura de iface 7/EP 0x88
    es **diagnóstica** (mide bytes/s; 🟡 probablemente no haya CVBS continuo sin el controller).
 
@@ -239,7 +239,7 @@ Qué esperar y cómo recuperar:
 
 - 🟡 Bytes exactos de `av_protected_upload_v1` y de los comandos `dji_mb_ctrl` de tune (loader
   stripped + sellado): no se pudo; se sugiere continuar con otro agente especialista.
-- 🟡 Significado de `THIRD-PARTY_ANALOG_INITIAL_SCALE=36`.
+- 🟡 Significado de `THIRDPARTY_ANALOG_INITIAL_SCALE=36`.
 - 🟡 Prueba en gafas (autorización de Felipe): carga de imágenes alternativas, lectura de iface 7 y
   `dump-plain` (verificar `dsp @0x73200000` y el no-chain para volcado).
 - 🟡 Diff `sparrow2-plain-alt` vs `-stock` cuando Felipe tenga los volcados (análisis + offsets al
@@ -249,7 +249,7 @@ Qué esperar y cómo recuperar:
 
 | Hash | Asunto |
 |---|---|
-| `705032f` | docs(altmodem): abre bitacora con RE (a)-(d) de the third-party framework-analog-host |
+| `705032f` | docs(altmodem): abre bitacora con RE (a)-(d) de thirdparty-analog-host |
 | `025151a` | feat(sdr): alt_modem_bringup.sh -- script de dispositivo del bringup alternativo |
 | `4032090` | feat(sdr): Invoke-AltModemBringup.ps1 -- orquestador por fases del bringup alternativo |
 | `6d4128d` | docs(altmodem): objetivo 5 (dump-plain), uso para Felipe, pruebas offline |
@@ -349,7 +349,7 @@ Verificación posterior: los `.bin` del volcado `-ImgSet alt` NO son el firmware
 Pregunta: ¿cómo sabemos que las imágenes del tercero son correctas y están bien copiadas?
 - ✅ **Reproducibles:** mismo sha256 en 2 sesiones independientes (20:45 y 21:10).
 - ✅ **Son el archivo que él graba:** la traza muestra `fastboot flash modem-sparrow-dsp
-  /tmp/g3-analog-the third-party framework/session/dsp.img` — el fichero que copiamos.
+  /tmp/g3-analog-thirdparty/session/dsp.img` — el fichero que copiamos.
 - ✅ **Íntegras por su propia firma IM*H:** cada cabecera lleva un SHA-256 del payload cifrado
   (`@0xA0`). Verificado para las 4: `file_size == total` declarado **y** `sha256(payload) ==
   payload_sha` de la cabecera (ap/cp/dsp/l1c = "payload_sha OK (intacta)"). Prueba cerrada, sin módem.

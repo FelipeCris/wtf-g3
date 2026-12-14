@@ -7,13 +7,13 @@
 
 ## Fuentes
 - **Fuente de verdad desde 2026-12-12 (plan §3b):** volcado limpio de **nuestra** unidad con
-  **nuestra** v2 `captures/clean-v2-20261212/` (ignorado): `tree/` = `/blackbox/system/the third-party framework`
+  **nuestra** v2 `captures/clean-v2-20261212/` (ignorado): `tree/` = `/blackbox/system/thirdparty`
   (386 archivos), `cv2/run/` (instantánea tmpfs), `cv2/proc/` (cmdline+maps), `cv2/meta/`
   (`ls-RZ.txt` con modos+contextos, ps, mount). Manifiesto en git:
   [`clean-v2-20261212.manifest.txt`](clean-v2-20261212.manifest.txt).
-- Contraste del **instalador oficial**: `captures/framework-V2/blackbox/system/the third-party framework/` (448 archivos;
+- Contraste del **instalador oficial**: `captures/framework-V2/blackbox/system/thirdparty/` (448 archivos;
   unidad del tercero instalada por pc-link). Ya no es molde.
-- V1 (contraste): `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/` (447 archivos).
+- V1 (contraste): `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/` (447 archivos).
 - Proyecto Ghidra exclusivo del frente: `captures/ghidra-v2-plugins/` (ignorado).
 
 ## Estado
@@ -32,7 +32,7 @@
 - `run/preload/dji-glasses.list` es **idéntico** en v1 y v2 (sha256 `61a83aafce67…`) y lista
   los **3** `.so` (font-engine, goggles-ui, analog-video) aunque los features no estén en `enabled/`.
 - ⇒ El modelo `enabled/preload` que dejaba el toggle inerte venía de **nuestro motor de
-  instalación** (`install-the third-party framework.ps1`), no del framework v1 del tercero. Corrige la lectura del
+  instalación** (`install-thirdparty.ps1`), no del framework v1 del tercero. Corrige la lectura del
   plan §4 ("divergencia v1→v2"): es el diseño del framework en **ambas** versiones.
 
 ### H2. Quién decide la precarga: `pluginloader-lifecycle` (`generate_preloads`)  `✅`
@@ -70,7 +70,7 @@
   `var/state/font-engine-active/manifest.record`, `var/state/font-engine-metadata/{index,settings}.json`.
   `var/state/enabled/` = `{bulk, goggles-ui, log-tcp}` (vacíos). Único estado distinto:
   `etc/plugins/analog-video.state` (`11da91b8…` limpio vs `43e2c1e0…` tercero; lo reescribe el plugin).
-- ⇒ Nuestra copy-install (`install-the third-party framework.ps1` + post-paso on-demand de `install-the third-party framework-v2.ps1`) trae la
+- ⇒ Nuestra copy-install (`install-thirdparty.ps1` + post-paso on-demand de `install-thirdparty-v2.ps1`) trae la
   base opkg **como datos** (status/info copiados) pero **no ejecuta** ningún `preinst/postinst`.
   Con eso basta para que la v2 funcione: `pluginloader-lifecycle`/`pluginloaderd` leen
   `share/**/runtime.plan` + `var/state/*`, no necesitan que opkg haya corrido.
@@ -89,7 +89,7 @@
   vacío: `dd if=/dev/urandom bs=24 count=1 | busybox base64 > etc/bulk.token; chmod 0600`.
   `sbin/pluginloader-bulk` solo lo **lee** (cadenas: `bulk token is missing or too short`,
   `token-error`, `request_has_token`; sin `urandom`). ⇒ ❌ **Descartado** lo escrito en
-  `INSTALL_THIRD-PARTY_UI_OTRAS_GAFAS.md` ("el destino genera el suyo al arrancar `pluginloader-bulk`").
+  `INSTALL_THIRDPARTY_UI_OTRAS_GAFAS.md` ("el destino genera el suyo al arrancar `pluginloader-bulk`").
 - Impacto: sin token el broker USB PLB1/DUSS (`0x3f:0x7f`) no arranca ⇒ la app de escritorio/web
   del framework no puede hablar con `pluginloaderd` por USB. **No** afecta al vídeo, OSD, fuentes ni
   menú en gafas (todo funcionó en la limpia). Es el único servicio degradado por no correr postinst.
@@ -110,27 +110,27 @@
   tercero: ambos funcionan (no es requisito).
 
 ### H7. Artefactos del instalador oficial (pc-link/sellado): qué son y quién los lee  `✅`
-Contraste: `captures/framework-V2/blackbox/system/the third-party framework/var/{install,recovery}/` (ausentes en la limpia).
-- `var/install/archive/<sha256>.the third-party frameworkbundle` ×4 (1,0 / 2,6 / 4,2 / 74,9 MB): bundles sellados ya
-  procesados (ciclo `inbox → processing → archive|quarantine`, `the third-party framework-package`). Tamaños/nombres en
+Contraste: `captures/framework-V2/blackbox/system/thirdparty/var/{install,recovery}/` (ausentes en la limpia).
+- `var/install/archive/<sha256>.thirdpartybundle` ×4 (1,0 / 2,6 / 4,2 / 74,9 MB): bundles sellados ya
+  procesados (ciclo `inbox → processing → archive|quarantine`, `thirdparty-package`). Tamaños/nombres en
   el árbol del tercero; no se suben.
 - `var/install/receipts/pluginloader-<pkg>.sha256` ×7: una línea sha256 por paquete opkg instalado
-  (`the third-party framework-package`: `receipt_matches`/`pending_receipt_matches`/`clear_pending_receipt`). Sirve para
+  (`thirdparty-package`: `receipt_matches`/`pending_receipt_matches`/`clear_pending_receipt`). Sirve para
   reconocer reinstalaciones/actualizaciones de un mismo paquete dentro del flujo sellado.
-- `var/install/status.json`: `{"state":"succeeded","package":"sealed-….the third-party frameworkbundle","sha256":…,"code":0,"time":…}`
-  — resultado de la **última transacción** de paquete. Lectores: `libexec/the third-party framework-core-restart`
+- `var/install/status.json`: `{"state":"succeeded","package":"sealed-….thirdpartybundle","sha256":…,"code":0,"time":…}`
+  — resultado de la **última transacción** de paquete. Lectores: `libexec/thirdparty-core-restart`
   (`after-package`: espera `succeeded|failed` hasta 180 s y luego prepara reinicio) y
-  `libexec/the third-party framework-upgrade-guard` (`after-package`: idem, sale en 0 si `pluginloaderd` no corre).
+  `libexec/thirdparty-upgrade-guard` (`after-package`: idem, sale en 0 si `pluginloaderd` no corre).
   Ambos solo se invocan desde `pluginloader-core.postinst` ⇒ **solo importan durante una
   transacción opkg**; en el arranque normal nadie los lee.
 - `var/install/install.lock`, `var/install/{inbox,processing,quarantine,sealed}/`: espacio de trabajo
-  de `the third-party framework-package`/`the third-party framework-sealed-installer` (`sealed/%s.update` lo usan `the third-party framework-update` y
+  de `thirdparty-package`/`thirdparty-sealed-installer` (`sealed/%s.update` lo usan `thirdparty-update` y
   `pluginloaderd`). Vacíos en reposo.
 - `var/recovery/pc-link-install` (`VPLI1`, 161 B): registro de la sesión de instalación por PC —
-  id de sesión, release (`the third-party framework-core-0.3.243-38460-recovery-20261209-stable`), hash de cápsula y
-  preferencia USB `kept`. Lo escribe/lee `libexec/the third-party framework-pc-link-install` (comandos
-  `goggles-ui.usb.pc-link.install.{prepare,restore}`, `remove`). `the third-party framework-removal` (L436–L441) solo
-  llama `the third-party framework-pc-link-install remove` **si existe**; sin él salta el paso
+  id de sesión, release (`thirdparty-core-0.3.243-38460-recovery-20261209-stable`), hash de cápsula y
+  preferencia USB `kept`. Lo escribe/lee `libexec/thirdparty-pc-link-install` (comandos
+  `goggles-ui.usb.pc-link.install.{prepare,restore}`, `remove`). `thirdparty-removal` (L436–L441) solo
+  llama `thirdparty-pc-link-install remove` **si existe**; sin él salta el paso
   (`restore-pc-link-preference`) y sigue ⇒ coherente con el desinstalador validado en HW.
 - `etc/pc-link-install.capability` (`enabled=1`) sí está en la limpia (viene del dump; es un flag de
   capacidad, no estado de sesión).
@@ -145,12 +145,12 @@ Fuente: `tree/var/opkg/info/*.postinst` (idénticos al dump del tercero).
 | `mkdir/chmod` comunes (todos) | `var/{state/enabled,log,recovery,opkg/*,install/*}`, `etc/keys` 0700, `run` 0700 | ✅ dirs del dump + `mkdir` del motor; `var/install/*` no hace falta (H7) |
 | `bulk`: token | `etc/bulk.token` 0600 aleatorio | ❌ **no cubierto** ⇒ H5 |
 | `core`: `pluginloaderd --provision-settings` / `--provision-preferences` | `etc/goggles-ui-{audio,warnings}.conf`, `etc/ui-design.json` (cadenas en `sbin/pluginloaderd`) | ✅ copiados del dump (8192 B, 0600) |
-| `core`: `the third-party framework-update provision` | estado bajo `/blackbox/system/the third-party framework-update` | 🟡 fuera del árbol volcado; sin síntoma |
-| `core`: `the third-party framework-security status` | `var/security/` (device.id) | 🟡 `var/security/` vacío en la limpia; sin síntoma |
+| `core`: `thirdparty-update provision` | estado bajo `/blackbox/system/thirdparty-update` | 🟡 fuera del árbol volcado; sin síntoma |
+| `core`: `thirdparty-security status` | `var/security/` (device.id) | 🟡 `var/security/` vacío en la limpia; sin síntoma |
 | `core`: enlaces de arranque `boot_handoff.sh` / `boot.d/50-pluginloader.sh` | solo si **no** existe `etc/boot-entry` | ✅ `etc/boot-entry` = `gui-v1` (del dump) ⇒ el oficial tampoco los crea; arranque = frente v2-system |
-| `core`: `the third-party framework-core-restart after-package`, `the third-party framework-upgrade-guard after-package` | reinicio tras transacción | ✅ sustituido por el reinicio del motor; upgrade-guard arranca igual (`run/upgrade-guard.status` `ready=1`) |
+| `core`: `thirdparty-core-restart after-package`, `thirdparty-upgrade-guard after-package` | reinicio tras transacción | ✅ sustituido por el reinicio del motor; upgrade-guard arranca igual (`run/upgrade-guard.status` `ready=1`) |
 | `standard`: `lifecycle enable {bulk,log-tcp,goggles-ui}` | marcadores `var/state/enabled/*` | ✅ marcadores del dump |
-| `font-engine`: `--provision-plugin-settings font-engine`, `font_converter --provision-state`, `the third-party framework-resource-io --provision-slots` | `var/state/font-engine.conf`, `font-engine-{active,metadata}/*`, `var/cache/resource-io/{objects,slots}` | ✅ copiados + dirs 0700 del motor (8/8 hooks en `events.ndjson`) |
+| `font-engine`: `--provision-plugin-settings font-engine`, `font_converter --provision-state`, `thirdparty-resource-io --provision-slots` | `var/state/font-engine.conf`, `font-engine-{active,metadata}/*`, `var/cache/resource-io/{objects,slots}` | ✅ copiados + dirs 0700 del motor (8/8 hooks en `events.ndjson`) |
 | `analog-video`/`goggles-ui`/`log-tcp`: `lifecycle refresh` si hay `run/package-refresh/<id>` | refresco en caliente | ✅ innecesario: se reinicia |
 
 ### H9. Mapa de procesos en la limpia: `pluginloaderd` = servicio de comandos; bulk/log-tcp no corren  `✅`/`🟡`
@@ -160,7 +160,7 @@ Fuente: `cv2/proc/{978,2097,3037}.{cmdline,maps}`, `cv2/meta/ps.txt`.
 - `pluginloaderd` (2097, sin args): **no** mapea ningún `.so` del framework (solo su ejecutable) ⇒
   es el servicio de comandos (`run/control.sock` `srw-rw----`), no anfitrión de plugins. Coincide con
   [[pluginloaderd-command-service-layers]] y con el RE v1 (código idéntico, H3).
-- `the third-party framework-analog-host --serve` (3037, hijo de 978) + 6 hijos: mapea `libpluginloader.so`,
+- `thirdparty-analog-host --serve` (3037, hijo de 978) + 6 hijos: mapea `libpluginloader.so`,
   `libanalog_loader.so`, `libanalog_video.so`.
 - ✅ `pluginloader-bulk` **no** está en `ps` (cayó por H5). 🟡 `pluginloader-log-tcp` tampoco:
   `modules.list` lo incluye y `20-log-tcp.start` lo lanza con `--bind 192.168.60.2` (RNDIS) en
@@ -168,7 +168,7 @@ Fuente: `cv2/proc/{978,2097,3037}.{cmdline,maps}`, `cv2/meta/ps.txt`.
   lanzó. Pendiente Fase 2.
 
 ### H10. Diff v1 (0.3.239) → v2 limpia (0.3.243), árbol completo sin `run/` ni `var/log/`  `✅`
-Método: sha256 de cada archivo de `full-dump-20261204-160932/.../the third-party framework` vs `clean-v2-20261212/tree`.
+Método: sha256 de cada archivo de `full-dump-20261204-160932/.../thirdparty` vs `clean-v2-20261212/tree`.
 Resultado: **345 idénticos**, 28 distintos, 46 solo en v1, 1 solo en v2.
 - **Solo en v1 (46)** = estado/artefactos del tercero, ninguno de código: `var/install/*` (6 bundles,
   7 receipts, `status.json`, lock), `var/recovery/pc-link-install*`, `etc/bulk.token`,
@@ -180,8 +180,8 @@ Resultado: **345 idénticos**, 28 distintos, 46 solo en v1, 1 solo en v2.
   Los `plugin.json`/`runtime.plan` solo cambian la versión (comandos, `runtime_control`, servicio y
   orden idénticos) ⇒ el **modelo de provisioning no cambió** entre v1 y v2 (refuerza H1/H2).
 - **Distintos — binarios (7):** `libgoggles_ui.so`, `libanalog_loader.so`, `libanalog_video.so`,
-  `libfont_engine.so`, `libexec/the third-party framework-analog-host` (126 456→128 136 B), `libexec/the third-party framework-gui-files`
-  (27 384→34 480 B), `bin/the third-party framework-pip-camera` (47 768→28 472 B); `sbin/pluginloaderd` solo por cadena
+  `libfont_engine.so`, `libexec/thirdparty-analog-host` (126 456→128 136 B), `libexec/thirdparty-gui-files`
+  (27 384→34 480 B), `bin/thirdparty-pip-camera` (47 768→28 472 B); `sbin/pluginloaderd` solo por cadena
   de versión (H3). Fuentes `share/fonts/*` y tema nativo **idénticos**.
 - **Distinto — script `libexec/pluginloader-boot`** (único cambio de comportamiento del core): v2 añade
   `aircraft_link_live()` — si el proceso del servicio stock tiene hilos `WL_strm_to_vdec` o
@@ -191,14 +191,14 @@ Resultado: **345 idénticos**, 28 distintos, 46 solo en v1, 1 solo en v2.
   reiniciar con enlace vivo dejaba al media server con timing por defecto (observado en O4: 25 fps
   en vez de 50). Relevante para v2-system (boot hook) — publicado en plan §6.
 - **Distinto — `var/opkg/info/pluginloader-core.list`:** v2 registra también modos de directorios
-  (`/blackbox/system/the third-party framework 040700`, `bin`/`etc`/`libexec` `040700`, `lib`/`share` `040755`); el
-  `postinst` los deja luego en 0755 (`chmod 0755 the third-party framework bin sbin libexec etc`). Solo metadatos opkg.
+  (`/blackbox/system/thirdparty 040700`, `bin`/`etc`/`libexec` `040700`, `lib`/`share` `040755`); el
+  `postinst` los deja luego en 0755 (`chmod 0755 thirdparty bin sbin libexec etc`). Solo metadatos opkg.
 - Estado distinto esperable: `etc/goggles-ui-audio.conf`, `etc/ui-design.json`,
   `etc/plugins/analog-video.state`, `var/state/runtime/font-engine` (preferencias/VFR de cada unidad).
 
 ### H11. Receta del instalador limpio v2 (copy-install, sin opkg ni pc-link)  `✅` (salvo paso 5 `🟡`)
 Derivada de la limpia que funciona (H4–H9) + los `postinst` (H8). Es lo que ya hace
-`install-the third-party framework.ps1` + post-paso de `install-the third-party framework-v2.ps1`, más **un** paso que falta.
+`install-thirdparty.ps1` + post-paso de `install-thirdparty-v2.ps1`, más **un** paso que falta.
 1. **Código:** copiar `bin/ sbin/ lib/ libexec/ share/ include/` del payload v2 (idénticos al
    oficial, plan §3b).
 2. **Config:** `etc/*` del payload **excepto** `etc/bulk.token` y los `*.lock`. Incluye
@@ -234,11 +234,11 @@ Derivada de la limpia que funciona (H4–H9) + los `postinst` (H8). Es lo que ya
    RNDIS `192.168.60.2` al arrancar (bind de `20-log-tcp.start`).
 3. 🟡 **Activación on-demand de features:** registrar comandos de `pluginloaderd` (`control.sock`)
    al seleccionar fuente analógica / cambiar fuente, y cambios en `var/state/runtime/*` (mtime/md5).
-4. 🟡 `var/security/device.id` y `/blackbox/system/the third-party framework-update/`: confirmar que no hace falta
-   `the third-party framework-security status` / `the third-party framework-update provision` (algún comando que los exija).
+4. 🟡 `var/security/device.id` y `/blackbox/system/thirdparty-update/`: confirmar que no hace falta
+   `thirdparty-security status` / `thirdparty-update provision` (algún comando que los exija).
 5. 🟡 `aircraft_link_live()`: con dron enlazado al arrancar, buscar *"deferring preload restart"* en
    `var/log/boot.log` (relación con plugins no cargados tras un arranque con enlace).
-6. Doc fuera de este frente a corregir por el coordinador: `INSTALL_THIRD-PARTY_UI_OTRAS_GAFAS.md` L78
+6. Doc fuera de este frente a corregir por el coordinador: `INSTALL_THIRDPARTY_UI_OTRAS_GAFAS.md` L78
    (afirma que `pluginloader-bulk` genera el token; ❌ por H5).
 
 ## Commits

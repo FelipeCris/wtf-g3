@@ -24,7 +24,7 @@ sin tocar `mctutorial_guard.h` ni romper `panel-keydiag`.
 | Evidencia | Ruta (solo lectura) |
 | --- | --- |
 | `libew_gls.so` stock 38460 (Build ID `54323da7526004b9e5c3d75d172539e5`) | `captures/full-dump-20261204-160932/system/lib64/libew_gls.so` |
-| Framework de terceros (procedencia: conocimiento, no se copia código) | `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/lib/core/components/goggles-ui/libgoggles_ui.so` |
+| Framework de terceros (procedencia: conocimiento, no se copia código) | `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/lib/core/components/goggles-ui/libgoggles_ui.so` |
 | Mapa de teclas EW | `captures/full-dump-20261204-160932/system/etc/gui/zv902_gui_input.json` |
 | RE previas | `RE_PLUGIN_GOGGLES_UI.md`, `SUBMENU_INJECTION_RE.md`, `THIRDPARTY_ANALOG_INSERTION_RE.md`, `THIRDPARTY_ANALOG_OBSERVE.md`, `CONTROL_PANEL_VISIBLE.md`, `CONTROL_PANEL_RE.md` |
 
@@ -289,7 +289,7 @@ Revert -> preboot (loader de `main` con guard McTutorial + `mod_control_panel.so
 
 Modelo stock confirmado por el usuario: **nunca hay dos menús a la vez** y son direccionales. El menú original izquierdo abre con 5D derecha o centro y cierra con izquierda; el menú derecho del framework de terceros abre con 5D izquierda y cierra con derecha.
 
-- ✅ `control_panel_runtime.c`: `WTF-G3_UP_KEY=206`, `WTF-G3_DOWN_KEY=205` (arriba/abajo corregidos); el 5D derecha (`207`) ahora **cierra** el panel igual que Back. La pulsación que cierra se consume, así que la siguiente derecha/centro va a stock y abre el menú izquierdo de DJI.
+- ✅ `control_panel_runtime.c`: `WTFG3_UP_KEY=206`, `WTFG3_DOWN_KEY=205` (arriba/abajo corregidos); el 5D derecha (`207`) ahora **cierra** el panel igual que Back. La pulsación que cierra se consume, así que la siguiente derecha/centro va a stock y abre el menú izquierdo de DJI.
 - ✅ Tests host actualizados (navegación con 206/205, cierre por 207 y siguiente 207/209 a stock): 20/20 normal y con `SANITIZE=1`. Build NDK con único export `wtfg3_mod_entry`.
 - Pendiente: confirmar en gafas.
 
@@ -304,7 +304,7 @@ Modelo stock confirmado por el usuario: **nunca hay dos menús a la vez** y son 
 | 209 | centro | OK (cerrado: stock) |
 | 201 | Back | cerrar |
 
-- ❌ Antes se suponia 208 = izquierda (por la etiqueta Linux `KEY_LEFT` del mapeo); en gafas, el boton derecho (208) abria nuestro panel y el izquierdo no hacia nada. Corregido: `WTF-G3_OPEN_KEY=207`, `WTF-G3_RIGHT_KEY=208`; tests 20/20 normal y ASan.
+- ❌ Antes se suponia 208 = izquierda (por la etiqueta Linux `KEY_LEFT` del mapeo); en gafas, el boton derecho (208) abria nuestro panel y el izquierdo no hacia nada. Corregido: `WTFG3_OPEN_KEY=207`, `WTFG3_RIGHT_KEY=208`; tests 20/20 normal y ASan.
 
 ## 9. Señal "hay un menú stock abierto" (10 dic, agente de este frente)
 
@@ -399,7 +399,7 @@ abre) si el layout no casa.
     escribe en `[obj]` en `0x7e0640`) y `Owner` debe ser la raíz. Sin cambios en el escaneo de cajones,
     en el diferido de arranque, en los slots ni en `mctutorial_guard.h`.
 - **Runtime** (`control_panel_runtime.{c,h}`): `wtfg3_panel_ops.stock_clear(root)` es una segunda puerta.
-  Se consulta justo antes de abrir y solo tras `WTF-G3_STOCK_CLOSED_250`, tanto con `207` como con el
+  Se consulta justo antes de abrir y solo tras `WTFG3_STOCK_CLOSED_250`, tanto con `207` como con el
   force-open. Si devuelve `false`, la tecla **no se consume**: `207` va a stock y DJI cierra su menú. Su
   liberación y sus repeticiones también van a stock. La navegación con el panel abierto no cambia.
 - **Mod** (`control_panel.c`, v`0.2.1`):

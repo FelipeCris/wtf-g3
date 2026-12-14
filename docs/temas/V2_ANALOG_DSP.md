@@ -8,15 +8,15 @@
 
 ## Fuentes
 - **Fuente de verdad (desde 2026-12-12):** volcado limpio de nuestra unidad con nuestra v2,
-  `captures/clean-v2-20261212/` (abreviado `CV/`). `CV/tree/` = `/blackbox/system/the third-party framework`;
+  `captures/clean-v2-20261212/` (abreviado `CV/`). `CV/tree/` = `/blackbox/system/thirdparty`;
   `CV/cv2/run/` = instantánea de `run/`; `CV/cv2/proc/{978,2097,3037}.{cmdline,maps}`;
   `CV/cv2/meta/ps.txt`. Manifiesto: [`clean-v2-20261212.manifest.txt`](clean-v2-20261212.manifest.txt).
   El analógico estaba funcionando durante el volcado.
-- Contraste (instalador oficial, unidad de terceros): `captures/framework-V2/blackbox/system/the third-party framework/`
+- Contraste (instalador oficial, unidad de terceros): `captures/framework-V2/blackbox/system/thirdparty/`
   (`V2/`). 374/386 archivos idénticos bit a bit a `CV/tree/` (plan §3b).
 - Captura viva previa con cmdlines completas de todos los procesos del host:
   `captures/v2-analog-live-20261211/analog_proc_maps.txt` (`VL/`).
-- v1 (contraste): `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/` (`V1/`).
+- v1 (contraste): `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/` (`V1/`).
 - Análisis ya hecho y reutilizado (no se repite): DVR v2 en [`V2_DVR_ANALISIS.md`](V2_DVR_ANALISIS.md);
   objeto sellado (v1) en `SEALED_OBJECT_RE.md`.
 
@@ -27,17 +27,17 @@ Evidencia: `CV/cv2/meta/ps.txt`, `CV/cv2/proc/*.cmdline`, `VL/analog_proc_maps.t
 
 ```
 dji_glasses (978)  ── precarga libanalog_video.so (run/preload/dji-glasses.list)
- └─ the third-party framework-analog-host --serve (3037)            ← ÚNICO que mapea libanalog_loader.so
-     ├─ --controller /tmp/g3-analog-the third-party framework/session <pid> <n> memfd:<fd>  (3212)
-     │   └─ the third-party framework-analog-host /tmp/g3-analog-the third-party framework/session stdin        (3213)
+ └─ thirdparty-analog-host --serve (3037)            ← ÚNICO que mapea libanalog_loader.so
+     ├─ --controller /tmp/g3-analog-thirdparty/session <pid> <n> memfd:<fd>  (3212)
+     │   └─ thirdparty-analog-host /tmp/g3-analog-thirdparty/session stdin        (3213)
      ├─ --reader --interface 7 --endpoint 0x88 … --fm-monitor          (3214 = pid del DVR)
-     ├─ --guard /tmp/g3-analog-the third-party framework/session                            (3216)
+     ├─ --guard /tmp/g3-analog-thirdparty/session                            (3216)
      └─ --scanout-guardian                                              (3226)
          └─ --scanout-guardian                                          (3227)
 ```
-- ✅ `the third-party framework-analog-host --serve` es **hijo de `dji_glasses`** (PPID 978): lo lanza el plugin
+- ✅ `thirdparty-analog-host --serve` es **hijo de `dji_glasses`** (PPID 978): lo lanza el plugin
   precargado en el proceso de UI, no `pluginloaderd` ni init. `pluginloaderd` (2097) no mapea
-  ningún `.so` de the third-party framework.
+  ningún `.so` de thirdparty.
 - ✅ El árbol del volcado limpio (3037→3212/3213, 3214, 3216, 3226/3227) es **isomorfo** al de
   `VL/` (5396→5530/5531, 5532, 5534, 5543/5544). Los roles se toman de las cmdlines de `VL/`
   (el `ps.txt` limpio no trae argumentos) — 🟡 la correspondencia 1:1 de PIDs en `CV/` se infiere
@@ -46,11 +46,11 @@ dji_glasses (978)  ── precarga libanalog_video.so (run/preload/dji-glasses.l
 - ✅ Solo `--serve` mapea `libanalog_loader.so` (8 mapeos); los hijos `--controller/--reader/--guard`
   mapean `libpluginloader.so` + `libanalog_video.so`; `--scanout-guardian` solo el ejecutable.
   ⇒ la carga del módem (loader + blob sellado) vive en `--serve`; demod/decod y DVR en el `--reader`.
-- ✅ Sesión: directorio `/tmp/g3-analog-the third-party framework/session`; el `--controller` recibe un **memfd** por fd.
+- ✅ Sesión: directorio `/tmp/g3-analog-thirdparty/session`; el `--controller` recibe un **memfd** por fd.
 
 ### H2 — Mapeos de memoria compartida del analógico ✅
 Evidencia: `CV/cv2/proc/3037.maps`, `CV/cv2/proc/978.maps`.
-- `--serve` (3037): `memfd:g3-analog-rows` **0x291000 B** (rw-s), `memfd:the third-party framework-session-control`
+- `--serve` (3037): `memfd:g3-analog-rows` **0x291000 B** (rw-s), `memfd:thirdparty-session-control`
   ×2 (**0x79000** y **0x1000** B, rw-s), un `dmabuf` de **0x32a000 B** y el **BSS de
   `libanalog_video.so` = 0x1ae2000 B (~27 MiB)** (coincide con `MemSiz 0x1ae21c1` del PT_LOAD RW).
 - `dji_glasses` (978) **no mapea ningún memfd**: los `g3-analog-rows`/`session-control` se reparten
@@ -146,7 +146,7 @@ Evidencia: `CV/cv2/proc/{978,3037}.maps`, `VL/analog_proc_maps.txt`, strings v1 
 - ✅ **Mismo `.so`, dos roles** (seleccionados por `av_runtime_role_v1`, símbolo presente en v1 y v2):
   - en **`dji_glasses` (978)** = **presentador/UI**: produce las capas para goggles-ui y aloja el
     desvío del REC nativo (ver cruce de v2-ui-panel §4.1). Su BSS de `libanalog_video` es pequeño.
-  - en **`the third-party framework-analog-host --reader` (3214)** = **decodificador/core**: BSS de `libanalog_video`
+  - en **`thirdparty-analog-host --reader` (3214)** = **decodificador/core**: BSS de `libanalog_video`
     **~27 MiB** (anillos del `g3_live_decoder` + pipeline `parallel::`), es quien demodula/decodifica
     por campos. `libanalog_loader.so` solo lo mapea **`--serve` (3037)** ⇒ la carga del módem está
     aislada del decodificador.

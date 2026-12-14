@@ -142,9 +142,9 @@ Fotogramas extraídos con `ffmpeg` (`select`, `tile`, `tmix`) a `captures/v2-dvr
 
 ## 3. Correlación con los binarios del framework V2
 
-Binario: `captures/framework-V2/blackbox/system/the third-party framework/lib/plugins/analog-video/libanalog_video.so`
-(SHA-256 `32784f0aa4603013…`, 3 145 768 B; idéntico al de `captures/v2-analog-live-20261211/the third-party framework/`
-y a `the third-party framework-update/previous/3/`). El de V1 (`captures/full-dump-20261204-160932/…`, `dca05c5cd54e756f…`)
+Binario: `captures/framework-V2/blackbox/system/thirdparty/lib/plugins/analog-video/libanalog_video.so`
+(SHA-256 `32784f0aa4603013…`, 3 145 768 B; idéntico al de `captures/v2-analog-live-20261211/thirdparty/`
+y a `thirdparty-update/previous/3/`). El de V1 (`captures/full-dump-20261204-160932/…`, `dca05c5cd54e756f…`)
 **no** contiene `VISR_`: el DVR operativo es novedad de V2 (en V1 `PL_ANALOG_RECORDING=0`,
 `RE_PLUGIN_ANALOG_VIDEO.md` §2.6). Ninguna otra pieza del volcado V2 contiene `VISR_` ni
 `UNPROCESSED` (`grep -rla` sobre `captures/framework-V2/`). Cadenas con
@@ -179,9 +179,9 @@ y a `the third-party framework-update/previous/3/`). El de V1 (`captures/full-du
   `av_dvr_field_boundary @0x9d380`, `g3_dvr_parity_row @0xa7060`, `g_parity`,
   `dji.analog.dvr.parity`. Explican el SEI de §1.2.
 - **Toma de vídeo**: `av_dvr_tap_on`, `av_dvr_tap_slow @0x9c6e0`, `av_dvr_source_geometry @0x9c6c0`,
-  `av_dvr_host_attach @0x9db90` (adjunta al `the third-party framework-analog-host`), `AV_DVR_COPY_FRAMES`,
-  anillo `the third-party framework-dvr-ring` (`ring_cap=20480` en `run/analog-dvr.status`), hilos `the third-party framework-dvr`,
-  `the third-party framework-dvr-io`, `the third-party framework-dvr-ctl`, `the third-party framework-dvr-osd`.
+  `av_dvr_host_attach @0x9db90` (adjunta al `thirdparty-analog-host`), `AV_DVR_COPY_FRAMES`,
+  anillo `thirdparty-dvr-ring` (`ring_cap=20480` en `run/analog-dvr.status`), hilos `thirdparty-dvr`,
+  `thirdparty-dvr-io`, `thirdparty-dvr-ctl`, `thirdparty-dvr-osd`.
 - **OSD de la grabación** (`g3_dvr_osd_src.c`): `av_osd_start @0xb8760`, `osd_main @0xb8ac0`,
   `av_osd_parse_plane @0xb8460`, `av_osd_stop`, `av_osd_current`, `av_osd_stats_get`; entradas
   `AV_OSD_PLANE_FILE`, `AV_OSD_MEM_FILE`, `AV_OSD_PERIOD_MS`, `/proc/display/plane`; propiedad
@@ -190,21 +190,21 @@ y a `the third-party framework-update/previous/3/`). El de V1 (`captures/full-du
 - **Ajustes de UI** (JSON del panel): `{"id":"osd","label":"DJI OSD","type":"toggle",…}` con
   texto `,"text":"Next recording"` (`0xbba4`); `{"id":"size","label":"Screen size","type":"select",…}`;
   `{"id":"aspect","label":"Aspect",…}`. Estado persistente en
-  `/blackbox/system/the third-party framework/var/state/analog-dvr.conf` (`AV_DVR_CONF`). Comandos/estado:
+  `/blackbox/system/thirdparty/var/state/analog-dvr.conf` (`AV_DVR_CONF`). Comandos/estado:
   `analog-dvr.cmd`, `analog-dvr.status`, `av_dvr_request_v1`, `av_dvr_ui_v1` (exports).
-- **Integración con el botón REC nativo**: `the third-party framework_gui_record_button_v1`, `record_button_owned`,
+- **Integración con el botón REC nativo**: `thirdparty_gui_record_button_v1`, `record_button_owned`,
   `av_native_record_notice`, `av_native_recording_seconds`, `av_dt_recording`,
-  `the third-party framework_gui_toolbar_toggle_status_v1`, `the third-party framework_gui_native_osd_register_v1`; formatos
+  `thirdparty_gui_toolbar_toggle_status_v1`, `thirdparty_gui_native_osd_register_v1`; formatos
   `REC %02u:%02u%s` y `REC %u:%02u:%02u%s`.
 - **Escala de pantalla**: esquema `scale_percent` 100–225 en pasos de 5 (`0xff98`),
-  `THIRD-PARTY_ANALOG_INITIAL_SCALE`, `dji.analog.sharp.hscale`/`G3_SHARP_HSCALE`, `av_presenter_aspect`.
+  `THIRDPARTY_ANALOG_INITIAL_SCALE`, `dji.analog.sharp.hscale`/`G3_SHARP_HSCALE`, `av_presenter_aspect`.
   `✅` Los cinco valores de "Screen size" son exactamente 640×480 × {1,00; 1,20; 1,50; 2,00; 2,25}.
 - **Otras propiedades del DVR**: `dji.analog.dvr.real`, `.cont`, `.sched`, `.soften`.
 - **Contador de estado** (`run/analog-dvr.status`, plantilla en `0xd640…`): `state`, `reason`,
   `frames`, `bytes`, `secs`, `height`, `fps`, `kbps`, `rows_dropped`, `frames_dropped`, `gaps`,
   `frames_dup`, `static_fields`, `partial_fields`, `real_fields`, `locked_fields`, `timeline_pauses`,
   `max_pts_gap_ms`, `backlog_cuts`, `osd*`, `index_rc`, `sd`, `path`. Copia en reposo:
-  `captures/v2-analog-live-20261211/the third-party framework/run/analog-dvr.status` (`state=idle`, `sd=1`).
+  `captures/v2-analog-live-20261211/thirdparty/run/analog-dvr.status` (`state=idle`, `sd=1`).
 - **Cabecera pública** `include/pluginloader/native_osd.h`: perfil `PL_NATIVE_OSD_LOCAL_DVR=2`,
   "retains the source OSD while native menus are open and admits goggles-local recording
   presentation/control".
@@ -221,9 +221,9 @@ Direcciones Ghidra = offset ELF + `0x100000`.
   (`🟡` todos los campos frente a la mitad).
 - **Quién manda el comando** (`av_dvr_ui_v1 @0x19eb00`): lee `run/analog-dvr.status` (lo da por
   vivo si su `mtime` tiene < 4 s) y escribe `start\n`/`stop\n` de forma atómica en
-  `/blackbox/system/the third-party framework/run/analog-dvr.cmd` (`AV_DVR_RUN_DIR` lo cambia). El motor del DVR vive
+  `/blackbox/system/thirdparty/run/analog-dvr.cmd` (`AV_DVR_RUN_DIR` lo cambia). El motor del DVR vive
   en **otro proceso**: el `pid` del `analog-dvr.status` capturado (5532) es
-  `the third-party framework-analog-host --reader --interface 7 --endpoint 0x88 …` (`captures/v2-analog-live-20261211/
+  `thirdparty-analog-host --reader --interface 7 --endpoint 0x88 …` (`captures/v2-analog-live-20261211/
   analog_proc_maps.txt`, `meta_ps.txt`), donde `av_dvr_host_attach @0x19db90` arranca el hilo
   `control_main`.
 - **Interruptor "DJI OSD"** (`osd_set @0x1987b0`): guarda `"1"`/`"0"` en la propiedad del sistema
@@ -256,7 +256,7 @@ Direcciones Ghidra = offset ELF + `0x100000`.
   bloque tenga `/sys/block/<dev>/device/type` = **`SD`** y que **no** sea el disco de `/data`; elige el
   de más espacio libre (`statvfs`). Es decir, **la microSD de las gafas**, carpeta `DCIM/ANALOG/`.
 - **OSD de la grabación** (`av_osd_start @0x1b8760`, `osd_main @0x1b8ac0`,
-  `av_osd_parse_plane @0x1b8460`): hilo `the third-party framework-dvr-osd` que lee **`/proc/display/plane`**, busca en
+  `av_osd_parse_plane @0x1b8460`): hilo `thirdparty-dvr-osd` que lee **`/proc/display/plane`**, busca en
   `VOP` el plano **`gfx0`** con `status … actually enabled`, `res: 1920x1080` y `argb8888`, toma su
   dirección física (`phy:`) y `frame cnt:`, y lo **mapea de solo lectura desde `/dev/mem`**
   (`AV_OSD_MEM_FILE`/`AV_OSD_PLANE_FILE` lo cambian). Copia solo las filas con contenido
@@ -277,7 +277,7 @@ Mismo proyecto, `-process libanalog_video.so -noanalysis` (logs `headless2.log`/
 [`scripts/analysis/a64_string_xrefs.py`](../../scripts/analysis/a64_string_xrefs.py) sobre
 `llvm-objdump -d`.
 
-- **Arranque de una grabación** (`control_main @0x19dcb0`, hilo `the third-party framework-dvr-ctl`): sondea
+- **Arranque de una grabación** (`control_main @0x19dcb0`, hilo `thirdparty-dvr-ctl`): sondea
   `analog-dvr.cmd`; con `start` reserva **6 búferes de `0xa2000` B** (NV12 768×576×1,5, el máximo
   PAL), normaliza el bitrate (fuera de 1000–12000 ⇒ 4000), busca la SD
   (`g3_dvr_storage_find`), crea `<SD>/DCIM/ANALOG` (modo 0770) y verifica con `realpath`+`stat` que
@@ -291,13 +291,13 @@ Mismo proyecto, `-process libanalog_video.so -noanalysis` (logs `headless2.log`/
   grabación no lleva hilo de OSD. ⇒ **"DJI OSD" solo afecta a la grabación siguiente.**
 - **El panel** (`av_toolbar_model_command @0x196a40`): el interruptor "DJI OSD" refleja
   `dji.analog.dvr.osd`; añade el texto **"Next recording"** cuando hay grabación en curso y
-  goggles-ui exporta `the third-party framework_gui_toolbar_toggle_status_v1`. "Aspect" ofrece **`4:3`, `16:9`,
+  goggles-ui exporta `thirdparty_gui_toolbar_toggle_status_v1`. "Aspect" ofrece **`4:3`, `16:9`,
   `16:9 crop`** (0/1/2). "Screen size" se calcula como
   **`(640·scale/100)x(480·scale/100)`** a partir de `scale_percent`.
 - **Apertura del fichero** (`out_open @0x1a2570`):
   - cadencia: fuente 288/576 líneas ⇒ **PAL 50/1** (×1000 ⇒ 50000/1000); si no, **NTSC
     60000/1001**; con `half` la base se divide por 2. GOP (`idr_interval`) = 60 (NTSC) o 50 (PAL)
-    dividido por el dithe third-party framework ⇒ **GOP 60** observado.
+    dividido por el dithirdparty ⇒ **GOP 60** observado.
   - **nombre**: recorre `DCIM/ANALOG/`, toma el mayor `N` de `VISR_%u_UNPROCESSED.mp4` o
     `ANALOG_%u.MP4` y usa **`N+1`** (máximo 9999) ⇒ `VISR_0001…`, `VISR_0002…`.
   - **SAR** según fuente y "Aspect": 240 líneas ⇒ **1:2** (4:3) o **2:3** (16:9); 288 líneas ⇒
@@ -317,7 +317,7 @@ Mismo proyecto, `-process libanalog_video.so -noanalysis` (logs `headless2.log`/
 ## 4. Modelo del pipeline del DVR
 
 ```
- Sparrow2 (RF) ─USB─► the third-party framework-analog-host --reader  (proceso propio, pid del analog-dvr.status)
+ Sparrow2 (RF) ─USB─► thirdparty-analog-host --reader  (proceso propio, pid del analog-dvr.status)
                          │ libanalog_video.so (rol core): demod/decod CVBS por campos
                          │ g3_live_field_push/emit → prepared
                          ├──────────────► presentación en pantalla (plano de vídeo, escala
@@ -327,7 +327,7 @@ Mismo proyecto, `-process libanalog_video.so -noanalysis` (logs `headless2.log`/
                          (campo de 240 NTSC / 288 PAL; filas perdidas = copia de la anterior)
                          ▼
                  búfer NV12 640×240 (stride 768)   ◄── [si dji.analog.dvr.osd=1 al empezar]
-                         │                              the third-party framework-dvr-osd: plano GUI gfx0 1920×1080
+                         │                              thirdparty-dvr-osd: plano GUI gfx0 1920×1080
                          │                              ARGB leído de /dev/mem → reducido a
                          │                              640×240 → mezcla alfa (OSD DJI + panel)
                          ▼
@@ -343,7 +343,7 @@ Mismo proyecto, `-process libanalog_video.so -noanalysis` (logs `headless2.log`/
 ```
 
 Control: botón REC nativo/barra "Grabar" o panel → `av_dvr_ui_v1` (en `dji_glasses`) →
-`run/analog-dvr.cmd` (`start`/`stop`) → `control_main` (en `the third-party framework-analog-host --reader`) →
+`run/analog-dvr.cmd` (`start`/`stop`) → `control_main` (en `thirdparty-analog-host --reader`) →
 `run/analog-dvr.status` (estado, contadores, `path`) ← leído por la UI para `REC MM:SS`.
 
 - `✅` Fuente: campos del decodificador propio, **antes** del escalado de pantalla.
@@ -398,7 +398,7 @@ Control: botón REC nativo/barra "Grabar" o panel → `av_dvr_ui_v1` (en `dji_gl
 | P1 | ¿Confirmar que "DJI OSD" se congela al empezar? | Grabar A con OSD off; durante A activar OSD; parar; grabar B. Esperado: A sin OSD, B con OSD. Repetir al revés (B sin OSD). |
 | P2 | ¿"Aspect" cambia solo el SAR? ¿Qué hace `16:9 crop`? | Grabar 3 clips cortos con Aspect 4:3, 16:9 y 16:9 crop; `ffprobe` (`pasp`/VUI). Esperado: 1:2, 2:3 y `🟡`1:2. |
 | P3 | ¿Grabación PAL? | Con un transmisor PAL, grabar: esperado 640×288, SAR 3:5, 50 fps (50000/1000), GOP 50. |
-| P4 | ¿Qué ocurre en los huecos (como el de 138 campos)? | Grabar mientras se apaga y enciende el transmisor o se abre/cierra el panel; copiar a la vez `/blackbox/system/the third-party framework/run/analog-dvr.status` (`gaps`, `timeline_pauses`, `max_pts_gap_ms`, `frames_dup`, `aus_lost`). |
+| P4 | ¿Qué ocurre en los huecos (como el de 138 campos)? | Grabar mientras se apaga y enciende el transmisor o se abre/cierra el panel; copiar a la vez `/blackbox/system/thirdparty/run/analog-dvr.status` (`gaps`, `timeline_pauses`, `max_pts_gap_ms`, `frames_dup`, `aus_lost`). |
 | P5 | ¿La imagen real tiene el aspecto y el entrelazado esperados? | Grabar con cámara analógica real (carta de ajuste o tablero) y extraer pares de campos; comprobar que paridad 0/1 alterna líneas pares/impares. |
 | P6 | ¿Dónde está la SD y el índice? | Tras grabar: listar `DCIM/ANALOG/` y `MISC/dji_finfo.db` de la microSD (en el PC). ¿Aparecen los VISR en la galería de las gafas? |
 | P7 | ¿Se pueden cambiar bitrate y `full/half` desde la UI? | Inspeccionar `run/analog-dvr.cmd` en el momento de pulsar REC (solo lectura por ADB, cuando ADB responda) y `getprop | grep dji.analog.dvr`. |

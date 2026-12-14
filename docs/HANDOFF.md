@@ -1,4 +1,4 @@
-# HANDOFF — Continuación de Investigación `<REPO_ROOT>` (DJI Goggles 3 × the third-party framework × DJI Assistant 2)
+# HANDOFF — Continuación de Investigación `<REPO_ROOT>` (DJI Goggles 3 × ThirdParty × DJI Assistant 2)
 
 > **Fecha de emisión:** 2026-11-25 17:10 COT  
 > **Audiencia:** Agente receptor que inicia con **cero contexto previo**.  
@@ -45,7 +45,7 @@
 
 > **Inferencia local (7 de diciembre).** Para retomar el cambio de Qwen 3.8 a Qwen 4 con la RTX del PC y Metal en la MacBook, consulta [el estado y el arranque por RPC](temas/QWEN4_RPC_LOCAL.md).
 
-> **Selector WTF-G3 Analog (9 de diciembre, integrado en `main`, ✅ validado en HW).**
+> **Selector WTFG3 Analog (9 de diciembre, integrado en `main`, ✅ validado en HW).**
 > Confirmar publica `analog` en `menu.cmd` (G3 fw1600, 2ª unidad). Cancelar y
 > volver a stock publican `close` (verificado en host). El daemon aplica
 > `analog-on` para el menú y usa `analog.cmd` para el modo de recepción.
@@ -93,7 +93,7 @@
 > **Aceleracion a 60 fps integrada:** conversion NV12/ARGB por filas desde cache (equivalencia bit a bit), fuente de prueba interna (`source=test`), despertar por cambio (`source=file`, inotify) e instrumentacion por fase. Host: NV12 sintetico ~1021 cuadros/s con VOP simulado (el `sleep` de 33 ms por sondeo ya no limita). Pendiente medir en gafas. [Bitacora](temas/COMPOSITOR_60FPS_SOL.md).
 > **ETAPA 2 EJECUTADA — VIDEO ANALOGICO REAL EN PANTALLA (10 dic, 2.a G3 fw1600):** cadena completa VTX R7 -> receptor Sparrow2 propio (hook `s2_ap_hook_g3.bin`, bringup OK) -> `s2_sdr_daemon` -> `sdr-canvas.bin` -> `analog-compositor` plane-punch NV12 -> pantalla, con la UI DJI encima. `link=1`, `signal_db=-38`, `punch_img=yes`. Imagen real del dron visible pero con interferencia y entrecortada; calidad = siguiente frente (RX continuo L1C2; NTSC/PAL; frecuencia exacta por scan). Detalle: [ANALOG_RF_BRINGUP_G3_1600](temas/ANALOG_RF_BRINGUP_G3_1600.md).
 > **Calidad analógica G3 `38460`.** Con RX continuo ya aplicado, el daemon
-> produjo ~8,6 publicaciones/s con cero descartes del compositor. the third-party framework
+> produjo ~8,6 publicaciones/s con cero descartes del compositor. ThirdParty
 > consume `FMS1` de 10 bits en palabras de 16 bits a 15,36 MS/s. AnalG3N
 > documenta FM-S8 en M7. Quedaron listos el plan de observación pasiva y el
 > contrato de implementación propio. Pendientes las lecturas en banco y
@@ -151,11 +151,11 @@
 > - **Perfil 8 (Qwen local, chat único) entregó y fue auditado ✅:** **B#4**
 >   ([`OPENDJI_B4_SELINUX_VENDOR_WRITE.md`](temas/OPENDJI_B4_SELINUX_VENDOR_WRITE.md), `e71b795`) — SELinux:
 >   **solo `dji_services` crea `vendor_file`** (`su`/`shell` remount pero no escriben `/vendor`); state en
->   `/data/dji`/`/blackbox`. **B7** (`THIRD-PARTY_INDEPENDENCIA_MAPA.md`,
->   `aebb7a8`) — mapa de 9 componentes; **mínimo viable sin the third-party framework = #1 self_lib + #5 Vía B (hooks al EW
+>   `/data/dji`/`/blackbox`. **B7** (`THIRDPARTY_INDEPENDENCIA_MAPA.md`,
+>   `aebb7a8`) — mapa de 9 componentes; **mínimo viable sin ThirdParty = #1 self_lib + #5 Vía B (hooks al EW
 >   stock)**. Auditoría coord (offline): citas CIL exactas, SHA256 stock==dump confirmado, offsets de B7
 >   trazan a los `RE_*` fuente (sin fabricación). Ledger en
->   `temas/THIRD-PARTY_INDEPENDENCIA_PROGRAMA.md`. Perfil 8 quedó **idle**
+>   `temas/THIRDPARTY_INDEPENDENCIA_PROGRAMA.md`. Perfil 8 quedó **idle**
 >   esperando tu dirección (siguiente paso técnico: prototipar la Vía B, su dominio; o verificación en HW).
 > - **🔑 Precondición SELinux descubierta off-device (2026-12-09):** la política stock **no tiene
 >   dominios permissive** ⇒ el instalador `g3_boot_json_install.py` (adb-root=`su`) **no puede
@@ -170,24 +170,24 @@
 >   los suyos de SU equipo/app). `dji_ws_client.py` los carga del keyvault. `check_repo.py` endurecido
 >   para bloquear su re-introducción. Ver `secrets/README.md`.
 
-> ## 🟢 Avance 2026-12-04 (sesión the third-party framework/plugins) — LEE ESTO PRIMERO
+> ## 🟢 Avance 2026-12-04 (sesión ThirdParty/plugins) — LEE ESTO PRIMERO
 >
 > - **Objetivo #1 (ADB persistente) `✅ CERRADO EN HARDWARE`.** `adb.conf`=`persistent=1` en
->   `/blackbox/system/the third-party framework/etc/adb.conf` **sí da ADB persistente tras reboot**, confirmado por
+>   `/blackbox/system/thirdparty/etc/adb.conf` **sí da ADB persistente tras reboot**, confirmado por
 >   cold-test real (`captures/coldtest-persist-20261204-172751/`, Paso 9 de la sesión). Ver
 >   [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md) §0/§6 y
 >   [`temas/RE_WATCHDOG_BOOT_PERSISTENCIA.md`](temas/RE_WATCHDOG_BOOT_PERSISTENCIA.md). El flag
->   runtime `/dev/.the third-party framework_adb_authorized` escrito a mano **sigue sin persistir** (tmpfs, se re-sella
+>   runtime `/dev/.thirdparty_adb_authorized` escrito a mano **sigue sin persistir** (tmpfs, se re-sella
 >   en boot) — eso es un hecho distinto y NO contradice lo anterior: la persistencia global se logra
 >   por `adb.conf`, no por el flag.
-> - Ya existe un **dump COMPLETO CON the third-party framework** (`captures/full-dump-20261204-160932/`, 3.9 GB, 5344
->   archivos) — ver `temas/DUMP_COMPLETO_GOGGLES_THIRD-PARTY.md`.
->   Ya **no** es cierto que "no existe backup completo con the third-party framework"; `apply-persistent` ya no es un
+> - Ya existe un **dump COMPLETO CON ThirdParty** (`captures/full-dump-20261204-160932/`, 3.9 GB, 5344
+>   archivos) — ver `temas/DUMP_COMPLETO_GOGGLES_THIRDPARTY.md`.
+>   Ya **no** es cierto que "no existe backup completo con ThirdParty"; `apply-persistent` ya no es un
 >   pendiente que espera aprobación, la persistencia ya se aplicó y verificó.
-> - **Objetivo #2 (the third-party framework reversado a fondo) cerrado en su mayoría esta sesión:** dispatcher
+> - **Objetivo #2 (ThirdParty reversado a fondo) cerrado en su mayoría esta sesión:** dispatcher
 >   `pluginloaderd` (`control.sock` = **NDJSON**, no PLB1; 37 verbos públicos) —
 >   `temas/RE_PLUGINLOADERD_DISPATCHER.md`; la "firma" de
->   the third-party framework (`pluginloader-elf-signature`) es un comprobador de **ABI**, no cripto, y **no valida los
+>   ThirdParty (`pluginloader-elf-signature`) es un comprobador de **ABI**, no cripto, y **no valida los
 >   `.so` de plugins** (inyectar un plugin propio no requiere firma) —
 >   `temas/RE_ELF_SIGNATURE_FIRMA.md`; el instalador sellado
 >   autentica el **canal** (TEE), no el contenido —
@@ -195,23 +195,23 @@
 >   shim — `temas/RE_PRELOAD_SHIM_INYECCION.md`; los 3 plugins
 >   reversados a fondo: `temas/RE_PLUGIN_FONT_ENGINE.md`,
 >   `temas/RE_PLUGIN_GOGGLES_UI.md` (expone API de menú
->   `the third-party framework_gui_native_menu_register_v1`), `temas/RE_PLUGIN_ANALOG_VIDEO.md`
+>   `thirdparty_gui_native_menu_register_v1`), `temas/RE_PLUGIN_ANALOG_VIDEO.md`
 >   (DSP propio; `libanalog_loader.so` carga firmware del módem `sparrow2`/`za530`/pigeon).
 > - **Fase 5 arrancada:** plugin hola-mundo compilado (NDK r25c) en `framework/plugins/helloworld/`;
 >   **P4.3 (gancho de arranque) `✅ CERRADO`** (`ro.boot.json` en `/vendor/default.prop` →
->   `/vendor/lib64/the third-party framework-gui.json` = `/system/etc/dji.json` + `self_lib` línea 657 + 2 `.so` + `chcon`,
->   sin cifrado — ver `temas/RE_BOOT_HOOK_THIRD-PARTY.md`); **instalador
->   unificado** `framework/install/install-the third-party framework.ps1` (modos `ui` y `core` en gafas limpias, staging
+>   `/vendor/lib64/thirdparty-gui.json` = `/system/etc/dji.json` + `self_lib` línea 657 + 2 `.so` + `chcon`,
+>   sin cifrado — ver `temas/RE_BOOT_HOOK_THIRDPARTY.md`); **instalador
+>   unificado** `framework/install/install-thirdparty.ps1` (modos `ui` y `core` en gafas limpias, staging
 >   limpio verificado offline, progreso en vivo, rollback y restauración de driver a `libusb` —
->   `temas/INSTALL_THIRD-PARTY_UI_OTRAS_GAFAS.md`); backlog en
+>   `temas/INSTALL_THIRDPARTY_UI_OTRAS_GAFAS.md`); backlog en
 >   [`temas/IDEAS_PLUGINS_PROPIOS.md`](temas/IDEAS_PLUGINS_PROPIOS.md); primer de conceptos en
->   `temas/CONCEPTOS_PLUGINS_THIRD-PARTY.md`.
+>   `temas/CONCEPTOS_PLUGINS_THIRDPARTY.md`.
 > - **Pendientes reales que siguen abiertos:** prueba en hardware (2ª G3) del hola-mundo y de
->   `install-the third-party framework.ps1 -Mode core`; el subsistema de **transmisión/radio O4** (SoC banda base
->   `sparrow2`/`za530`/"pigeon", vive en firmware stock, NO en the third-party framework — ver
+>   `install-thirdparty.ps1 -Mode core`; el subsistema de **transmisión/radio O4** (SoC banda base
+>   `sparrow2`/`za530`/"pigeon", vive en firmware stock, NO en ThirdParty — ver
 >   [`temas/EXTENSION_O4_V2.md`](temas/EXTENSION_O4_V2.md)); el pipeline de vídeo digital stock;
 >   **P3.1** `VARTD001`/TEE (`/dev/tee0`, opcional fuera del camino crítico); esquema completo de
->   `the third-party framework-security` (Ed25519/nonce). Ver
+>   `thirdparty-security` (Ed25519/nonce). Ver
 >   [`04_INGENIERIA_INVERSA_PENDIENTE.md`](04_INGENIERIA_INVERSA_PENDIENTE.md) para el backlog
 >   completo actualizado.
 
@@ -224,13 +224,13 @@
 > - **Recuperación Unidad A:** [`temas/RECOVERY_INVENTORY.md`](temas/RECOVERY_INVENTORY.md) — cobertura por partición (`baseline-20261124`).
 > - **ADB:** [`temas/ADB_LOSS_DECISION.md`](temas/ADB_LOSS_DECISION.md) — línea temporal `session-04`, watchdog como hipótesis.
 
-> **Auditoría del 4 de diciembre.** (1) **LOGH:** los `.enc` exportados se cifran **en las gafas** (`liblog_util.so` + clave derivada en TEE vía `libamt_util.so`), no en `DJILog.dll` del PC; la captura Frida de la clave pasa a prioridad baja — ver [`temas/LOGH_ENC_PROVENIENCE_AND_INVENTORY.md`](temas/LOGH_ENC_PROVENIENCE_AND_INVENTORY.md) §0. (2) **Plan con gafas:** paso 0 pasivo (drivers `MI_04`, no actualizar firmware, certificado MITM) y baseline del par limpio **antes** de instalar the third-party framework, porque tras instalarlo the third-party framework bloquea ADB — ver [`TODO_GAFAS.md`](TODO_GAFAS.md). (3) `capture-kit`: `master.js` con `DeviceIoControl` corregido (índices de argumentos) y hook `CloseHandle`; `run-the third-party framework-opera.ps1 -KeepAdb -RemoveMitmCertOnExit`; `clean-failed-captures.ps1` mueve a cuarentena en lugar de borrar.
+> **Auditoría del 4 de diciembre.** (1) **LOGH:** los `.enc` exportados se cifran **en las gafas** (`liblog_util.so` + clave derivada en TEE vía `libamt_util.so`), no en `DJILog.dll` del PC; la captura Frida de la clave pasa a prioridad baja — ver [`temas/LOGH_ENC_PROVENIENCE_AND_INVENTORY.md`](temas/LOGH_ENC_PROVENIENCE_AND_INVENTORY.md) §0. (2) **Plan con gafas:** paso 0 pasivo (drivers `MI_04`, no actualizar firmware, certificado MITM) y baseline del par limpio **antes** de instalar ThirdParty, porque tras instalarlo ThirdParty bloquea ADB — ver [`TODO_GAFAS.md`](TODO_GAFAS.md). (3) `capture-kit`: `master.js` con `DeviceIoControl` corregido (índices de argumentos) y hook `CloseHandle`; `run-thirdparty-opera.ps1 -KeepAdb -RemoveMitmCertOnExit`; `clean-failed-captures.ps1` mueve a cuarentena en lugar de borrar.
 
-> **Avance mayor — ADB, 4 de diciembre.** Se resolvió el mecanismo de ADB en las gafas CON the third-party framework (ver [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md), referencia consolidada):
-> - `toolya.exe adb --yes` (`cmd_id 0x64`) **✅ SÍ da ADB root transitorio** (~1.7 s; el watchdog de the third-party framework revierte en ~4–5 s). Confirmado shell `uid=0` y banner `e3t_zv902`.
-> - Escribir el flag `/dev/.the third-party framework_adb_authorized` a mano **❌ NO persiste** (está en tmpfs; se borra en boot) — descartado empíricamente con cold-test. **Esto NO significa que "ADB no persiste" en general**: la persistencia global sí se logra (ver punto siguiente).
-> - La persistencia real la da el helper oficial **`the third-party framework-device-access persistent`** (o escritura directa como root), que escribe `/blackbox/system/the third-party framework/etc/adb.conf` (`persistent=1`, partición persistente). RE completa del binario (desensamblado): sin gate de peer/uid.
-> - **✅ HECHO y CONFIRMADO EN HARDWARE (cold-test, Paso 9):** se ejecutó la persistencia (`capture-kit/set-persist-manual.ps1` / `apply-persistent.ps1`) y se verificó con reboot + cold-test real — ADB arriba **sin toolya**, `sys.usb.config=…,acm,adb`, sin reversión (`captures/coldtest-persist-20261204-172751/`). **Objetivo #1 (ADB persistente) cerrado.** Con root estable se hizo además la **extracción completa de las gafas-con-the third-party framework**: `captures/full-dump-20261204-160932/` (3.9 GB, 5344 archivos) — ver `temas/DUMP_COMPLETO_GOGGLES_THIRD-PARTY.md`. Ya existe backup completo CON the third-party framework (los baselines de 4.6 GB siguen siendo el baseline SIN the third-party framework, útil para diff).
+> **Avance mayor — ADB, 4 de diciembre.** Se resolvió el mecanismo de ADB en las gafas CON ThirdParty (ver [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md), referencia consolidada):
+> - `toolya.exe adb --yes` (`cmd_id 0x64`) **✅ SÍ da ADB root transitorio** (~1.7 s; el watchdog de ThirdParty revierte en ~4–5 s). Confirmado shell `uid=0` y banner `e3t_zv902`.
+> - Escribir el flag `/dev/.thirdparty_adb_authorized` a mano **❌ NO persiste** (está en tmpfs; se borra en boot) — descartado empíricamente con cold-test. **Esto NO significa que "ADB no persiste" en general**: la persistencia global sí se logra (ver punto siguiente).
+> - La persistencia real la da el helper oficial **`thirdparty-device-access persistent`** (o escritura directa como root), que escribe `/blackbox/system/thirdparty/etc/adb.conf` (`persistent=1`, partición persistente). RE completa del binario (desensamblado): sin gate de peer/uid.
+> - **✅ HECHO y CONFIRMADO EN HARDWARE (cold-test, Paso 9):** se ejecutó la persistencia (`capture-kit/set-persist-manual.ps1` / `apply-persistent.ps1`) y se verificó con reboot + cold-test real — ADB arriba **sin toolya**, `sys.usb.config=…,acm,adb`, sin reversión (`captures/coldtest-persist-20261204-172751/`). **Objetivo #1 (ADB persistente) cerrado.** Con root estable se hizo además la **extracción completa de las gafas-con-ThirdParty**: `captures/full-dump-20261204-160932/` (3.9 GB, 5344 archivos) — ver `temas/DUMP_COMPLETO_GOGGLES_THIRDPARTY.md`. Ya existe backup completo CON ThirdParty (los baselines de 4.6 GB siguen siendo el baseline SIN ThirdParty, útil para diff).
 
 ---
 
@@ -238,8 +238,8 @@
 
 Este proyecto investiga a nivel forense y de ingeniería inversa la plataforma **DJI Goggles 3 (`e3t_zv902`, Exynos 9810, Android 9 API 28, kernel `5.4.123-rt59`, FW base `01.00.1600` / `38460`)** en dos frentes:
 
-1. **Mod comercial the third-party framework (`the third-party framework.technology` / `the third-party framework-companion.exe 0.1.20`):** Ya se capturó una instalación completa en 5 capas (`captures/session-20261124-04/`) con baseline eMMC previo (`snapshots/baseline-20261124/`, 26 particiones raw = `7.29 GiB`). Toda la documentación dispersa de múltiples agentes anteriores (`analysis/`, `gem/`, `REA-QWEN/`, `capture-kit/`, `snapshots/`, `env/`) **ya fue auditada al 100 % y unificada en `<REPO_ROOT>\docs\`**.
-2. **Canal oficial DJI Assistant 2 (`2.1.40.0`) y Firmware `IM*H` v2 (Ruta E):** Ante el bloqueo criptográfico offline de los contenedores `VARTD001` de the third-party framework (clave envuelta por TEE `/dev/tee0`) y firmas Ed25519 (`packages.pub`), el proyecto giró el 25-Nov hacia la infraestructura oficial de DJI Assistant 2, con 3 capturas reales (`captures/dji-originalfirm-install{,2,3}/`), claves AES-256-CBC recuperadas del WebSocket local (`:19870`), cliente listo (`REA-QWEN/scripts/dji_ws_client.py`) y 6 releases `IM*H` v2 analizados (`01.00.0900`–`1600`).
+1. **Mod comercial ThirdParty (`thirdparty.technology` / `thirdparty-companion.exe 0.1.20`):** Ya se capturó una instalación completa en 5 capas (`captures/session-20261124-04/`) con baseline eMMC previo (`snapshots/baseline-20261124/`, 26 particiones raw = `7.29 GiB`). Toda la documentación dispersa de múltiples agentes anteriores (`analysis/`, `gem/`, `REA-QWEN/`, `capture-kit/`, `snapshots/`, `env/`) **ya fue auditada al 100 % y unificada en `<REPO_ROOT>\docs\`**.
+2. **Canal oficial DJI Assistant 2 (`2.1.40.0`) y Firmware `IM*H` v2 (Ruta E):** Ante el bloqueo criptográfico offline de los contenedores `VARTD001` de ThirdParty (clave envuelta por TEE `/dev/tee0`) y firmas Ed25519 (`packages.pub`), el proyecto giró el 25-Nov hacia la infraestructura oficial de DJI Assistant 2, con 3 capturas reales (`captures/dji-originalfirm-install{,2,3}/`), claves AES-256-CBC recuperadas del WebSocket local (`:19870`), cliente listo (`REA-QWEN/scripts/dji_ws_client.py`) y 6 releases `IM*H` v2 analizados (`01.00.0900`–`1600`).
 
 ---
 
@@ -254,8 +254,8 @@ La base unificada en `<REPO_ROOT>\docs\` reemplaza tener que buscar en 51 docume
 - `<REPO_ROOT>\docs\04_INGENIERIA_INVERSA_PENDIENTE.md` — Backlog priorizado (`P0` → `P3`) con experimentos concretos.
 - `<REPO_ROOT>\docs\05_PAYLOADS_Y_ARTEFACTOS.md` — Payloads, comandos USB/DUML/PLB1/WS, claves, hashes y scripts disponibles.
 - `<REPO_ROOT>\docs\06_INVENTARIO_FUENTES.md` — Mapa completo de fuentes y duplicados (~19.6 GB en `session-20261124-06`).
-- `<REPO_ROOT>\docs\temas\PROTOCOLOS_Y_FORMATOS_BINARIOS.md` — Layouts byte a byte (`DUML v1`, `DUSS 0xDEAD1221`, `PLB1`, `VARTD001`, `WRAP`, `VPSIGN01`, `THIRD-PARTYBND`, `IM*H v2`, WS AES-256-CBC).
-- `<REPO_ROOT>\docs\temas\THIRD-PARTY_ON_DEVICE_Y_RECOVERY.md` — 6 ELFs, 6 scripts, 37 RPCs públicos de `pluginloader-bulk`, `libgoggles_ui.so` (47 cmds), `the third-party framework-removal` y playbook teórico.
+- `<REPO_ROOT>\docs\temas\PROTOCOLOS_Y_FORMATOS_BINARIOS.md` — Layouts byte a byte (`DUML v1`, `DUSS 0xDEAD1221`, `PLB1`, `VARTD001`, `WRAP`, `VPSIGN01`, `THIRDPARTYBND`, `IM*H v2`, WS AES-256-CBC).
+- `<REPO_ROOT>\docs\temas\THIRDPARTY_ON_DEVICE_Y_RECOVERY.md` — 6 ELFs, 6 scripts, 37 RPCs públicos de `pluginloader-bulk`, `libgoggles_ui.so` (47 cmds), `thirdparty-removal` y playbook teórico.
 
 ---
 
@@ -266,8 +266,8 @@ La base unificada en `<REPO_ROOT>\docs\` reemplaza tener que buscar en 51 docume
 > procedimiento [`temas/REINSTALAR_FIRMWARE_DJI_STOCK.md`](temas/REINSTALAR_FIRMWARE_DJI_STOCK.md).
 > - **Unidad de pruebas (2ª G3) devuelta a STOCK y limpia:** reflash oficial DJI Assistant
 >   (hay que elegir versión **distinta** a la instalada, p.ej. 1500→1600; misma versión = no-op por
->   `same version!`) tras neutralizar el `the third-party framework-upgrade-guard` (bind-mount sobre `/system/bin/dji_upgrade`
->   → error `1-214-2`/`0xd6bc00`). `/blackbox` purgado (96%→8%); `/blackbox/system/the third-party framework` borrado del
+>   `same version!`) tras neutralizar el `thirdparty-upgrade-guard` (bind-mount sobre `/system/bin/dji_upgrade`
+>   → error `1-214-2`/`0xd6bc00`). `/blackbox` purgado (96%→8%); `/blackbox/system/thirdparty` borrado del
 >   todo con SELinux permissive. Reinicio limpio verificado. Script reutilizable
 >   `capture-kit/clean-goggles.ps1` (modo informe por defecto; borra con `-Execute`).
 > - **Unidad con v2 funcionando (referencia):** ADB por congelado del watchdog; capturas
@@ -283,20 +283,20 @@ La base unificada en `<REPO_ROOT>\docs\` reemplaza tener que buscar en 51 docume
 
 ### Qué ya está COMPLETADO ✅
 - **Baseline pre-mod inmutable (`snapshots/baseline-20261124/`):** 8 mounts `tar` + 26/26 particiones raw eMMC (`7.29 GiB`, `ext4`/`exFAT` sin cifrar; solo `normal`/`scp`/`tos` cifrados `PRAK`+`TBIE`).
-- **Análisis pasivo de the third-party framework:** 12 uploads (`81.76 MB`) y 16 downloads reconstruidos 100 % MD5 (`REA-QWEN/artifacts/`); layout **`gui-v1`** confirmado (`/vendor/default.prop` → `the third-party framework-gui.json` → `libthe third-party framework-gui-boot-*.so`; `/vendor/lib64/gps.default.so` intacto stock; `/system` nunca `rw`); 37 RPCs públicos de `pluginloader-bulk` (incl. `device.adb.{temporary,persistent,disable}` y `the third-party framework.remove.{prepare,start}`); análisis completo de `libgoggles_ui.so` (449 funciones, inline hook ARM64, 0 red externa/DRM); 640 flujos API the third-party framework decodificados.
+- **Análisis pasivo de ThirdParty:** 12 uploads (`81.76 MB`) y 16 downloads reconstruidos 100 % MD5 (`REA-QWEN/artifacts/`); layout **`gui-v1`** confirmado (`/vendor/default.prop` → `thirdparty-gui.json` → `libthirdparty-gui-boot-*.so`; `/vendor/lib64/gps.default.so` intacto stock; `/system` nunca `rw`); 37 RPCs públicos de `pluginloader-bulk` (incl. `device.adb.{temporary,persistent,disable}` y `thirdparty.remove.{prepare,start}`); análisis completo de `libgoggles_ui.so` (449 funciones, inline hook ARM64, 0 red externa/DRM); 640 flujos API ThirdParty decodificados.
 - **Análisis inicial DJI Assistant 2 / `IM*H` v2:** `app.asar` extraído; claves WS `:19870` AES-256-CBC verificadas (`ENC=‹keyvault:ws_secret_key_enc›`, `DEC=‹keyvault:ws_secret_key_dec›`); 15 objetos `IM*H` validados en 6 releases (`01.00.0900`–`1400` son ZIP OTA Android en claro; `1500`–`1600` cifrados `UFIE`; **`antirollback="0"`** en los 6); protocolo USB `0x00/0x2A` (`2A→BC`) validado byte a byte contra CDN.
 - **Consolidación documental:** 100 % de los docs existentes sintetizados en `<REPO_ROOT>\docs\`.
 
 ### Qué NO está hecho / sigue BLOQUEADO 🟡🔴
-- ~~**Estado físico actual de las gafas SIN VERIFICAR**~~ ✅ **Verificado (2026-12-04):** las gafas tienen **the third-party framework instalado y activo** (`/blackbox/system/the third-party framework/` presente, `pluginloaderd` corriendo con watchdog), y **`toolya.exe adb --yes` SÍ da ADB root** (transitorio). Binarios de the third-party framework extraídos a `captures/pull-core-145521/` y `captures/devaccess-150253/`. ~~**Falta aún:** snapshot/extracción COMPLETA con the third-party framework~~ ✅ **Hecho:** `captures/full-dump-20261204-160932/` (3.9 GB, 5344 archivos, the third-party framework incluido).
+- ~~**Estado físico actual de las gafas SIN VERIFICAR**~~ ✅ **Verificado (2026-12-04):** las gafas tienen **ThirdParty instalado y activo** (`/blackbox/system/thirdparty/` presente, `pluginloaderd` corriendo con watchdog), y **`toolya.exe adb --yes` SÍ da ADB root** (transitorio). Binarios de ThirdParty extraídos a `captures/pull-core-145521/` y `captures/devaccess-150253/`. ~~**Falta aún:** snapshot/extracción COMPLETA con ThirdParty~~ ✅ **Hecho:** `captures/full-dump-20261204-160932/` (3.9 GB, 5344 archivos, ThirdParty incluido).
 - ~~**ADB persistente SIN ACTIVAR**~~ ✅ **ACTIVADO Y CONFIRMADO EN HARDWARE (2026-12-04):** `adb.conf`=`persistent=1` aplicado y verificado por cold-test real (`captures/coldtest-persist-20261204-172751/`, Paso 9) — ADB arriba sin toolya, sin reversión tras reboot. **Objetivo #1 cerrado.** Ver [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md) §0/§6 y [`temas/RE_WATCHDOG_BOOT_PERSISTENCIA.md`](temas/RE_WATCHDOG_BOOT_PERSISTENCIA.md).
-- ~~**Extracción con the third-party framework pendiente**~~ ✅ **Hecha:** dump completo con the third-party framework (3.9 GB) vía congelado del watchdog — ver banner superior y `temas/DUMP_COMPLETO_GOGGLES_THIRD-PARTY.md`.
-- **Frontend JS de `the third-party framework.technology`:** ✅ **Auditado** (23 módulos) — ver `temas/THIRD-PARTY_FRONTEND_JS_AUDIT.md`. Queda pendiente capturar en vivo los comandos namespaced de `settings_providers` (dinámicos, provienen del companion).
+- ~~**Extracción con ThirdParty pendiente**~~ ✅ **Hecha:** dump completo con ThirdParty (3.9 GB) vía congelado del watchdog — ver banner superior y `temas/DUMP_COMPLETO_GOGGLES_THIRDPARTY.md`.
+- **Frontend JS de `thirdparty.technology`:** ✅ **Auditado** (23 módulos) — ver `temas/THIRDPARTY_FRONTEND_JS_AUDIT.md`. Queda pendiente capturar en vivo los comandos namespaced de `settings_providers` (dinámicos, provienen del companion).
 - ~~**4 OTAs oficiales en claro sin descomprimir**~~ ✅ **Hecho** (2026-11-26/28): los 4 rootfs `01.00.0900`–`01.00.1400` reconstruidos en `REA-QWEN/work/ota_rootfs/` y comparados en [`temas/OTA_ROOTFS_COMPARISON.md`](temas/OTA_ROOTFS_COMPARISON.md).
 - **Cliente WS DJI sin probar en vivo:** `REA-QWEN/scripts/dji_ws_client.py` pasó `--selftest`, falta probar `--demo` (`get_file_list`, `download_file_list`) contra `DJIService.exe` (Ruta E).
 - **Logs `.enc` LOGH sin descifrar (prioridad baja):** `S2Whole-0363-01.log.enc` (61 MB) y `index.enc`. **Corrección 2026-12-04:** se cifran en las gafas (`liblog_util.so`, cabecera tipo `7`, 16 B aleatorios en `0x4c`, clave derivada en TEE con `amt_get_derive_log_key`); el hook Frida sobre `DJILog.dll` (PC) probablemente no sirve para estos archivos. Siguiente paso en disco: decompilar `liblog_util.so`/`libamt_util.so`. Casi todo su contenido ya está legible en la baseline. Ver [`temas/LOGH_ENC_PROVENIENCE_AND_INVENTORY.md`](temas/LOGH_ENC_PROVENIENCE_AND_INVENTORY.md) §0.
 - **`capture-kit`:** bugs principales corregidos (`875502e`; `DeviceIoControl` con índices de argumentos correctos y hook `CloseHandle` el 2026-12-04). Limitación: con E/S solapada (`ERROR_IO_PENDING`) no se vuelca el buffer de salida de `DeviceIoControl`.
-- **Fases F y U de `PLAN.md` sin ejecutar:** Sin snapshot post-mod ni captura real de desinstalación (`the third-party framework-removal`).
+- **Fases F y U de `PLAN.md` sin ejecutar:** Sin snapshot post-mod ni captura real de desinstalación (`thirdparty-removal`).
 
 ---
 
@@ -309,8 +309,8 @@ La base unificada en `<REPO_ROOT>\docs\` reemplaza tener que buscar en 51 docume
 5. **NO usar `capture-kit/frida/master.js` sin parchear antes** en nuevas capturas (`CloseHandle`, `usb_control_msg`, `DeviceIoControl`).
 6. **NO confiar en que `stop-capture.ps1` limpió Windows:** Verificar certificado `mitmproxy-ca-cert.cer` en `Cert:\CurrentUser\Root` y driver `MI_04` (`libusb-win32` vs DJI/WinUSB).
 7. **NO usar `llvm-mingw` para ToolYa** (usar el binario ya compilado `env/toolya/toolya.exe`), ni `run_probe.py`, ni flags obsoletos (`--mode proxy`, `raw_body`, `/Backup`, `adb-enable`).
-8. **NO escribir el flag `/dev/.the third-party framework_adb_authorized` esperando persistencia** (❌ probado 2026-12-04): está en **tmpfs**, se borra en boot y el watchdog lo re-evalúa. La persistencia va por `the third-party framework-device-access`/`adb.conf` (`temas/ADB_PERSISTENCIA_GOGGLES3.md`).
-9. **NO intentar la extracción completa de las gafas-con-the third-party framework racing la ventana de ~1.7 s:** resolver ADB persistente primero; con root estable, la extracción es cómoda.
+8. **NO escribir el flag `/dev/.thirdparty_adb_authorized` esperando persistencia** (❌ probado 2026-12-04): está en **tmpfs**, se borra en boot y el watchdog lo re-evalúa. La persistencia va por `thirdparty-device-access`/`adb.conf` (`temas/ADB_PERSISTENCIA_GOGGLES3.md`).
+9. **NO intentar la extracción completa de las gafas-con-ThirdParty racing la ventana de ~1.7 s:** resolver ADB persistente primero; con root estable, la extracción es cómoda.
 
 ---
 
@@ -318,16 +318,16 @@ La base unificada en `<REPO_ROOT>\docs\` reemplaza tener que buscar en 51 docume
 
 > **Checklist operativa de hardware:** todas las pruebas que requieren las gafas conectadas están consolidadas en [`TODO_GAFAS.md`](TODO_GAFAS.md) (orden sugerido C→A→B→D→E/F).
 
-1. **`P0.1` (0 riesgo, en disco):** ✅ **Auditado** — 23 módulos JS de `the third-party framework.technology` analizados; dispatcher `device-jobs`, 13 job kinds, shell remoto `debug-support`, companion local `127.0.0.1:17843`, preflight ADB, rollout y remoción `core-removal`. Ver `temas/THIRD-PARTY_FRONTEND_JS_AUDIT.md`. Pendiente: comandos `settings_providers` en vivo.
+1. **`P0.1` (0 riesgo, en disco):** ✅ **Auditado** — 23 módulos JS de `thirdparty.technology` analizados; dispatcher `device-jobs`, 13 job kinds, shell remoto `debug-support`, companion local `127.0.0.1:17843`, preflight ADB, rollout y remoción `core-removal`. Ver `temas/THIRDPARTY_FRONTEND_JS_AUDIT.md`. Pendiente: comandos `settings_providers` en vivo.
 2. **`P0.2`:** ✅ **Hecho** — ver [`temas/OTA_ROOTFS_COMPARISON.md`](temas/OTA_ROOTFS_COMPARISON.md). **Nuevo `P0.2b` (0 riesgo, en disco):** decompilar `log_init_encrypt_ctx`/`log_encrypt_fragment` (`liblog_util.so`) y `amt_get_derive_log_key` (`libamt_util.so`) para confirmar el esquema LOGH de las gafas.
-3. **`P0.3` ✅ CERRADO (2026-12-04):** ADB root transitorio confirmado con `toolya.exe adb --yes`; the third-party framework presente. ADB persistente activado (`adb.conf`=`persistent=1`) y **confirmado en hardware con cold-test real** (Paso 9, sin reversión tras reboot). Extracción completa con the third-party framework hecha: `captures/full-dump-20261204-160932/` (3.9 GB). Detalle en [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md) §0/§4–6 y `temas/DUMP_COMPLETO_GOGGLES_THIRD-PARTY.md`.
+3. **`P0.3` ✅ CERRADO (2026-12-04):** ADB root transitorio confirmado con `toolya.exe adb --yes`; ThirdParty presente. ADB persistente activado (`adb.conf`=`persistent=1`) y **confirmado en hardware con cold-test real** (Paso 9, sin reversión tras reboot). Extracción completa con ThirdParty hecha: `captures/full-dump-20261204-160932/` (3.9 GB). Detalle en [`temas/ADB_PERSISTENCIA_GOGGLES3.md`](temas/ADB_PERSISTENCIA_GOGGLES3.md) §0/§4–6 y `temas/DUMP_COMPLETO_GOGGLES_THIRDPARTY.md`.
 4. **`P1.1` (Ruta E viva, requiere gafas + `DJIService.exe`):** Ejecutar `REA-QWEN/scripts/dji_ws_client.py --demo` y evaluar alcance real de `get_file_list` / `download_file_list` / `download_data_file`.
 5. **`P1.2` / `P1.3` (en disco):** ✅ **`P1.3` parcial:** `export_list.json` extraído de I1 (`EP 0x85`, 73,973 B, 168 logs/100 boots/addr `G-E3T`) + `EP 0x81` analizado (telemetría binaria 504 KB) — ver [`temas/I1_USB_EXPORT_EXTRACT.md`](temas/I1_USB_EXPORT_EXTRACT.md). Queda: parsear los 683 MB completos de `EP 0x85` (`.enc` grandes) y comparar con `install{2,3}`; **`P1.2`** RE de `DJIService.exe`/`fs_usb.dll` (origen `auth_key` CDN / `<md5>.cache`).
 6. **`P3.2` (antes de Fase U):** ✅ Parcheado (`875502e`, 2026-11-28). `master.js`: pipes filtrados en `CreateFileW` (limpia `WriteFile`) + `try/catch` en `DeviceIoControl`/`usb_control_msg`. `mitm_addon.py`: query separada y sanitizada (`_safe_path_component`). Quedan pendientes (mejora): hook `CloseHandle` y filtro estricto `libusb0`.
 
 ---
 
-7. **`Fase U` — Instalador propio en 2ª G3 (2026-12-05):** ✅ `install-the third-party framework.ps1 -Mode core` **completó** en la unidad limpia (tras fixes Pasos 20–23: kill-server permissive + árbol `or/`). the third-party framework Core cargado. 🟡 **En curso:** el usuario no ve las settings de the third-party framework (sonido/etc.); confirmado que las provee **goggles-ui** (no font-engine) y que se inyectan en el **menú nativo (5D)**. ✅ **Diagnosticado (2026-12-05):** goggles-ui engancha bien pero **`pluginloaderd` no arranca** porque **`/blackbox` está al 96%** y `the third-party framework_runtime_prepare` exige reserva libre (`gui-boot.log` `runtime-prepare code=6`) → Settings vacías (la pestaña de Diseño sí abre, es config local). Mismo motivo por el que **ADB no persiste** (lo aplica `the third-party framework-device-access boot` dentro del daemon); SELinux permissive sí persiste (boot-prep). ✅ **RESUELTO (2026-12-05):** la causa NO era el disco sino que el instalador deja `/blackbox/system/the third-party framework` en **0777**; `the third-party framework_runtime_prepare` lo rechaza (anti-tampering) → `code=6` → daemon no arranca. Fix `chmod 0755` (dirs) + `run/`=`0700` + reinicio físico → `pluginloaderd` arriba, Settings visibles y **ADB persistió solo**. **Pendiente:** arreglar el instalador para fijar modos al instalar (BUG #2). Ver Paso 26 y memoria the third-party framework-perms-0777-runtime-prepare. Ver `temas/SESION_GAFAS_20261204.md` Paso 24 y `temas/INSTALL_THIRD-PARTY_UI_OTRAS_GAFAS.md` §7b.
+7. **`Fase U` — Instalador propio en 2ª G3 (2026-12-05):** ✅ `install-thirdparty.ps1 -Mode core` **completó** en la unidad limpia (tras fixes Pasos 20–23: kill-server permissive + árbol `or/`). ThirdParty Core cargado. 🟡 **En curso:** el usuario no ve las settings de ThirdParty (sonido/etc.); confirmado que las provee **goggles-ui** (no font-engine) y que se inyectan en el **menú nativo (5D)**. ✅ **Diagnosticado (2026-12-05):** goggles-ui engancha bien pero **`pluginloaderd` no arranca** porque **`/blackbox` está al 96%** y `thirdparty_runtime_prepare` exige reserva libre (`gui-boot.log` `runtime-prepare code=6`) → Settings vacías (la pestaña de Diseño sí abre, es config local). Mismo motivo por el que **ADB no persiste** (lo aplica `thirdparty-device-access boot` dentro del daemon); SELinux permissive sí persiste (boot-prep). ✅ **RESUELTO (2026-12-05):** la causa NO era el disco sino que el instalador deja `/blackbox/system/thirdparty` en **0777**; `thirdparty_runtime_prepare` lo rechaza (anti-tampering) → `code=6` → daemon no arranca. Fix `chmod 0755` (dirs) + `run/`=`0700` + reinicio físico → `pluginloaderd` arriba, Settings visibles y **ADB persistió solo**. **Pendiente:** arreglar el instalador para fijar modos al instalar (BUG #2). Ver Paso 26 y memoria thirdparty-perms-0777-runtime-prepare. Ver `temas/SESION_GAFAS_20261204.md` Paso 24 y `temas/INSTALL_THIRDPARTY_UI_OTRAS_GAFAS.md` §7b.
 
 ---
 

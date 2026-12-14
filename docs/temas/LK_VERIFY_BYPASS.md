@@ -1,7 +1,7 @@
 # LK_VERIFY_BYPASS — cómo el tercero carga las 4 imágenes 2024-12-11 pese al secure-verify de la LK 1600
 
 > Frente: resolver la paradoja de `ALT_MODEM_BRINGUP.md` / `SEALED_OBJECT_RE.md`. El framework de
-> terceros (internamente "the third-party framework"; **fuente de conocimiento interna**, procedencia marcada; NO se pega
+> terceros (internamente "ThirdParty"; **fuente de conocimiento interna**, procedencia marcada; NO se pega
 > binario en git) activa analógico cargando en RAM del Sparrow2 4 imágenes `IM*H` PRAK/TBIE del perfil
 > `za530_pro` build `2024-12-11` (`dsp/l1c/cp/ap`). Esas 4 **fallan la verificación** de la LK stock
 > 1600, mientras que las stock-1600 verifican OK en condiciones idénticas (mismo `mb 0x6110bcc9 0x57`,

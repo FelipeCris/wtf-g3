@@ -10,13 +10,13 @@ Fuentes (rutas relativas al checkout principal, carpetas ignoradas `build/logs/`
 - `framework/sdr/build/logs/`: `observe-digital-20261210-0956*/0957*.log`,
   `observe-analog-20261210-101611.log`, `mload-20261210-174901.log`,
   `mcmd-20261210-182908.log`, `mrate-r7-rt-20261210-154127.log`,
-  `the third-party framework-logs-analog.log`, `bringup-/preflight-/fmstatus-*.log`.
+  `thirdparty-logs-analog.log`, `bringup-/preflight-/fmstatus-*.log`.
 - `framework/install/build/logs/`: `observe-ui-01..20-*.log`, `thirdparty-conf/`
   (`ui-design.json`, `goggles-ui-audio.conf`, `goggles-ui-warnings.conf`,
   `analog-video`, `events.ndjson`).
 
 Rigor: `✅ Confirmado` (cita log aprox.), `🟡 Hipótesis/Parcial`, `❌ Descartado`.
-Gran parte de la arquitectura analógica (procesos `the third-party framework-analog-host`, planos VOP,
+Gran parte de la arquitectura analógica (procesos `thirdparty-analog-host`, planos VOP,
 fds de HW, etapas del loader, medición RT, reencuadre FMS1) **ya está documentada** en
 `THIRDPARTY_ANALOG_OBSERVE.md`. Aquí se cita como base y
 se marca aparte lo que **no** estaba (sección «NUEVO»).
@@ -26,7 +26,7 @@ se marca aparte lo que **no** estaba (sección «NUEVO»).
 ## 0. NUEVO (no estaba documentado) — resumen
 
 1. **GNSS: `gnss-control.lock` es el candado que el analógico toma para reflashear el
-   módem.** Lo sostienen a la vez `the third-party framework-analog-host --serve`, `dji_mb_ctrl` y `brload`
+   módem.** Lo sostienen a la vez `thirdparty-analog-host --serve`, `dji_mb_ctrl` y `brload`
    (fd 199) durante el switch. Es el mecanismo de «aparcar el GPS». (ver §4)
 2. **`gpio0` = pin de reset P1/S1 del Sparrow2, y lo maneja `dji_sdrs_agent` (stock), NO
    el host analógico.** Separación clara: `gpio0` (reset SDR, agente stock) vs
@@ -48,8 +48,8 @@ se marca aparte lo que **no** estaba (sección «NUEVO»).
    `persist.gpio-keys.back_key=5764`. (ver §1, §7)
 8. **Catálogo de comandos `goggles-ui.*` observado en runtime** y modelo JSON de estado de
    plugin `{supported,desired,actual,status,revision,epoch,reason}`; sobre de aviso
-   `_the third-party framework{severity,title,text}`. (ver §7)
-9. **Árbol `etc/` de the third-party framework con md5 y claves:** 3 pubkeys de 32 B
+   `_thirdparty{severity,title,text}`. (ver §7)
+9. **Árbol `etc/` de ThirdParty con md5 y claves:** 3 pubkeys de 32 B
    (`authorization/core/packages.pub`), `security.conf`, `boot-permissive-pa`. (ver §8)
 10. **`/blackbox` al 95 %** (confirmación directa de la nota de memoria sobre ADB). (ver §9)
 
@@ -58,7 +58,7 @@ se marca aparte lo que **no** estaba (sección «NUEVO»).
 ## 1. Mapa de hardware (nodos /dev, sysfs e IRQ)
 
 ### 1.1 Nodos abiertos por los procesos del analógico (base ya documentada)
-`✅` El host `the third-party framework-analog-host` (todos sus roles) y, al reflashear, `dji_mb_ctrl`/`brload`
+`✅` El host `thirdparty-analog-host` (todos sus roles) y, al reflashear, `dji_mb_ctrl`/`brload`
 comparten por herencia el mismo juego de fds de HW
 (`observe-analog-20261210-101611.log:72-118`, `mload-20261210-174901.log:45-220`):
 
@@ -110,22 +110,22 @@ MIPI-DSI; en analógico `plane 4 video order 0` lo usa el host, `gfx0/gfx1/wrb` 
 
 ## 2. IPC y coordinación entre procesos
 
-`✅` Canales vistos (`observe-analog:67-123`, `the third-party framework-logs-analog.log`):
+`✅` Canales vistos (`observe-analog:67-123`, `thirdparty-logs-analog.log`):
 - **`/tmp/ewplatform-cmd-dji_glasses`** — socket/cmd del framework EW de DJI; lo abren
   todos los roles del host y `dji_mb_ctrl` (`mload:107,199`). Es el bus de comandos UI.
-- **`/tmp/g3-analog-the third-party framework/session`** — directorio de sesión; `--controller` recibe
+- **`/tmp/g3-analog-thirdparty/session`** — directorio de sesión; `--controller` recibe
   `session 5658 36 memfd:196`, `session stdin` arranca los 8 hilos DUML
   (`observe-analog:169,240`).
 - **memfd anónimos:** `g3-analog-rows` (filas CVBS decodificadas, server↔reader) y
-  `the third-party framework-session-control` (`observe-analog:89-90`). Sin fichero en disco.
-- **tmpfs `the third-party framework-runtime` (1 MiB)** en `/blackbox/system/the third-party framework/run/` con
+  `thirdparty-session-control` (`observe-analog:89-90`). Sin fichero en disco.
+- **tmpfs `thirdparty-runtime` (1 MiB)** en `/blackbox/system/thirdparty/run/` con
   `bulk.status`, `upgrade-guard.status`, `control.sock` (`observe-digital:491-493`).
 - **Locks (`run/*.lock` y `etc/plugins/*.lock`):** `analog-owner.lock`,
   `display-session.lock`, `analog-video.s2.lock`, y **`gnss-control.lock`** (ver §4).
 - **`/tmp/dji_mb_ctrl_0x9001e07.flock`** — exclusión del cliente DUML del módem
   (`observe-analog:295`).
 - `pluginloaderd` (daemon, pid 2058) coordina la carga; `preload-shim.log` registra el
-  orden de carga de `.so` por arranque (`the third-party framework-logs-analog.log:279-299`).
+  orden de carga de `.so` por arranque (`thirdparty-logs-analog.log:279-299`).
 
 `🟡` `dji_glasses` usa binder (`binder_thread_read`, `observe-digital:314`); el canal UI
 del tercero parece ir por el socket `ewplatform-cmd`, no binder.
@@ -158,8 +158,8 @@ del tercero parece ir por el socket `ewplatform-cmd`, no binder.
 ## 4. NUEVO — GNSS: `gnss-control.lock` aparca el GPS durante el switch del módem
 
 `✅` Durante la secuencia de reflasheo del módem, **tres procesos sostienen a la vez** el
-candado `/blackbox/system/the third-party framework/run/gnss-control.lock`:
-- `the third-party framework-analog-host --serve` (`observe-analog:71`).
+candado `/blackbox/system/thirdparty/run/gnss-control.lock`:
+- `thirdparty-analog-host --serve` (`observe-analog:71`).
 - `dji_mb_ctrl -S test -R diag ...` (fd 199, `mcmd-20261210-182908.log:6`,
   `mload:54`).
 - `brload /vendor/modem_firmware/sparrow2/bootarea.img` (fd 199, `mcmd:9`, `mload:155`).
@@ -223,7 +223,7 @@ la de mayor `revision`/último registro. Subtipos vistos:
 | Fichero | Subtipo | Contenido (último registro) |
 |---|---|---|
 | `ui-design.json` | `VSD1` | JSON de tema: `{"schema":4,"active":2,"has_custom":1,"revision":85,"rounding":12,"highlight":"#FFCC00","background":"#17191A","selection":"#000000","text":"#FFFFFF","secondary":"#A2A3A3","icon_color":"#FFFFFF","enabled":"#8D89F0","background_opacity":242,"selection_opacity":179}` |
-| `goggles-ui-audio.conf` | `VSA1` | `mute_ui=0 / mute_warnings=0 / mute_all=0 / the third-party framework_navigation=1` |
+| `goggles-ui-audio.conf` | `VSA1` | `mute_ui=0 / mute_warnings=0 / mute_all=0 / thirdparty_navigation=1` |
 | `goggles-ui-warnings.conf` | `VSW1` | `camera_calibration=0 / otg_indicator=0` |
 | `analog-video` (estado) | `VRT1` | `VRT1 3 1` (y antes `VRT1 2 0`) → generación 3, activo=1 |
 
@@ -251,13 +251,13 @@ contador de revisión del VFR = el `revision` del estado de plugin.
 ### 7.1 NUEVO — catálogo de comandos `goggles-ui.*` observado
 `✅` Comandos vistos en runtime (`observe-ui-*`, `grep` agregado):
 - `goggles-ui.audio.ui.set {dji_menu_sounds}` · `goggles-ui.audio.warnings.set
-  {dji_warning_sounds}` · `goggles-ui.audio.the third-party framework.set {the third-party framework_menu_sounds}`.
+  {dji_warning_sounds}` · `goggles-ui.audio.thirdparty.set {thirdparty_menu_sounds}`.
 - `goggles-ui.warnings.camera.set {camera_calibration,...}` ·
   `goggles-ui.warnings.otg.set {otg_indicator,...}` → respuesta
   `{...,"available":true,"phase":"queued","fallbacks":0}`.
-- `goggles-ui.storage.keep-sd.set` → `{"applied":false,"_the third-party framework":{"severity":"warning",
+- `goggles-ui.storage.keep-sd.set` → `{"applied":false,"_thirdparty":{"severity":"warning",
   "title":"SD card over USB","text":"Unplug USB, then change this setting."}}`
-  (sobre de aviso `_the third-party framework{severity,title,text}` — patrón reutilizable para avisos propios).
+  (sobre de aviso `_thirdparty{severity,title,text}` — patrón reutilizable para avisos propios).
 - `goggles-ui.log`.
 - Sondeo periódico: `command cache refreshed: 11 entries` (~cada 5 s),
   `plugin cache refreshed: 2 entries`, `stock settings group refreshed: 3`
@@ -281,7 +281,7 @@ generation=2` (`events.ndjson:35-56`). El font-engine arranca pero varias extens
 ajuste y el escaneo de SD fallan en esta sesión.
 
 ### 7.3 Arranque de GUI (gui-boot / boot-shim)
-`✅` Fases (`the third-party framework-logs-analog.log:268-299`): `runtime-prepare → boot →
+`✅` Fases (`thirdparty-logs-analog.log:268-299`): `runtime-prepare → boot →
 begin → plans-ready → capture-ready → gui-adopted → usb-ready`, con JSON final
 `{"active":true,"persistent":true,"usb_config":"rndis,mass_storage,bulk,acm,adb",
 "hardware":"e3t_zv902","firmware":"38460","usb_state":"...","authorized":true}`.
@@ -302,7 +302,7 @@ Aspect/Record) y hay un menú lateral derecho `Plugins/Settings/Design`. Base en
 
 `✅` `selinux=Permissive` en todas las cabeceras (`observe-*`, `observe-ui-*:4`). La shell
 de observación corre como `u:r:su:s0`; `device-access.log` registra acciones en
-`u:r:dji_services:s0` (`the third-party framework-logs-analog.log:139`).
+`u:r:dji_services:s0` (`thirdparty-logs-analog.log:139`).
 `❌` **No se capturó ningún AVC/denial** en estos logs (dmesg y logcat mostrados no incluyen
 `avc:`). No hay evidencia nueva de qué operaciones exigen permissive más allá de lo ya
 sabido (arranque Enforcing en unidad limpia; nota de memoria).
@@ -311,8 +311,8 @@ sabido (arranque Enforcing en unidad limpia; nota de memoria).
   una** (🟡 ed25519): tres dominios de firma (autorización, core, paquetes).
 - `etc/security.conf` (33 B), `etc/boot-permissive-pa` (45 B), `etc/boot-entry` (7 B),
   `etc/pc-link-install.capability` (10 B).
-`✅` `boot.log`: bind-mount de `the third-party framework-upgrade-launcher` sobre `/system/bin/dji_upgrade`
-(«DJI update protection active; uninstall the third-party framework and reboot before updating») — protección de
+`✅` `boot.log`: bind-mount de `thirdparty-upgrade-launcher` sobre `/system/bin/dji_upgrade`
+(«DJI update protection active; uninstall ThirdParty and reboot before updating») — protección de
 OTA ya documentada; aquí con el texto literal.
 
 ---
@@ -321,7 +321,7 @@ OTA ya documentada; aquí con el texto literal.
 
 ### 9.1 RT (base ya documentada; se añade el volcado crudo)
 `✅` Durante vídeo activo (`mrate-r7-rt-20261210-154127.log:1-40`): proceso de sesión
-`the third-party framework-analog(FIFO10)` 174-271 % de un núcleo; hilos `FIFO49` (~66-86 %),
+`thirdparty-analog(FIFO10)` 174-271 % de un núcleo; hilos `FIFO49` (~66-86 %),
 `FIFO10` (~15 %) y 3× `SCHED_RR 2` (~30-60 %); control `local_router_ta`/`MB_Socket_Recei`
 = `RR 19`. `irq/14-xhci-hcd` = `FIFO 50`. CPU total 85-99 % de 4 núcleos; `load1` sube a ~19.
 `xhci-hcd:usb1` 840-1 070 IRQ/s en régimen (picos 2 000-3 500 al arrancar), vs ~145 en reposo.
@@ -346,7 +346,7 @@ tenía más prioridad que los hilos del tercero (10/49/2) y perturbó el vídeo 
 - `/blackbox` (`mmcblk0p21`) **95 % lleno** (3 813 856 / 4 030 656 KiB) → confirma la nota
   de memoria «/blackbox lleno bloquea adb persistente».
 - `/data` (`mmcblk0p22`) 14 %; `/blackbox/upgrade` (`mmcblk0p23`) 47 %;
-  `/factory_data` (`mmcblk0p4`) 4 %; tmpfs `the third-party framework-runtime` 3 % (28/1024 KiB).
+  `/factory_data` (`mmcblk0p4`) 4 %; tmpfs `thirdparty-runtime` 3 % (28/1024 KiB).
 `✅` `/blackbox` tiene ~40 dirs `flightNNNN`; `persist.sys.boot_index=610` (`observe-ui-17:201`).
 
 ---
@@ -390,7 +390,7 @@ sw_uav, system, upgrade, wlm). `dji.check_tombstone.completed=true`.
   no del host analógico (corrige cualquier suposición de que el host «resetea la radio»). (§3)
 - `✅` **`/blackbox` 95 %**: planificar limpieza antes de cualquier prueba que escriba
   (adb.conf, bundles). (§9.3)
-- `🟡` **Replicar UI:** el store `VFR1` + catálogo `goggles-ui.*` + sobre `_the third-party framework` dan una
+- `🟡` **Replicar UI:** el store `VFR1` + catálogo `goggles-ui.*` + sobre `_thirdparty` dan una
   ruta para ajustes/avisos propios con aspecto nativo sin dibujar vistas EW sueltas. (§6, §7)
 
 ---

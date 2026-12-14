@@ -1,6 +1,6 @@
 # V2 — Flujo USB receptor→decodificador del analógico (2026-12-12)
 
-> Captura acotada y solo-lectura del endpoint `0x88` que el `the third-party framework-analog-host --reader`
+> Captura acotada y solo-lectura del endpoint `0x88` que el `thirdparty-analog-host --reader`
 > recibe del módem, en **nuestra** unidad con v2 y un dron real transmitiendo analógico en R7
 > (PAL). Herramientas nuevas: `framework/sdr/frida_usb_rx_dump.js` + `capture_usb_rx.py`.
 > Evidencia: `framework/sdr/build/usbrx/{t1,t2,t3}/` (ignorada). Certeza: ✅ · 🟡 · ❌.
@@ -47,7 +47,7 @@
   entraba "directo": entra, pero por el camino de banda base demodulada, no por el de IQ.
 
 ## Salida del decodificador — memoria compartida (tarea 3, 2026-12-12)
-Lectura SOLO-LECTURA de las memorias compartidas del `the third-party framework-analog-host --serve` (pid 3037) con
+Lectura SOLO-LECTURA de las memorias compartidas del `thirdparty-analog-host --serve` (pid 3037) con
 vídeo vivo (R7, PAL), por `/proc/<pid>/fd/<fd>` como root (sin frida; el decodificador casi no
 exporta funciones: 11 símbolos, un solo `av_runtime_*` útil). Vía robusta: `head -c <size>` (toybox
 `dd` con bloque grande devolvía 0). Evidencia: `framework/sdr/build/rows/` (ignorada).
@@ -57,14 +57,14 @@ exporta funciones: 11 símbolos, un solo `av_runtime_*` útil). Vía robusta: `h
   zona viva en `[512,1152)` con registros anidados **`SCK1`** y **`VDC1`** (contadores, índices y
   marcas de tiempo de la familia `FMS1`, p.ej. `0x7d8`=2008). Apunta a los **dmabuf** donde están los
   fotogramas (no capturados: no son leíbles por fd como el memfd).
-- ✅ **`the third-party framework-session-control` (fd 11, 492.712 B, entropía 0,21):** registros etiquetados
+- ✅ **`thirdparty-session-control` (fd 11, 492.712 B, entropía 0,21):** registros etiquetados
   **`AUI1`** (UI), **`TLM1`** (telemetría), **`AVT1`**, y cadenas de banda lateral. Es el canal de
   control/metadatos de la sesión, no vídeo.
 - ✅ **Pipeline de extremo a extremo (cerrado con los 3 frentes):**
   USB `0x88` = tramas `FMS1`, **15.360 `int16`/ms a 15,36 MS/s = CVBS PAL ya demodulado** (la cabecera
   lo declara) → el decodificador AP hace sincronismo + muestreo de línea + decode PAL → escribe los
   **fotogramas en dmabuf**, con descriptores `G3S6`/`SCK1`/`VDC1` en `g3-analog-rows` y
-  telemetría/UI (`TLM1`/`AUI1`/`AVT1`) en `the third-party framework-session-control`.
+  telemetría/UI (`TLM1`/`AUI1`/`AVT1`) en `thirdparty-session-control`.
 - ✅ **Imagen validada** (frente CVBS, `V2_USB_RX_CVBS.md`): se reconstruye el cuadro PAL en luma y
   color desde el flujo USB; OSD legible (`DISARMED`, `R:7:400`, `10MW`, `AOS 5R`). Periodo de línea
   983,032 muestras (fH 15.625,13 Hz), croma 4,43 MHz con alternancia PAL, sync 4,7 µs, campos
@@ -99,7 +99,7 @@ Herramienta versionada: `framework/sdr/usbrx_subcarrier_scan.py` (Python puro, s
 - ✅ **Ninguna portadora libre** (fuera de las rejillas de `fH`) entre 5,4 y 7,1 MHz. Una subportadora
   de audio FM sería un oscilador independiente del vídeo y no aparece.
 - ✅ **Los binarios del analógico v2 no contienen cadenas de audio** (`strings` sobre
-  `libexec/the third-party framework-analog-host` y `lib/plugins/analog-video/libanalog_video.so` del volcado
+  `libexec/thirdparty-analog-host` y `lib/plugins/analog-video/libanalog_video.so` del volcado
   `captures/clean-v2-20261212/`: cero coincidencias de audio/aac/pcm/alsa/volume). El analógico del
   tercero no reproduce ni graba audio (evidencia estática; 🟡 no se inspeccionó la pista del `.mp4`).
 - ✅ **Subproducto:** del alias sale la subportadora real de la cámara: `fsc ≈ (fs − 6.492.690)/2 ≈

@@ -65,9 +65,9 @@ marcada. No se copia ningún binario ni código suyo.
   - **Parser**: una sesión de 202 registros, troceada al azar en fragmentos de 1 a
     70 000 B o byte a byte, entrega todas las muestras en orden con su índice. También
     se comprobó: hueco SEQ con 8 192 muestras perdidas exactas; hueco con bandera GAP
-    (5 000); basura con un magic falso, versión mala, tasa mala, WTF-G3 sobredimensionado
+    (5 000); basura con un magic falso, versión mala, tasa mala, WTFG3 sobredimensionado
     y sesión ajena (todo saltado, y un solo hueco RESYNC); STAT; END(stop); y el ACK
-    WTF-G3 de STOP después de END.
+    WTFG3 de STOP después de END.
   - **FM→CVBS de punta a punta.** La cadena: I/Q sintética empaquetada como las
     instancias DMA de 8 B, discriminador del M7 compilado en host, registros FMS8,
     parser con fragmentos aleatorios de hasta 64 KiB y `fm_cvbs_process_fm_s8`. Resultados:

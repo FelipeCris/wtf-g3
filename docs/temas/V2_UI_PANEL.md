@@ -10,9 +10,9 @@
 > **0.3.192** del volcado `captures/full-dump-20261204-160932/` (RE en
 > `RE_PLUGIN_GOGGLES_UI.md`).
 >
-> Abreviaturas de rutas: `C/` = `captures/clean-v2-20261212/tree/` (= `/blackbox/system/the third-party framework`),
-> `V1/` = `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/`,
-> `F/` = `captures/framework-V2/blackbox/system/the third-party framework/`. Salidas intermedias (listas de símbolos y
+> Abreviaturas de rutas: `C/` = `captures/clean-v2-20261212/tree/` (= `/blackbox/system/thirdparty`),
+> `V1/` = `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/`,
+> `F/` = `captures/framework-V2/blackbox/system/thirdparty/`. Salidas intermedias (listas de símbolos y
 > cadenas) en `captures/v2-ui-panel-scratch/` (ignorado).
 
 ## 0. Resumen (se actualiza en cada paso)
@@ -20,7 +20,7 @@
 - `✅` **goggles-ui v2 = 0.3.193**: un parche incremental sobre 0.3.192 (v1). Manifiesto de comandos,
   contrato ABI, `NEEDED`, assets del tema nativo y `external-display.vsrg` son **idénticos**. Solo
   cambia el `.so` (+14 136 B). Lo nuevo es la **redirección del botón REC nativo hacia el DVR
-  analógico** (`the third-party framework_gui_record_button_v1`, familia `rg_*`) y la **instrumentación/caché de apertura
+  analógico** (`thirdparty_gui_record_button_v1`, familia `rg_*`) y la **instrumentación/caché de apertura
   de menús** (`nsg_open_*`, `sp_stock_cold/warm_*`). §1–§2.
 - `✅` **Ajustes de UI en disco = registros VFR** definidos por la cabecera pública
   `C/include/pluginloader/storage_record.h`. La suma de control **sí es CRC-32** (corrige el 🟡 de
@@ -46,7 +46,7 @@
 | sha256 | `1fde2bb62e23a1b7dde054fc50def0933dab378a48aaa4cb0cef59af8f1fa52d` | `9864ae5af6cc45f47645f6becfe24d45977266b9392f77cd7ab1ec96ce86c0a0` |
 | tamaño | 660 856 B | 674 992 B |
 | símbolos (`llvm-nm`) | 1 555 | 1 622 |
-| exports dinámicos definidos | 12 | 13 (+`the third-party framework_gui_record_button_v1`) |
+| exports dinámicos definidos | 12 | 13 (+`thirdparty_gui_record_button_v1`) |
 | `NEEDED` | `libpluginloader.so`, `libdl.so`, `libc.so` | idéntico |
 
 - `✅` `plugin.json`: el único cambio es `"version"`. Los 50 comandos `goggles-ui.*` son idénticos y
@@ -63,7 +63,7 @@
   `bench_phase_label.h` (pinta una etiqueta `P<nn>.<n>ms` en una zona de 184×44 px de un lienzo NV12;
   "Isolated bench build only"). Es instrumentación de banco, **no** UI de producto.
 - `✅` **Runtime:** `C/../cv2/proc/978.maps` (`dji_glasses`) mapea `libgoggles_ui.so` desde
-  `/blackbox/system/the third-party framework/lib/core/components/goggles-ui/`, igual que el plan §3b.
+  `/blackbox/system/thirdparty/lib/core/components/goggles-ui/`, igual que el plan §3b.
 
 ## 2. Qué añade 0.3.193 (diff de símbolos y cadenas)
 
@@ -71,7 +71,7 @@ Método: `llvm-nm`, `llvm-nm -D --defined-only` y `llvm-strings -n 6` (NDK r25c)
 `diff`/`comm` en `captures/v2-ui-panel-scratch/{all,dyn,str}{1,2}.txt`.
 
 ### 2.1 Redirección del botón REC nativo ("record guard") `✅` (existencia) · `🟡` (semántica)
-- Export nuevo `the third-party framework_gui_record_button_v1`.
+- Export nuevo `thirdparty_gui_record_button_v1`.
 - Estado nuevo `rg_*`: `rg_key_hook/rg_key_original`, `rg_event_hook/rg_event_original`,
   `rg_toggle_hook/rg_toggle_original` (tres ganchos con su original guardado), `rg_mode_gui`,
   `rg_mode_next`, `rg_presented`, `rg_redirect_ready`, `rg_stock_queries`, `rg_stop_requests/
@@ -134,7 +134,7 @@ Estado en `C/etc/`, 8192 B, `0600 root:root`, `u:object_r:system_data_file:s0` s
 
 | Archivo | schema | Ranura 0 (seq) | Ranura 1 (seq) | Activa |
 |---|---|---|---|---|
-| `goggles-ui-audio.conf` | `VSA1` | 3: `mute_ui=0 mute_warnings=0 mute_all=0 the third-party framework_navigation=1` | 2: `mute_ui=1 …` | 0 |
+| `goggles-ui-audio.conf` | `VSA1` | 3: `mute_ui=0 mute_warnings=0 mute_all=0 thirdparty_navigation=1` | 2: `mute_ui=1 …` | 0 |
 | `goggles-ui-warnings.conf` | `VSW1` | 1: `camera_calibration=0 otg_indicator=0` | vacía | 0 |
 | `ui-design.json` | `VSD1` | 1: JSON con `"active":0,"revision":1` | 2: JSON con `"active":1,"revision":2` | 1 |
 
@@ -146,7 +146,7 @@ Estado en `C/etc/`, 8192 B, `0600 root:root`, `u:object_r:system_data_file:s0` s
   `header`, `accent`, `row`, `focus`, `active`, `text`, `muted`, `warning`, `error` en `#RRGGBBAA`,
   más `drawer_width:620`, `padding:24`, `row_height:50`, `row_gap:12`, `font_body:26`,
   `font_title:32`. `🟡` Por sus campos (`drawer_width`) corresponde al **cajón/menú propio de
-  the third-party framework** (widgets `nw_api`), mientras `ui-design.json` tematiza el **menú nativo DJI**; se confirma
+  ThirdParty** (widgets `nw_api`), mientras `ui-design.json` tematiza el **menú nativo DJI**; se confirma
   en §4.
 - `C/var/state/font-engine.conf`: misma familia (`VFC1`, seq 1, `font=Default\nnight=0`, 0600).
 
@@ -158,7 +158,7 @@ Estado en `C/etc/`, 8192 B, `0600 root:root`, `u:object_r:system_data_file:s0` s
 
 ### 3.4 Interpretación
 - `✅` Nuestro instalador siembra los tres archivos desde el volcado de origen
-  (`framework/install/install-the third-party framework.ps1:1244-1246` y `:1428-1430`, `chmod 0600`). Por eso son
+  (`framework/install/install-thirdparty.ps1:1244-1246` y `:1428-1430`, `chmod 0600`). Por eso son
   idénticos al tercero y su historial de secuencias (p. ej. el `mute_ui` 1→0 del audio) **es del
   tercero**, no nuestro.
 - `✅` Sin `.lock` y con mtime de paquete (`2023-11-14`) en `ls-RZ.txt`, **goggles-ui no ha guardado
@@ -209,7 +209,7 @@ ejecutable principal** con `pluginloader_hook_main_got`:
   `passed, passed_unknown, dropped, dropped_unknown, dropped_repeat, stock_stops, custom_toggles,
   own_toggles` (sin verificar campo a campo).
 
-**Ejecución** (`nrd_dvr_thread @0x6e470`, hilo **`the third-party framework-ui-dvr`**): bucle cada 500 ms o al
+**Ejecución** (`nrd_dvr_thread @0x6e470`, hilo **`thirdparty-ui-dvr`**): bucle cada 500 ms o al
 despertar por `rg_wake`.
 - Resuelve en analog-video, con `dlopen(".../analog-video/libanalog_video.so", 6)` = `RTLD_NOW|
   RTLD_NOLOAD` (**solo si ya está cargado** en `dji_glasses`; no lo carga), `av_dvr_ui_v1`
@@ -217,7 +217,7 @@ despertar por `rg_wake`.
   `av_dvr_request_v1` (→ `rg_redirect_ready = 1`).
 - Por cada petición pendiente llama `av_dvr_request_v1(1, -1)`. Si devuelve > 0 cuenta
   `rg_custom_accepted`; si no, `rg_custom_refused`.
-- **Export** `the third-party framework_gui_record_button_v1 @0x1cf44` = `rg_mode_gui ∈ {2,3} && rg_hooks &&
+- **Export** `thirdparty_gui_record_button_v1 @0x1cf44` = `rg_mode_gui ∈ {2,3} && rg_hooks &&
   rg_redirect_ready && nrd_installed && nrd_ready`. Es la pregunta que analog-video hace a
   goggles-ui: "¿el botón REC nativo es mío?" (`record_button_owned` en `V2_DVR_ANALISIS.md` §3).
 
@@ -241,9 +241,9 @@ build 38460): el grabador nativo solo se controla en ese firmware exacto.
 - Las cadenas visibles del `.so` (etiquetas de menú, avisos, descripciones de comandos; filtro
   `^[A-Z]…` sobre `llvm-strings`) son **idénticas** entre 0.3.192 y 0.3.193 (`diff` vacío de
   `captures/v2-ui-panel-scratch/lab{1,2}`). v2 no añade páginas, filas ni textos. Siguen las
-  superficies de v1 (contraste: `RE_PLUGIN_GOGGLES_UI.md` §4–§5): panel lateral derecho de the third-party framework
-  ("Open the right-side the third-party framework command panel"), páginas `Settings`/`Design`/`Plugins`, ajustes de
-  sonido (`DJI menu sounds`, `DJI warning sounds`, `the third-party framework menu sounds`, `Mute all sounds`), avisos
+  superficies de v1 (contraste: `RE_PLUGIN_GOGGLES_UI.md` §4–§5): panel lateral derecho de ThirdParty
+  ("Open the right-side ThirdParty command panel"), páginas `Settings`/`Design`/`Plugins`, ajustes de
+  sonido (`DJI menu sounds`, `DJI warning sounds`, `ThirdParty menu sounds`, `Mute all sounds`), avisos
   (`Hide camera calibration warning`, `Hide OTG mode indicator`) y los bloqueos con el analógico
   (`Plugins (stop Analog first)`, `Stop Analog to manage plugins`, `PRESS BACK FOR ANALOG`,
   `RESTORING MODEM…`).
@@ -294,7 +294,7 @@ build 38460): el grabador nativo solo se controla en ese firmware exacto.
 
 ### 4.5 "OSD startup read": depende de `run/gui-adopted` `✅`
 - `osd_boot_read @0x81d2c` (llamada solo desde `sharing_worker @0x81884`) lee
-  `/blackbox/system/the third-party framework/run/gui-adopted`. Exige archivo regular, propietario euid, sin escritura de
+  `/blackbox/system/thirdparty/run/gui-adopted`. Exige archivo regular, propietario euid, sin escritura de
   grupo u otros, y contenido exacto `<boot_id>\n<pid>\n` del proceso actual. Si no vale →
   `stage=-5`. Con él válido, resuelve la compartición y lee el ajuste stock `0x35`
   (`saved`/`current`).
@@ -322,14 +322,14 @@ build 38460): el grabador nativo solo se controla en ese firmware exacto.
   (`status=256`, frente system); (b) el crash de `McTutorialState` del primer arranque
   (`captures/tombstone_panel_firstboot_20261210_extracto.txt`, `MCTUTORIAL_CRASH_RE.md`). v2 registra
   `gui-boot: tutorial fresh-allocation default armed=1` en cada entrada, que parece su mitigación
-  (cadena fuera de `tree/`: estará en `/vendor/lib64/libthe third-party framework-gui-boot-*.so`, frente system).
+  (cadena fuera de `tree/`: estará en `/vendor/lib64/libthirdparty-gui-boot-*.so`, frente system).
   **Sin tombstones en el volcado no se puede decidir** → Fase 2 (§6 del plan).
 
 ## 5. Relación con nuestro control-panel analógico
 
 - `✅` **Nuestros mods no están cargados en la v2 limpia**: `cv2/proc/978.maps` no mapea nada de
   `wtfg3`/`/data/local/tmp` (solo pluginloader+shim, goggles-ui, analog-video, font-engine y el
-  `libthe third-party framework-gui-boot-*.so` de `/vendor`). Hoy no conviven en nuestra unidad.
+  `libthirdparty-gui-boot-*.so` de `/vendor`). Hoy no conviven en nuestra unidad.
 - `✅` **Mismo punto de enganche de teclas.** goggles-ui instala su "get-key-command guard" en el
   slot GOT `libew_gls.so:EwBspGetKeyCommand` (`installer_thread`, decomp2 l.507-539) y **encadena**
   con lo que encuentre (guarda el contenido previo del slot como original). Nuestro panel parchea
@@ -348,7 +348,7 @@ build 38460): el grabador nativo solo se controla en ese firmware exacto.
   `analog-compositor` no toca esos imports, así que no hay colisión. Si queremos replicar la
   función, los tres imports de `dji_glasses` y el antirrebote de 700 ms son el modelo.
 - `✅` **Gesto de apertura:** nuestro panel abre con EW `207` (izquierda) con la interfaz limpia
-  (`CONTROL_PANEL_V03.md` §4.1). El panel de the third-party framework es "right-side"; su tecla no se verificó en este
+  (`CONTROL_PANEL_V03.md` §4.1). El panel de ThirdParty es "right-side"; su tecla no se verificó en este
   frente (`🟡`, contraste v1 `CONTROL_PANEL_RE.md`). Con ambos cargados, el guard de goggles-ui ve
   la tecla primero.
 

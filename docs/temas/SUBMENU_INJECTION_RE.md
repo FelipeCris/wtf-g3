@@ -31,7 +31,7 @@
 | Layout ELF | `llvm-readelf -S -l` | `.text` VA `0x624948` (off `0x40c948`, 3.43 MB) · `.rodata` VA `0x969300` (off `0x751300`) · `.data.rel.ro` VA `0x6b22ae0` (off `0x6902ae0`, 1.59 MB, dentro de `GNU_RELRO` `0x6b22ad0..0x6ce0000`) · `.got` VA `0x6ca8d20..0x6cc3728` · 40 435 símbolos definidos (`1 965` VMTs `__vmt_*`) · 101 394 relocations |
 | Herramientas | NDK r25c + Python 3.12 | `llvm-readelf`, `llvm-objdump` (AArch64), scripts read-only en scratch para reconstrucción completa del árbol de herencia `vmt[+16]`, mapa de slots `R_AARCH64_ABS64`/`RELATIVE`, xrefs `ADRP+LDR` en `.text` hacia `.got`, y callers `B/BL` hacia `.plt` |
 
-Antecedentes de contexto revisados (sin modificarlos): `docs/temas/OPENDJI_FRENTE2_MENU_INJECT.md`, `docs/temas/RE_PLUGIN_GOGGLES_UI.md`, `docs/temas/THIRD-PARTY_VIA_B_MENU_INJECT.md`, `framework/mods/mods/menu-inject/menu_inject.c`.
+Antecedentes de contexto revisados (sin modificarlos): `docs/temas/OPENDJI_FRENTE2_MENU_INJECT.md`, `docs/temas/RE_PLUGIN_GOGGLES_UI.md`, `docs/temas/THIRDPARTY_VIA_B_MENU_INJECT.md`, `framework/mods/mods/menu-inject/menu_inject.c`.
 
 ---
 
@@ -246,7 +246,7 @@ Se recomienda **Opción 1A (capa externa `SpecialMenuDataSource` + swap temporal
    - Comprobar `*(void ***)self == vmt_uav_switch_menu`, `ds = *(void **)(self + 584)` tiene clase `vmt_special_ds`, y `orig_prov = *(void **)(self + 592)` tiene clase `vmt_uav_switch_provider`.
    - Construir la fila con allocadores EW reales:
      - `action = EwNewObjectIndirect(vmt_action, 0)` → `action[+32] = self`, `action[+40] = menu_action_cb`.
-     - `item = EwNewObjectIndirect(vmt_item, 0)` → `item[+32] = action`, `item[+128] = EwShareString(EwNewStringAnsi("WTF-G3"))`, `item[+136] = EwShareString(EwNewStringAnsi("wtfg3"))`, **`*(uint32_t*)(item + 144) = 18`** (`DuThemedControlsActionMenuItem`).
+     - `item = EwNewObjectIndirect(vmt_item, 0)` → `item[+32] = action`, `item[+128] = EwShareString(EwNewStringAnsi("WTFG3"))`, `item[+136] = EwShareString(EwNewStringAnsi("wtfg3"))`, **`*(uint32_t*)(item + 144) = 18`** (`DuThemedControlsActionMenuItem`).
    - **Envolver `ds` (en heap escribible, sin `mprotect`):** copiar los 16 slots de `vmt_special_ds` (con `ancestor[+16] = vmt_special_ds`), reemplazar `[11] Size` → devuelve `2` (1 stock + 1 inyectado) y `[12] At`:
      - Si `index == 0` → devuelve `orig_at(ds, 0)` (todo el bloque stock de drones en radio-group).
      - Si `index == 1` → devuelve `item` (**nunca** reenviar `index != 0` a `orig_at`, que invoca `EwPanic()`).
@@ -287,7 +287,7 @@ Se recomienda **Opción 1A (capa externa `SpecialMenuDataSource` + swap temporal
 1. **Verificación de geometría/layout en hardware (`🟡 Hipótesis`):** `DuStatusMenuUavSwitchRadioGroupMenuItem` mide `678×162 px` (`@ 0x908900`) mientras que `DuThemedControlsActionMenuItem` toma su rectángulo del tema `MxThemeTheme__GetRect(1011)` (`@ 0x7d740c`). Al ser `DuStatusMenuUavSwitchMenu` un `MxBindableMenu` con `CoreOutline`, las alturas mixtas son soportadas por el layout vertical, pero conviene verificar visualmente en gafas que el foco 5D, el scroll y el ancho de `DuThemedControlsActionMenuItem` encajen limpiamente dentro de `DuStatusMenuUavSwitchMenu` (y evaluar si queda mejor en índice `0` arriba o al final en índice `1`).
 2. **Validación de `EwGetAutoObject(DuThemedControlsgMenuItemProvider, __vmt_DuThemedControlsMenuItemProvider)` en el hilo UI (`🟡 Hipótesis`):** confirmar en runtime que `DuThemedControlsgMenuItemProvider` (`@ 0x6c2b068`) ya existe (lo instancia `DuThemedControlsMenu__Init @ 0x7cd970` la primera vez que se abre cualquier `MainMenu`/`Level2`/`Level3`, garantizado antes de poder llegar a Status → Switch) y que `DuThemedControlsMenuItemProvider_NewItem(std_prov, 18, param)` retorna un `DuThemedControlsActionMenuItem` válido con el tema activo.
 3. **Actualización de contrato y tests host:** añadir los símbolos de `DuStatusMenuUavSwitchMenu` (y opcionalmente `AboutLeve3Menu`) a `framework/mods/mods/menu-inject/menu-inject.conf`, ampliar `test_menu_inject.c` con el wrapper dual (`ds` + `provider` en `self + 592`) y la aserción negativa de que nunca se llama `orig_at(ds, index != 0)` (`EwPanic` guard), y portar los offsets a fw `01.00.1400` (`32055`) si se desea soporte dual.
-4. **Prueba diagnóstica en hardware (cuando se autorice):** confirmar en `menu-inject.log` ausencia de crashes en boot, entrada al hook solo al abrir **Status → Switch**, aparición de la fila **WTF-G3** y escritura de `menu.cmd` al pulsar OK.
+4. **Prueba diagnóstica en hardware (cuando se autorice):** confirmar en `menu-inject.log` ausencia de crashes en boot, entrada al hook solo al abrir **Status → Switch**, aparición de la fila **WTFG3** y escritura de `menu.cmd` al pulsar OK.
 
 ---
 

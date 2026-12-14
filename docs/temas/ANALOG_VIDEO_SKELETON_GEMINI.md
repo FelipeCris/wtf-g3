@@ -8,7 +8,7 @@
 
 ## 1. Reconocimiento de fuentes de verdad (RE vs Código nuestro)
 
-### 1.1 Evidencia de RE del firmware / OpenDJI (mapa de hardware, NO copiado de the third-party framework)
+### 1.1 Evidencia de RE del firmware / OpenDJI (mapa de hardware, NO copiado de ThirdParty)
 - ✅ **Confirmado** (`framework/vendor/opendji/findings/sdr/sparrow2-architecture.md:3-80`):
   - Sparrow2 ("C5") enumera en USB 3.0 interno como `2ca3:1020` (11 interfaces `ff/43/01`); interfaces `4, 7, 8, 9` las usa `dji_sdrs_agent`; **`iface 10` (`usb0bulk10`, `EP 0x0b` OUT / `0x8b` IN)** queda libre para el hook AP.
   - Reset por `/sys/class/gpio/gpio0` (`0 -> 11 ms -> 1`) lleva a BootROM `2ca3:0040`, handshake `brload` (`enuflag 0x7c2a5260`, `'D'->'J'->'I'`) → LK fastboot `18d1:d00d` + consola UART `/dev/ttyS1` (`921600 8N1`).
@@ -21,7 +21,7 @@
 
 ### 1.2 Código nuestro / base MIT ya existente en `framework/` (a reutilizar, NO reimplementar)
 - ✅ **Confirmado** (`framework/sdr/s2_ap_bringup.py:1-250`, `s2_ap_hook.c:26-233`):
-  - Bringup G3 MULTI_BIN (`za530_pro` / `za530_lite`), preflight read-only con `IM*H` v2 `plain_checksum` invariante entre G3 `1400` y `1600`, protocolo `usb0bulk10` (`WTF-G3_MAGIC = 0x494a444fu`, comandos `CMD_PING=1`, `CMD_IQ_CAPTURE=5`, `CMD_TUNE_5G=9`, `CMD_SET_BW=10`, `CMD_SCAN_CH=11`, `CMD_IQ_STREAM_RAW=13`, `CMD_RESTORE_DIGITAL=14`).
+  - Bringup G3 MULTI_BIN (`za530_pro` / `za530_lite`), preflight read-only con `IM*H` v2 `plain_checksum` invariante entre G3 `1400` y `1600`, protocolo `usb0bulk10` (`WTFG3_MAGIC = 0x494a444fu`, comandos `CMD_PING=1`, `CMD_IQ_CAPTURE=5`, `CMD_TUNE_5G=9`, `CMD_SET_BW=10`, `CMD_SCAN_CH=11`, `CMD_IQ_STREAM_RAW=13`, `CMD_RESTORE_DIGITAL=14`).
 - ✅ **Confirmado** (`framework/sdr/s2_usb3_ctl.c:48-121`, `framework/sdr/s2_sdr_daemon.c:87-405,805-895,1408-1498`):
   - Cliente `usbfs` (`USBDEVFS_CLAIMINTERFACE`, `USBDEVFS_BULK`), cálculo zero-copy de circular wrap (`calc_wrap_off`), gate `rms_x10 >= 80` y `h_gain >= 20`.
   - 🟡 **Observación de arquitectura:** `open_sparrow2_bulk10` y `s2_cmd` viven actualmente como funciones `static` dentro de ejecutables freestanding (`s2_usb3_ctl.c`, `s2_sdr_daemon.c`), no en una cabecera compartida. El esqueleto del plugin define un seam inyectable `av_radio_ops_t` con implementación `usbfs` mínima en dispositivo y marca `TODO(stage2-shared-usbfs)` para extraer `framework/sdr/s2_bulk10.{h,c}` en una iteración siguiente.
@@ -31,8 +31,8 @@
   - API pública reutilizable directamente (freestanding, cero `libm`, `_Static_assert` ABI C11, backend inyectable `dji_vop_ops_t` para host tests): `dji_vop_cfg_default()`, `dji_vop_query_features()`, `dji_vop_open()`, `dji_vop_close()`, `dji_vop_set_aspect()`, `dji_vop_push_argb()`, `dji_vop_acquire_slot()`, `dji_vop_submit_slot()`, `dji_vop_fill_smpte_bars()`.
   - Invariantes de seguridad: nunca invoca `DISP_VOP_S_TIMING` ni `DISP_VOP_PORT_ENABLE`; `Z-order = 0` bajo `GRAPH0` (orden 2) y `GRAPH1` (orden 1).
 - ✅ **Confirmado** (`framework/mods/api.h:1-106`, `framework/mods/mods/menu-inject/mod.json`, `framework/buildkit/Build-Plugin.ps1`, `framework/install/Build-ModsBundle.ps1:71-92`):
-  - Un plugin exporta únicamente `WTF-G3_MOD_API_EXPORT const wtfg3_mod_t *wtfg3_mod_entry(void)` (`WTF-G3_MOD_API_VERSION == 1`), usa `wtfg3_flag_enabled()` para flags runtime (`/data/local/tmp/wtfg3/rt-<id>`) y llama `wtfg3_health_frame()` al presentar cuadros.
-  - Tanto `Build-Plugin.ps1` como `Build-ModsBundle.ps1 -Plugins analog-video` compilan únicamente `analog_video.c` sin pasar fuentes externas de `framework/sdr/`. Para garantizar compatibilidad con todos los caminos de build sin duplicar código ni dejar símbolos `fm_cvbs_*`/`dji_vop_*` sin resolver, `analog_video.c` incluye `../../../sdr/fm_cvbs_demod.c` y `../../../sdr/dji_vop_display.c` salvo que se compile con `-DWTF-G3_ANALOG_VIDEO_EXTERNAL_SDR` (usado por `Makefile`/`build.sh` para enlazado multi-TU).
+  - Un plugin exporta únicamente `WTFG3_MOD_API_EXPORT const wtfg3_mod_t *wtfg3_mod_entry(void)` (`WTFG3_MOD_API_VERSION == 1`), usa `wtfg3_flag_enabled()` para flags runtime (`/data/local/tmp/wtfg3/rt-<id>`) y llama `wtfg3_health_frame()` al presentar cuadros.
+  - Tanto `Build-Plugin.ps1` como `Build-ModsBundle.ps1 -Plugins analog-video` compilan únicamente `analog_video.c` sin pasar fuentes externas de `framework/sdr/`. Para garantizar compatibilidad con todos los caminos de build sin duplicar código ni dejar símbolos `fm_cvbs_*`/`dji_vop_*` sin resolver, `analog_video.c` incluye `../../../sdr/fm_cvbs_demod.c` y `../../../sdr/dji_vop_display.c` salvo que se compile con `-DWTFG3_ANALOG_VIDEO_EXTERNAL_SDR` (usado por `Makefile`/`build.sh` para enlazado multi-TU).
 
 ---
 
@@ -59,7 +59,7 @@
   - ✅ Compilación aarch64 verificada vía `framework/buildkit/Build-Plugin.ps1 -Plugin framework/mods/mods/analog-video -OutName mod_analog_video.so -Werror`: **0 warnings**, ELF64 AArch64 DYN (`50,048` B), único símbolo dinámico exportado `wtfg3_mod_entry`, `DT_NEEDED` únicamente `[libdl.so]` y `[libc.so]` (bionic API 28; cero `libm.so`, cero libs propietarias DJI, cero símbolos SDR sin resolver).
 - **Paso 3 (2026-12-09):** ✅ Creados `framework/mods/mods/analog-video/test_host.c`, `test_host.sh`, `build.sh` y añadidos targets aditivos `mod_analog_video.so` / `test-analog-video` en `framework/mods/Makefile` (rutas existentes de N3/G3 intactas).
   - ✅ **Host tests (`gcc 16.2.0 -std=c11 -O2 -Wall -Wextra -Werror`):** `analog-video host test: 129 checks, 0 failures (PASS)` — cubre gate G3, matemática Band 4 / guard `bw in {4,5}`, wrap circular SHARERAM, parsers `analog-video.conf` / `analog.cmd`, transiciones de fallo/recuperación, fallback SMPTE, y **pipeline end-to-end sintético** (I/Q NTSC FM 15.36 MSPS en ANT3 con DC offset + wrap circular → `fm_cvbs_process_i16_strided` real → `dji_vop_push_argb` real sobre mock `/dev/dji_display` + `/dev/ion` verificando contraste en plano Y NV12 + `wtfg3_health_frame` + teardown `dji_vop_close` + `CMD_RESTORE_DIGITAL`).
-  - ✅ **Compilación multi-TU aarch64 (NDK r25c, `-DWTF-G3_ANALOG_VIDEO_EXTERNAL_SDR -Wall -Wextra -Werror`):** 0 warnings, único símbolo exportado `wtfg3_mod_entry`.
+  - ✅ **Compilación multi-TU aarch64 (NDK r25c, `-DWTFG3_ANALOG_VIDEO_EXTERNAL_SDR -Wall -Wextra -Werror`):** 0 warnings, único símbolo exportado `wtfg3_mod_entry`.
   - ✅ **Empaquetado (`framework/install/Build-ModsBundle.ps1 -Plugins analog-video`):** compila y empaqueta `mods/mod_analog_video.so` + `mods/analog_video.mod.json` + `MANIFEST.sha256` sin tocar `Build-ModsBundle.ps1` (artefactos temporales en `dist/` y `build/` limpiados tras verificar).
   - ✅ **Higiene de repo (`framework/mods/tools-dev/check_repo.py tree`):** `OK: repository policy (tree, max 5 MiB per file)` — sin secretos ni rutas personales.
 

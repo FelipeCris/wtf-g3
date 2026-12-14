@@ -174,9 +174,9 @@ Tres piezas independientes, cada una verificada:
 - **Salida:** un `dsp.img` modificado que *puede parecerse* a soluciones de terceros porque
   comparte la base stock y el mismo chip — pero es **reconstruido**, con cada paso documentado
   y reproducible. No se redistribuye ningún blob (ni de DJI ni de terceros).
-- **Procedencia clean‑room:** cuando una idea viene de material de terceros (p.ej. the third-party framework como
+- **Procedencia clean‑room:** cuando una idea viene de material de terceros (p.ej. ThirdParty como
   fuente de conocimiento interna, o AnalG3N/OpenDJI MIT), se marca la procedencia y se
-  **reverifica** en nuestros dumps; no se pegan bytes ajenos. Memorias `clean-room-scope-the third-party framework`,
+  **reverifica** en nuestros dumps; no se pegan bytes ajenos. Memorias `clean-room-scope-thirdparty`,
   `desarrollo-interno-no-opendji`.
 
 ---

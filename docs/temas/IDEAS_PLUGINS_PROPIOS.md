@@ -1,13 +1,13 @@
 # Ideas y backlog de plugins propios (Fase 5)
 
-> Backlog vivo de ideas de Felipe (2026-12-04) para plugins propios sobre la infraestructura de the third-party framework
+> Backlog vivo de ideas de Felipe (2026-12-04) para plugins propios sobre la infraestructura de ThirdParty
 > ya reversada. Cada idea lleva un juicio de factibilidad con la evidencia que tenemos:
 > `✅ factible` (camino claro, software) · `🟡 plausible/parcial` (con condiciones o pendiente de
 > verificar) · `❌ bloqueado` (muro de hardware). Nada aquí está construido salvo lo que diga.
 > Toda prueba en hardware requiere root + aprobación explícita de Felipe (comandos presentados antes).
 
 ## 0. Base ya establecida (no repetir)
-- **Conceptos básicos** (qué es un `.so`, plugin, instalar≠ejecutar): `CONCEPTOS_PLUGINS_THIRD-PARTY.md`.
+- **Conceptos básicos** (qué es un `.so`, plugin, instalar≠ejecutar): `CONCEPTOS_PLUGINS_THIRDPARTY.md`.
 - **Inyección sin firma:** añadir un `.so` a `run/preload/<svc>.list` NO requiere firma
   (`RE_ELF_SIGNATURE_FIRMA.md`, [[inyeccion-no-requiere-firma]]).
 - **Patrón de plugin:** `RE_PLUGIN_FONT_ENGINE.md` (comandos + hooks GOT),
@@ -15,11 +15,11 @@
   `RE_PLUGIN_ANALOG_VIDEO.md` (DSP propio, host dedicado, **plano DUSS**).
 - **Portabilidad:** copiable a otra G3 mismo-modelo+build sin firma (`RE_INSTALADOR_SELLADO.md` §7).
 
-## 1. Arquitectura: ¿dependemos de the third-party framework?
+## 1. Arquitectura: ¿dependemos de ThirdParty?
 - **Instalar:** NO. Con root, instalar = copiar archivos; nuestro instalador propio es un script
-  (`adb push` + colocar + editar el `.list`). Cero `the third-party framework-sealed-installer`/TEE.
-- **Ejecutar:** hoy sí, **por elección** (el shim de the third-party framework carga nuestro `.so`). Es el camino corto.
-- **Independencia total (Fase 5.1):** factible — reversamos cómo inyecta the third-party framework (service-wrapper + shim
+  (`adb push` + colocar + editar el `.list`). Cero `thirdparty-sealed-installer`/TEE.
+- **Ejecutar:** hoy sí, **por elección** (el shim de ThirdParty carga nuestro `.so`). Es el camino corto.
+- **Independencia total (Fase 5.1):** factible — reversamos cómo inyecta ThirdParty (service-wrapper + shim
   + override de init). Podríamos construir un **inyector propio**; único hueco: capturar el override
   de init (`/vendor/etc/init`, requiere la unidad). No es bloqueo, es trabajo.
 - **Reformular plugins:** libertad total — la ABI está en claro (`include/pluginloader/*.h`); podemos
@@ -27,21 +27,21 @@
 
 ## 2. Hito 0 — "Hola Mundo" (BUILD ✅ / pendiente prueba en gafas)
 Plugin mínimo en `framework/plugins/helloworld/` (`plugin.json` + `helloworld.c`): registra el comando
-`the third-party framework-helloworld.ping` y una entrada de menú propia vía `the third-party framework_gui_native_menu_register_v1`. Objetivo:
+`thirdparty-helloworld.ping` y una entrada de menú propia vía `thirdparty_gui_native_menu_register_v1`. Objetivo:
 **validar la cadena completa** (build NDK → copiar → `.list` → carga → aparece en UI) en la 2ª G3.
 
 **✅ Compilado y validado (2026-12-04)** con el **NDK r25c** (`C:\Android\ndk\android-ndk-r25c`),
-clang 14.0.7/`r450784d1` — **idéntico** al compilador de the third-party framework (verificado por `.comment` de
+clang 14.0.7/`r450784d1` — **idéntico** al compilador de ThirdParty (verificado por `.comment` de
 goggles-ui/font-engine/pluginloader/analog-video: misma cadena `Android (9352603, based on r450784d1)`).
-Comando: `aarch64-linux-android28-clang -shared -fPIC -O2 -Wall -I <dump>/system/the third-party framework/include helloworld.c -o build/libthe third-party framework-helloworld.so`.
-Artefacto: `framework/plugins/helloworld/build/libthe third-party framework-helloworld.so` (7.672 B; carpeta `build/` ignorada).
+Comando: `aarch64-linux-android28-clang -shared -fPIC -O2 -Wall -I <dump>/system/thirdparty/include helloworld.c -o build/libthirdparty-helloworld.so`.
+Artefacto: `framework/plugins/helloworld/build/libthirdparty-helloworld.so` (7.672 B; carpeta `build/` ignorada).
 ELF verificado (`llvm-readelf`): `AArch64` `DYN`; `NEEDED = libdl.so, libc.so`; `INIT_ARRAY` = 1 entrada
 (= constructor `helloworld_start`, lo que dispara el shim); `pluginloader_connect`/`register_command`/`run`
 quedan **U** (sin definir) → se resuelven en runtime por `RTLD_DEFAULT` dentro de `dji_glasses`, igual que
 font-engine; `dlsym`/`pthread_create`/`snprintf` resuelven de libc.
 
 **Siguiente (🟡 requiere aprobación + gafas):** preparar los comandos exactos de instalación por ADB
-(push a `lib/plugins/the third-party framework-helloworld/`, manifiesto, añadir al `run/preload/dji-glasses.list`, reiniciar
+(push a `lib/plugins/thirdparty-helloworld/`, manifiesto, añadir al `run/preload/dji-glasses.list`, reiniciar
 el servicio) **con backup del `.list` original**, y probar en la 2ª G3. Sin probar en hardware aún.
 
 ---
@@ -76,7 +76,7 @@ el servicio) **con backup del `.list` original**, y probar en la 2ª G3. Sin pro
 - `🟡 Más plausible que O4→V2` porque es la dirección **fácil**: gafa **nueva** (G3) ← unidad **vieja**
   (Vista) = compat *hacia atrás*. Depende de si el baseband de la G3 (`sparrow2`/`za530`/"pigeon")
   soporta OcuSync antiguo. Si lo soporta, podría ser desbloqueo por firmware; si no, muro de hardware.
-- **Pendiente:** reversar el subsistema de transmisión de la G3 (target nuevo, fuera del dump de the third-party framework).
+- **Pendiente:** reversar el subsistema de transmisión de la G3 (target nuevo, fuera del dump de ThirdParty).
 
 ## 6. Vídeo sobre WiFi
 **Meta:** sacar el vídeo por WiFi en vez de/además de USB.
@@ -121,5 +121,5 @@ segundo objetivo tras el hola-mundo.
 1. **Hola-mundo** (§2) — validar la cadena. *(en curso)*
 2. **Primitivo de frames** (§10) — tap + push al plano DUSS.
 3. Sobre él: **salida USB/WiFi** (#3/#6) y **player / vídeo a gafas / 3D** (#4/#8).
-4. **Inyector propio** independiente de the third-party framework (Fase 5.1, necesita capturar el init override).
+4. **Inyector propio** independiente de ThirdParty (Fase 5.1, necesita capturar el init override).
 5. Investigaciones RF (parkeadas): **Caddx Vista→G3** (#5) y [`EXTENSION_O4_V2.md`](EXTENSION_O4_V2.md); **ELRS** (#7, hardware externo).

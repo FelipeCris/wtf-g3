@@ -123,7 +123,7 @@ de cajones, diferido, slots), `key_sound.{c,h}` ni `framework/mods/loader/mctuto
   `ancho = ancho_fila + 13`, `arriba = 90`, `alto = 44 + filas × alto_fila`. El tamaño de fila es el natural
   del tema (leído con `CoreRectView_GetExtent` de la primera fila tras su `__Init`), acotado a
   240–640 × 48–176 px (por defecto 520 × 96 si no es legible). Si no cabe (`izquierda < 0`), no se entra.
-- **Pila** (`struct wtfg3_panel.level[WTF-G3_NAV_DEPTH]`, `WTF-G3_NAV_DEPTH = 3`): `{menú, selección}` por nivel y
+- **Pila** (`struct wtfg3_panel.level[WTFG3_NAV_DEPTH]`, `WTFG3_NAV_DEPTH = 3`): `{menú, selección}` por nivel y
   `depth` = niveles en pantalla. Teclas con el panel abierto (mapa físico confirmado):
 
   | EW | Botón | Efecto |
@@ -367,7 +367,7 @@ Prueba de Felipe en la G3 de pruebas (fw1600 38460), con tres arranques seguidos
   (`scan time-limit after 3000–4592 us`).
 - ❌ **Tras la caída, el panel queda inutilizable (arranque C, pid 979):** el modo seguro apagó el
   escaneo (`fail-safe: drawer scan disabled`). La apertura sigue exigiendo
-  `wtfg3_ew_panel_stock_state() == WTF-G3_STOCK_CLOSED_250`, y ese valor solo lo escribe el escaneo.
+  `wtfg3_ew_panel_stock_state() == WTFG3_STOCK_CLOSED_250`, y ese valor solo lo escribe el escaneo.
   Resultado: en todo el arranque no hay ni `panel attached` ni `key sound ew=207`. Felipe: "ya no
   apareció la interfaz nuestra". La señal de foco sí funcionaba en ese arranque (`clean`,
   `menu layer`, `dialog layer`, `DuDrawerContainer`).

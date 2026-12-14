@@ -1,6 +1,6 @@
 # Sesión HW — loader `ro.boot.json` en G3 stock (bitácora para reproducir con script)
 
-> **Objetivo:** probar en una 2ª G3 **limpia (sin the third-party framework)** nuestro loader `self_lib` y documentar
+> **Objetivo:** probar en una 2ª G3 **limpia (sin ThirdParty)** nuestro loader `self_lib` y documentar
 > **cada paso real** para luego hacer un script de reproducción. Guía base:
 > `OPENDJI_FRENTE3_GUIA_HW_GUIADA.md`. **El asistente NO toca el hardware**; Felipe ejecuta, pega salida.
 
@@ -9,8 +9,8 @@
 - `adb.exe` del repo: `env\platform-tools\platform-tools\adb.exe`.
 
 ## Pregunta abierta #0 (bloqueante): ¿ADB estable en unidad LIMPIA?
-- Persistencia probada (`adb.conf` + `the third-party framework-device-access`) **requiere the third-party framework instalado** ⇒ no aplica en limpia.
-- `toolya 0x64` dio root **~1.7 s** y revirtió, pero **en unidad CON the third-party framework** (su watchdog). En limpia (sin
+- Persistencia probada (`adb.conf` + `thirdparty-device-access`) **requiere ThirdParty instalado** ⇒ no aplica en limpia.
+- `toolya 0x64` dio root **~1.7 s** y revirtió, pero **en unidad CON ThirdParty** (su watchdog). En limpia (sin
   watchdog) **no se ha probado**: puede quedarse arriba o el stock puede revertir. **Hay que medirlo.**
 
 ## Paso 1 — medir ADB en limpia (reutiliza `run-adb-race.ps1`, auto-documenta)
@@ -28,12 +28,12 @@ ventana → guarda `captures\adb-clean-01\{adb-timeline.csv,pnp-timeline.csv,log
 ## Resultado Paso 1 — ✅ ADB ESTABLE EN LIMPIA (pregunta #0 RESUELTA)
 Corrida `adb-clean-01` (2026-12-09): `set-goggles-driver winusb MI_04` OK → `toolya adb --yes` (0x64) →
 device visible a t≈3.75 s. **Y se QUEDÓ arriba:** `adb devices` posterior muestra el device en estado
-`device`. ⇒ **en unidad limpia NO hay watchdog que revierta** (a diferencia de la unidad con the third-party framework, que
+`device`. ⇒ **en unidad limpia NO hay watchdog que revierta** (a diferencia de la unidad con ThirdParty, que
 caía en ~1.7 s) → **ADB estable toda la sesión** (hasta reboot). Datos: `zv902 fw 01.00.1600` (build 38460,
 soportado); `adbd` también en **TCP 5555** (vía alterna por RNDIS si hiciera falta). CSVs/pcap en
 `captures/adb-clean-01/`.
-**Consecuencia:** podemos instalar el loader **directo por adb**, sin the third-party framework. Tras el reboot del test, se
-re-enciende ADB con el mismo `run-adb-race`/`toolya adb --yes`. (La persistencia "de verdad" sin the third-party framework queda
+**Consecuencia:** podemos instalar el loader **directo por adb**, sin ThirdParty. Tras el reboot del test, se
+re-enciende ADB con el mismo `run-adb-race`/`toolya adb --yes`. (La persistencia "de verdad" sin ThirdParty queda
 como mod futuro del framework.)
 
 ## Pasos siguientes (tras ADB estable) — de la guía

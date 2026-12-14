@@ -36,7 +36,7 @@ https://dev.tinkerglass.org/mods , https://github.com/tinkerglass-org/tinkerglas
 - **No toca las particiones stock**: añade sus ficheros junto al software de DJI, con
   autoarranque opcional que se desactiva si algo falla, fallback al menú stock y
   desinstalación en un clic (restaura, con opción de conservar settings). Runtime: un
-  "launcher/superthe third-party framework" de ~50 KB llamado `tgd` + preload loader + directorios de mod
+  "launcher/superthirdparty" de ~50 KB llamado `tgd` + preload loader + directorios de mod
   aislados. ADB se describe como "modificación no autorizada del propio dispositivo".
 
 ### Mods publicados (https://dev.tinkerglass.org/mods) — ✅
@@ -95,13 +95,13 @@ la radio O4 (equivalente funcional a nuestra vía).
 
 ## 3. Comparación respecto a "los otros"
 
-| Eje | TinkerGlass (grom-labs) | Nuestro WTF-G3 / visualRea | the third-party framework (tercero) | fpv-wtf / wtfos |
+| Eje | TinkerGlass (grom-labs) | Nuestro WTF-G3 / visualRea | ThirdParty (tercero) | fpv-wtf / wtfos |
 |---|---|---|---|---|
 | Target | ✅ G3 (fw 1600) | ✅ G3 (`e3t_zv902`, 1400/1600) | ✅ G3 (fw 1600) | ❌ V1/V2/Pigeon (no G3) |
 | Analógico 5.8 por radio O4 | ✅ mod "Analog FPV" (BETA) | ✅ frente analógico (en curso) | ✅ sellado | ❌ |
 | Técnica radio | programa de RX en RAM de la O4, 4 antenas combinadas | bring-up Sparrow2 por bypass de firma + DSP forge + tap IQ (MRC) | carga dsp/l1c/cp/ap alternativos | n/a |
 | Root/ADB | ✅ por WebUSB (toolya) | ✅ ADB/root (comparte toolya) | propietario | ✅ (margerine/configurator) |
-| Mods/plugins | ✅ SDK `mod.json`, LD_PRELOAD (natartos), tgd | ✅ plugins managed en the third-party framework/dji_glasses | plugins sellados | ✅ wtfos pkgs/modloader |
+| Mods/plugins | ✅ SDK `mod.json`, LD_PRELOAD (natartos), tgd | ✅ plugins managed en ThirdParty/dji_glasses | plugins sellados | ✅ wtfos pkgs/modloader |
 | OSD | ✅ OSD Fonts (BF/INAV) | parcial | ✅ | ✅ msp-osd |
 | Monitor PC + head tracking | ✅ PC Display + eyepiece-pc (opentrack) | ❌ (no lo tenemos) | ❌ | dji-moonlight (V2) |
 | Open source | ✅ AGPL-3.0 | interno (apto público) | ❌ de pago/cerrado | ✅ GPL |
@@ -121,7 +121,7 @@ la radio O4 (equivalente funcional a nuestra vía).
   (`eyepiece-pc` → opentrack), **Screen Cast**, **Network (hotspot)**, **OSD Fonts** y
   **Sounds** empaquetados y con UI de instalación en navegador. Su empaquetado/UX está
   más pulido que nuestro instalador por scripts.
-- **Diferencia clave vs the third-party framework**: TinkerGlass es **abierto (AGPL)** mientras the third-party framework es
+- **Diferencia clave vs ThirdParty**: TinkerGlass es **abierto (AGPL)** mientras ThirdParty es
   cerrado/de pago. TinkerGlass es por tanto una referencia de implementación legible,
   no una caja negra.
 
@@ -218,8 +218,8 @@ Contrastado con `ANALOG_RF_BRINGUP_G3_1600`, `ANALOG_MRC_DSP`, `DSP_FIRMWARE_FOR
    hookean stock-en-RAM, no forjan imágenes). Es nuestro activo más único pero **hoy fuera
    de su ruta crítica**; solo valioso si alguna vez quieren más offload (combinación/demod
    en el DSP) o cargar código no-stock.
-3. ✅ **Toda la RE de the third-party framework** (VARTD001/TEE, DUML/DUSS/PLB1, `the third-party framework-removal`, `goggles-ui`,
-   persistencia ADB/watchdog): es **otra pista por completo**; TinkerGlass **no toca the third-party framework**
+3. ✅ **Toda la RE de ThirdParty** (VARTD001/TEE, DUML/DUSS/PLB1, `thirdparty-removal`, `goggles-ui`,
+   persistencia ADB/watchdog): es **otra pista por completo**; TinkerGlass **no toca ThirdParty**
    (es su propio stack natartos/toolya). No transferible a su repo, pero sigue siendo
    conocimiento único nuestro si ese objetivo le importa a Felipe.
 4. ✅ **Ruta de recuperación a stock oficial** (`dji-assistant-firmware-safe-stock`) y
@@ -237,7 +237,7 @@ Contrastado con `ANALOG_RF_BRINGUP_G3_1600`, `ANALOG_MRC_DSP`, `DSP_FIRMWARE_FOR
 - **De nosotros (lo que seguía abierto y ellos ya cubren):** calidad analógica (fps/color/
   latencia) — nunca llegamos a cuadro completo ni color; nuestra vía de **forge de DSP**
   es pesada y, visto lo suyo, **probablemente innecesaria para el objetivo de vídeo
-  analógico**. Fuera del analógico seguimos con the third-party framework Fase F/U sin ejecutar
+  analógico**. Fuera del analógico seguimos con ThirdParty Fase F/U sin ejecutar
   (`01_ESTADO_ACTUAL` §2) — pista aparte.
 
 ### D) Lectura honesta y recomendación
@@ -258,7 +258,7 @@ Contrastado con `ANALOG_RF_BRINGUP_G3_1600`, `ANALOG_MRC_DSP`, `DSP_FIRMWARE_FOR
   3. **Oferta "a futuro" del toolkit CEVA-XC** (desensamblador + ISS + método de forge) por
      si quieren empujar combinación/demod al DSP y liberar aún más el AP/USB — nuestro
      activo más único, hoy fuera de su ruta pero potencialmente estratégico.
-- **Mantener como pista propia** (no la cubre TinkerGlass): la **RE de the third-party framework** y la
+- **Mantener como pista propia** (no la cubre TinkerGlass): la **RE de ThirdParty** y la
   **recuperación a stock oficial**, si a Felipe le siguen importando.
 - ⚠️ **Licencia:** contribuir a su repo implica **AGPL-3.0**. Para visualRea (apto-público)
   es asumible en lo que se aporte, pero **mantener separado** nuestro código derivado de
@@ -267,7 +267,7 @@ Contrastado con `ANALOG_RF_BRINGUP_G3_1600`, `ANALOG_MRC_DSP`, `DSP_FIRMWARE_FOR
   código.
 - **Decisión sugerida en una línea:** *parar el desarrollo paralelo del receptor analógico
   y pasar a contribuir conocimiento puntual (perfiles, PAL/medición, y oferta del toolkit
-  DSP) a TinkerGlass; conservar la RE de the third-party framework como track propio.* Decisión final de Felipe.
+  DSP) a TinkerGlass; conservar la RE de ThirdParty como track propio.* Decisión final de Felipe.
 
 ## Pendiente / siguientes pasos
 

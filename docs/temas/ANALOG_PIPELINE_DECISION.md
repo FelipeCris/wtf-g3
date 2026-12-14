@@ -96,7 +96,7 @@ captura con nuestra composición.
 ### Riesgos heredados detectados (no arrastrarlos)
 
 - ⚠️ **`log_cleaner.h` de AnalG3N borra `/blackbox/system` recursivo** → en una G3 con
-  the third-party framework instalado destruiría sus ELF/estado. **No ejecutar ni adoptar ese limpiador.**
+  ThirdParty instalado destruiría sus ELF/estado. **No ejecutar ni adoptar ese limpiador.**
 - ⚠️ El doc upstream `sparrow2-g3-live-surface-scan.md` lleva **seriales reales**
   (`chip_sn`/`board_sn`/`production_sn`) del autor: no copiarlo al repo público.
 - El hook M7 tiene **techo de 16 KiB** (AnalG3N a 16 235/16 384 B): cuidado con el
@@ -145,7 +145,7 @@ contenido, se aplican los gates ya acordados del repositorio (no son opcionales)
 - **Secretos fuera de git:** IDs/seriales/tokens viven en el keyvault local
   (`secrets/`), nunca en git. **El historial aún contiene secretos** → *scrub
   pendiente* antes de abrir el repo. Ver `repo-publico-keyvault-secretos` (memoria).
-- **Scrub de "the third-party framework":** al publicar, "the third-party framework" se reemplaza por "el framework de
+- **Scrub de "ThirdParty":** al publicar, "ThirdParty" se reemplaza por "el framework de
   terceros"; nunca como inspiración. (En desarrollo interno no importa.)
 - **Atribución de terceros:** AnalG3N/OpenDJI (MIT) citados; sin binarios de terceros.
 - **Política de archivos:** respetar `.gitignore` y el límite de **5 MiB/archivo**;

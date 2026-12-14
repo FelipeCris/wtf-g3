@@ -42,7 +42,7 @@
 - ✅ **NDK r25c** (`clang.exe` cross-compila aarch64; ya construimos VOP/mods a `.so`/`.o` AArch64).
 - ✅ **gcc host** (msys2 ucrt64 16.2.0) — corre los host-tests x86.
 - ✅ **WSL Ubuntu 26.04** con toolchain instalado (2026-12-09, aprobado): `gcc` 15.2, `aarch64-linux-gnu-gcc` 15.2, `qemu-aarch64` 10.2.
-- ✅ **Tier 0 + Tier 1 ejecutados:** 8/8 host-tests Linux PASS + 5/5 en aarch64/qemu (ver `THIRD-PARTY_INDEPENDENCIA_PROGRAMA.md` ledger).
+- ✅ **Tier 0 + Tier 1 ejecutados:** 8/8 host-tests Linux PASS + 5/5 en aarch64/qemu (ver `THIRDPARTY_INDEPENDENCIA_PROGRAMA.md` ledger).
 - ⛔ **Tier 2 infactible en este host (x86_64):** SDK+emulator+imagen arm64 **sí se instalaron** (2026-12-09), pero el emulador 37.3.10 aborta: *"Avd's CPU Architecture 'arm64' is not supported by the QEMU2 emulator on x86_64 host"*. Google quitó ARM-sobre-x86; un AVD **x86** arrancaría pero **no carga nuestros `.so` aarch64**. ⇒ requiere **host arm64 (Mac M4 Pro)** o el device.
 
 ## Plan de ejecución — ⚠️ GATED (requiere tu autorización: instala paquetes / descarga imágenes)
@@ -55,7 +55,7 @@
 # 1) instalar (una vez)
 sudo apt-get update && sudo apt-get install -y qemu-user gcc-aarch64-linux-gnu
 # 2) recompilar un host-test a aarch64 y correrlo bajo qemu
-aarch64-linux-gnu-gcc -std=c11 -O2 -DWTF-G3_VOP_HOST_TEST \
+aarch64-linux-gnu-gcc -std=c11 -O2 -DWTFG3_VOP_HOST_TEST \
     framework/sdr/dji_vop_display.c framework/sdr/test_dji_vop_display.c -o /tmp/test_vop_a64
 qemu-aarch64 -L /usr/aarch64-linux-gnu /tmp/test_vop_a64      # esperado: 140 checks / 0 fallos
 aarch64-linux-gnu-gcc -O3 framework/sdr/fm_cvbs_demod.c framework/sdr/test_fm_cvbs.c -lm -o /tmp/test_fm_a64

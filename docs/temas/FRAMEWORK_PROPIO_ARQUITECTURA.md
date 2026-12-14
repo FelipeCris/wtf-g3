@@ -1,9 +1,9 @@
-# Arquitectura del framework de plugins propio (libre, sin the third-party framework)
+# Arquitectura del framework de plugins propio (libre, sin ThirdParty)
 
 > **Creado 2026-12-09.** Cómo está pensado NUESTRO framework: un loader propio que arranca con el
 > firmware stock y carga **plugins `.so` independientes**. Analógico, menú, fuentes… cada uno es **un
 > plugin más**. **Libre y directo:** sin daemon obligatorio, sin socket, **sin TEE, sin instalación
-> sellada/cifrada** (a diferencia de the third-party framework). Ver también `IDEAS_PLUGINS_PROPIOS.md` y `RE_BACKLOG_GAPS.md`.
+> sellada/cifrada** (a diferencia de ThirdParty). Ver también `IDEAS_PLUGINS_PROPIOS.md` y `RE_BACKLOG_GAPS.md`.
 
 ## Capas
 
@@ -39,10 +39,10 @@ El plugin `analog-video` orquesta, tras `wtfg3_mod_entry`:
 **Todo ese código ya existe en `framework/sdr/`**; el plugin es el *pegamento* que lo arranca y conecta.
 Se instala/desinstala sin tocar los demás plugins.
 
-## Lo que NO hacemos (a diferencia de the third-party framework) — a propósito, por ser libre
+## Lo que NO hacemos (a diferencia de ThirdParty) — a propósito, por ser libre
 - **Sin `pluginloaderd`/`control.sock`:** no hace falta daemon; si un plugin necesita IPC, abre el suyo.
 - **Sin gate de firma / sin TEE / sin instalación sellada:** instalación **libre y copiable** a cualquier
-  G3 igual. (El TEE `VARTD001` de the third-party framework es su DRM atado al equipo — no lo queremos.)
+  G3 igual. (El TEE `VARTD001` de ThirdParty es su DRM atado al equipo — no lo queremos.)
 - **Sin `bulk`/routing overlay:** no manejamos desde PC; si hiciera falta, DUSS/DUML directo (documentado).
 
 ## Estado

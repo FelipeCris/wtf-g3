@@ -39,14 +39,14 @@ El framework de terceros usa dos superficies distintas; adoptamos el mismo repar
   (`type 22/23`), `EwLockObject`/`EwUnlockObject` en el hilo GUI.
 - **Estado: ✅ VALIDADO EN HW (2026-12-09).** Mod `framework/mods/mods/analog-source/`
   (`mod_analog_source.so`) probado en la 2ª G3 fw1600: `loader.log` con **un solo `start`,
-  CERO crashes, boot marcado limpio**; la tarjeta **"WTF-G3 Analog"** aparece al final de
-  Status→Switch (`At served WTF-G3 Analog index=10`); el **clic se detecta** y corre la ruta de
-  selección (`opening WTF-G3 Analog confirmation` → `confirmed (diagnostic)`). Confirma que la vía
+  CERO crashes, boot marcado limpio**; la tarjeta **"WTFG3 Analog"** aparece al final de
+  Status→Switch (`At served WTFG3 Analog index=10`); el **clic se detecta** y corre la ruta de
+  selección (`opening WTFG3 Analog confirmation` → `confirmed (diagnostic)`). Confirma que la vía
   lista-de-dispositivos NO sufre la carrera de boot del menú principal.
-- **Clic cableado a acción real: ✅ VALIDADO EN HW (2026-12-09).** Al confirmar "WTF-G3 Analog" el
+- **Clic cableado a acción real: ✅ VALIDADO EN HW (2026-12-09).** Al confirmar "WTFG3 Analog" el
   mod publica `analog` en `/data/local/tmp/wtfg3/menu.cmd` (y `close` al cancelar o volver a una
   aeronave stock), vía escritura atómica (`link()`) en el hilo escritor para no bloquear el hilo
-  GUI. En la 2ª G3 fw1600: `selection: WTF-G3 Analog confirmed` → `ipc: menu.cmd published
+  GUI. En la 2ª G3 fw1600: `selection: WTFG3 Analog confirmed` → `ipc: menu.cmd published
   command=analog`, con `menu.cmd` = `"analog\n"` (7 B). Sin daemon, las publicaciones siguientes
   fallan con `EEXIST` (buzón ocupado) de forma correcta: la escritura atómica no pisa un comando
   no consumido. Ver `docs/temas/ANALOG_CLICK_ACTION_SOL.md`.

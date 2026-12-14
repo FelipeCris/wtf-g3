@@ -12,8 +12,8 @@
 - [ ] Batería de las gafas cargada antes de cualquier sesión.
 - [ ] Enumeración USB: `VID_2CA3`/`PID_0020`, interfaces presentes y **driver de cada una**, en especial `MI_04` (¿`libusb-win32` de Zadig o driver DJI/WinUSB?). `pnputil /enum-devices /connected` o Administrador de dispositivos. Registrar el resultado: resuelve parte de la incógnita abierta de `ADB_LOSS_DECISION.md` §6.
 - [ ] **No aceptar actualizaciones de firmware** ofrecidas por DJI Assistant 2 ni por las gafas durante las sesiones: las OTAs analizadas tienen `antirollback="0"`, pero una versión futura podría cerrar el camino de ToolYa.
-- [ ] Comprobar si el certificado `mitmproxy` sigue en `Cert:\CurrentUser\Root`; retirarlo al terminar cada sesión con MITM (`run-the third-party framework-opera.ps1 -RemoveMitmCertOnExit`).
-- [ ] Para aislar la causa de la pérdida de ADB, al menos una sesión **sin** matar `adb` (`run-the third-party framework-opera.ps1 -KeepAdb`).
+- [ ] Comprobar si el certificado `mitmproxy` sigue en `Cert:\CurrentUser\Root`; retirarlo al terminar cada sesión con MITM (`run-thirdparty-opera.ps1 -RemoveMitmCertOnExit`).
+- [ ] Para aislar la causa de la pérdida de ADB, al menos una sesión **sin** matar `adb` (`run-thirdparty-opera.ps1 -KeepAdb`).
 
 ---
 
@@ -56,7 +56,7 @@
 
 ## B. WebSocket local `DJIService.exe` (`ws://localhost:19870/general`) — P1.1
 
-**Objetivo:** Verificar si el canal oficial permite listar/descargar rutas de `/blackbox/` (p. ej. `/blackbox/system/the third-party framework/`).
+**Objetivo:** Verificar si el canal oficial permite listar/descargar rutas de `/blackbox/` (p. ej. `/blackbox/system/thirdparty/`).
 
 **Estado:** Cliente `REA-QWEN/scripts/dji_ws_client.py` listo (`--selftest` PASS). Claves WS AES-256-CBC verificadas (`ENC_KEY`/`DEC_KEY`, IV=0).
 
@@ -79,23 +79,23 @@
 - [ ] Verificar si `toolya adb --yes` (DUML `cmd_id 0x64`) vuelve a habilitar ADB root (`uid=0`):
   ```bash
   <REPO_ROOT>\env\toolya\toolya.exe adb --yes
-  adb shell "id; ls /blackbox/system/the third-party framework 2>/dev/null; ls /vendor/lib64 2>/dev/null"
+  adb shell "id; ls /blackbox/system/thirdparty 2>/dev/null; ls /vendor/lib64 2>/dev/null"
   ```
-- [ ] Si responde: **NO borrar nada** — tomar snapshot inmediato (`capture-kit/snapshot/snapshot.py`) para recuperar `pluginloaderd`, `core.the third-party frameworkbundle`, `font-engine`.
-- [ ] Verificar si `/vendor` volvió a stock y si `/blackbox/system/the third-party framework/` persiste.
+- [ ] Si responde: **NO borrar nada** — tomar snapshot inmediato (`capture-kit/snapshot/snapshot.py`) para recuperar `pluginloaderd`, `core.thirdpartybundle`, `font-engine`.
+- [ ] Verificar si `/vendor` volvió a stock y si `/blackbox/system/thirdparty/` persiste.
 
 ---
 
-## D. Canales en vivo sobre the third-party framework (si sigue instalado) — P2
+## D. Canales en vivo sobre ThirdParty (si sigue instalado) — P2
 
-> **Contrato del frontend (✅ auditado):** ver THIRD-PARTY_FRONTEND_JS_AUDIT.md.
+> **Contrato del frontend (✅ auditado):** ver THIRDPARTY_FRONTEND_JS_AUDIT.md.
 > Todos los jobs pasan por `POST /v1/me/companions/{id}/device-jobs` (`kind` = `sealed-core-bootstrap`, `sealed-core-update`, `sealed-plugin-*`, `device-reboot`, `core-removal`, `diagnostics-export`, etc.).
 > Shell remoto: `POST /v1/me/companions/{id}/debug-support` (`open`/`close`/`shell`).
 > Companion local: `http://127.0.0.1:17843/v1/pairing/discover`.
 > Preflight ADB: instalación gestionada se bloquea con `adb-enabled` / `unsupported-usb-state`.
 
 ### D.1 Escaneo USB RNDIS (`192.168.60.2`)
-- [ ] the third-party framework activo; escanear servicios TCP/UDP en la interfaz RNDIS.
+- [ ] ThirdParty activo; escanear servicios TCP/UDP en la interfaz RNDIS.
 - [ ] Probar `pluginloader-log-tcp` en `192.168.60.2:9077` (receptor RGB24 de `libgoggles_ui.so`).
 - [ ] Documentar qué responde.
 
@@ -109,7 +109,7 @@
 - [ ] Ejecutar `id; adb status; ls /blackbox; logcat -d | head` para capturar estado/ADB/LOGH en vivo.
 - [ ] Documentar `stdout`/`stderr`/`exit_code` y si expone rutas internas.
 
-### D.4 Desinstalación oficial de the third-party framework (`core-removal`)
+### D.4 Desinstalación oficial de ThirdParty (`core-removal`)
 - [ ] Confirmar el payload real: `POST /v1/me/companions/{id}/device-jobs` con `{kind: "core-removal"}` (verificado en `app.js`).
 - [ ] Requiere `removalReview` + step-up password. Capturar la fase de remoción.
 - [ ] Verificar si libera ADB / expone `/blackbox` / permite luego `sealed-core-bootstrap`.
@@ -120,7 +120,7 @@
 
 ---
 
-## E. Descifrado de the third-party framework `VARTD001` (bloqueado por TEE)
+## E. Descifrado de ThirdParty `VARTD001` (bloqueado por TEE)
 
 **Objetivo:** Descifrar `core` (2.52 MB) y `font-engine` (74.9 MB) cifrados con clave envuelta por TEE (`/dev/tee0` RTK).
 
@@ -140,27 +140,27 @@
 
 ---
 
-## Plan de sesión — 2 parejas disponibles (con the third-party framework + limpia)
+## Plan de sesión — 2 parejas disponibles (con ThirdParty + limpia)
 
-> **Escenario confirmado (2026-11-29):** Hay una pareja **con the third-party framework** y una **limpia (sin the third-party framework)**.
-> **Regla de seguridad:** NO ejecutar `core-removal` en la pareja con the third-party framework hasta terminar A/B/D, porque destruye el entorno.
+> **Escenario confirmado (2026-11-29):** Hay una pareja **con ThirdParty** y una **limpia (sin ThirdParty)**.
+> **Regla de seguridad:** NO ejecutar `core-removal` en la pareja con ThirdParty hasta terminar A/B/D, porque destruye el entorno.
 
-### Fase 1 — Pareja CON the third-party framework (no destructivo)
+### Fase 1 — Pareja CON ThirdParty (no destructivo)
 
 > Paso 1.2/1.3 (LOGH) queda **opcional**: ver corrección en §A.
 | Paso | Test | Comando / Acción |
 |---|---|---|
-| 1.1 | **C** Verificar estado/ADB | Conectar; `env\toolya\toolya.exe adb --yes`; `adb devices`; `adb shell "id; ls /blackbox/system/the third-party framework"`. Si responde → snapshot (`capture-kit/snapshot/snapshot.py`), NO borrar. |
+| 1.1 | **C** Verificar estado/ADB | Conectar; `env\toolya\toolya.exe adb --yes`; `adb devices`; `adb shell "id; ls /blackbox/system/thirdparty"`. Si responde → snapshot (`capture-kit/snapshot/snapshot.py`), NO borrar. |
 | 1.2 | **A** Capturar clave LOGH | **Opción completa (recomendada, attach a proceso ya activo):** abrir `DJI Assistant 2`, localizar PID de `DJIService_consumer.exe` (`Get-Process DJIService_consumer`) y lanzar `powershell -ExecutionPolicy Bypass -File capture-kit\run-session.ps1 -Session "<nombre>" -AttachPid <PID>` — activa USBPcap + mitm + Procmon + **Frida recursivo con hijos** (`master.js` incluye hook LOGH `FUN_10014390` + 4 rutas + `libusb0_dji.dll`). Requiere **Administrador**. *(No usar `-Exe` directo con `DJIService_consumer.exe`: el spawn standalone falla; si usas `-Exe`, apunta a `DJI Assistant 2.exe`, teniendo en cuenta que si el servicio arranca vía SCM necesitas `-AttachPid`).* La clave queda en `captures\<sesión>\frida\logs\logh_key.jsonl`. **Opción rápida (solo clave):** `python REA-QWEN\scripts\logh_capture_key.py --attach <PID>`. Provocar exportación de logs para disparar `rijndael_init`. |
 | 1.3 | **A** Descifrar | `python REA-QWEN\scripts\logh_decrypt.py REA-QWEN\work\install1_enc_samples\index.enc -k <KEY> -i <IV> --show` (y `S2Whole-0363-01.log.enc`). |
 | 1.4 | **B** WS local | `python REA-QWEN\scripts\dji_ws_client.py --demo` (get_file_list / get_log_list / download contra `/blackbox/`). |
 | 1.5 | **D.5** Companion local | `curl http://127.0.0.1:17843/v1/pairing/discover` + mapear otras rutas del servidor local. |
-| 1.6 | **D.3** Shell remoto | Web the third-party framework (scope `account.manage`): `POST /v1/me/companions/{id}/debug-support` `{action:"open"}` → `{action:"shell", command:"id; adb status; ls /blackbox; logcat -d\|head"}`. Capturar `stdout`/`exit_code`. |
+| 1.6 | **D.3** Shell remoto | Web ThirdParty (scope `account.manage`): `POST /v1/me/companions/{id}/debug-support` `{action:"open"}` → `{action:"shell", command:"id; adb status; ls /blackbox; logcat -d\|head"}`. Capturar `stdout`/`exit_code`. |
 | 1.7 | **D.2** RPC/comandos | Capturar `settings_providers` en vivo (comandos namespaced). Probar `diagnostics-export`. Verificar si existe comando `adb.*`. |
 
-### Fase 2 — Pareja LIMPIA (sin the third-party framework) — baseline propio + bootstrap
+### Fase 2 — Pareja LIMPIA (sin ThirdParty) — baseline propio + bootstrap
 
-> **Restricción confirmada por Felipe (2026-12-04):** tras instalar the third-party framework **no hay ADB** (the third-party framework lo bloquea), así que un snapshot post-instalación por ADB **no es posible**. Por eso el baseline del par limpio debe tomarse **antes**, y lo posterior se observa por el canal oficial DJI (driver DJI / `DJIService.exe` / WS `:19870`) y por USB.
+> **Restricción confirmada por Felipe (2026-12-04):** tras instalar ThirdParty **no hay ADB** (ThirdParty lo bloquea), así que un snapshot post-instalación por ADB **no es posible**. Por eso el baseline del par limpio debe tomarse **antes**, y lo posterior se observa por el canal oficial DJI (driver DJI / `DJIService.exe` / WS `:19870`) y por USB.
 > `snapshots/baseline-20261124/` es de la **Unidad A**; no sirve como referencia "antes" del par limpio.
 
 | Paso | Test | Comando / Acción |
@@ -168,22 +168,22 @@
 | 2.0a | **Paso 0** | Repetir el paso pasivo §0 con este par (driver `MI_04`, versión de firmware, batería). |
 | 2.0b | **Baseline par limpio** | Mientras ADB funcione (`toolya adb --yes`): baseline completo equivalente a D4 (mounts + 26 particiones raw) en `snapshots/baseline-<fecha>-unidadB/`. **Es la única oportunidad** de tener el "antes" de este par. |
 | 2.0c | **Licencia** | Verificar en `/v1/me/core-installations` si hay token disponible (`has_available_token`) antes de iniciar; tras la Unidad A quedó `false` (`01_ESTADO_ACTUAL.md` §4.2.4). |
-| 2.1 | **Bootstrap** | En the third-party framework web iniciar `sealed-core-bootstrap` (`kind: "sealed-core-bootstrap"` vía `POST .../device-jobs` o UI "the third-party framework setup"). Capturar la instalación completa (USB + MITM + Frida + logs), con `-KeepAdb` para observar cuándo y cómo se pierde ADB. |
-| 2.2 | **Post-instalación (sin ADB)** | Inmediatamente después: enumeración USB/drivers (¿qué interfaces desaparecen?), `dji_ws_client.py --demo` (`get_file_list` / `download_file_list` sobre `/blackbox/system/the third-party framework/`) y exportación de logs vía DJI Assistant. Documentar qué expone el canal DJI. |
+| 2.1 | **Bootstrap** | En ThirdParty web iniciar `sealed-core-bootstrap` (`kind: "sealed-core-bootstrap"` vía `POST .../device-jobs` o UI "ThirdParty setup"). Capturar la instalación completa (USB + MITM + Frida + logs), con `-KeepAdb` para observar cuándo y cómo se pierde ADB. |
+| 2.2 | **Post-instalación (sin ADB)** | Inmediatamente después: enumeración USB/drivers (¿qué interfaces desaparecen?), `dji_ws_client.py --demo` (`get_file_list` / `download_file_list` sobre `/blackbox/system/thirdparty/`) y exportación de logs vía DJI Assistant. Documentar qué expone el canal DJI. |
 | 2.3 | **Comparar** | Comparar baseline 2.0b con lo recuperado en 2.2, y con la Unidad A. |
 
 ### Fase 3 — Remoción (destructivo, AL FINAL)
 | Paso | Test | Comando / Acción |
 |---|---|---|
-| 3.1 | **Remoción** | En la pareja **con the third-party framework** (o en la limpia recién actualizada): `POST /v1/me/companions/{id}/device-jobs` `{kind:"core-removal"}` + review + step-up. Capturar la fase U. |
+| 3.1 | **Remoción** | En la pareja **con ThirdParty** (o en la limpia recién actualizada): `POST /v1/me/companions/{id}/device-jobs` `{kind:"core-removal"}` + review + step-up. Capturar la fase U. |
 | 3.2 | **Verificar** | ¿Libera ADB? ¿Expone `/blackbox`? ¿Permite luego `sealed-core-bootstrap`? Snapshot post-remoción. |
 
-> **Bloqueos físicos/externos:** Si `DJIService_consumer.exe` no arranca en la pareja con the third-party framework (falló el spawn standalone antes), la Fase 1.2 depende de que el companion se abra manualmente con las gafas conectadas. Si ADB no responde en 1.1, saltar a 1.2 (el LOGH no requiere ADB, solo el companion).
+> **Bloqueos físicos/externos:** Si `DJIService_consumer.exe` no arranca en la pareja con ThirdParty (falló el spawn standalone antes), la Fase 1.2 depende de que el companion se abra manualmente con las gafas conectadas. Si ADB no responde en 1.1, saltar a 1.2 (el LOGH no requiere ADB, solo el companion).
 
 ### Orden sugerido al tener acceso (resumen, revisado 2026-12-04)
 1. **0** (pasivo: drivers USB, sin actualizar firmware, certificado MITM).
 2. **C** (estado/ADB) — 5 min, define el estado. Si entra ADB: snapshot antes de nada.
-3. **B** (WS DJI) + **D.5/D.3/D.2** (companion/shell/RPC). El shell `debug-support` pasa por servidores de the third-party framework y queda registrado allí: usar solo comandos de lectura.
+3. **B** (WS DJI) + **D.5/D.3/D.2** (companion/shell/RPC). El shell `debug-support` pasa por servidores de ThirdParty y queda registrado allí: usar solo comandos de lectura.
 4. **Par limpio:** baseline 2.0b → bootstrap → canal DJI post-instalación.
 5. **Remoción** al final (destructivo).
 6. **A** (LOGH, opcional tras decompilar `liblog_util.so`), **E / F** — según resultados.
@@ -194,5 +194,5 @@
 | A (LOGH) | `capture-kit/run-session.ps1` (5 capas + LOGH integrado en `master.js`), `REA-QWEN/scripts/logh_capture_key.py`, `logh_decrypt.py` |
 | B (WS) | `REA-QWEN/scripts/dji_ws_client.py` |
 | C (ADB/snapshot) | `env/toolya/toolya.exe`, `capture-kit/snapshot/snapshot.py` |
-| D (RNDIS/RPC/shell) | `REA-QWEN/scripts/usb_endpoint_survey.py`, `plb1_extract.py`; endpoint companion `127.0.0.1:17843`; ver THIRD-PARTY_FRONTEND_JS_AUDIT.md |
+| D (RNDIS/RPC/shell) | `REA-QWEN/scripts/usb_endpoint_survey.py`, `plb1_extract.py`; endpoint companion `127.0.0.1:17843`; ver THIRDPARTY_FRONTEND_JS_AUDIT.md |
 | F (USB parse) | `REA-QWEN/scripts/usb_firmware_compare.py`, `usb_ep85_extract_files.py` |

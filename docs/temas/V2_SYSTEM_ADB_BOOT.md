@@ -7,9 +7,9 @@
 > Rigor: `✅ Confirmado` (ruta/offset) · `🟡 Hipótesis/Parcial` · `❌ Descartado`.
 >
 > **Fuente de verdad (desde 2026-12-12):** `captures/clean-v2-20261212/` (ignorado), nuestra unidad con
-> nuestra v2: `tree/` = `/blackbox/system/the third-party framework`, `cv2/run/` = instantánea de `run/`, `cv2/proc/` = maps,
+> nuestra v2: `tree/` = `/blackbox/system/thirdparty`, `cv2/run/` = instantánea de `run/`, `cv2/proc/` = maps,
 > `cv2/meta/` = ps/mount/`ls -lRZ`/uname. Manifiesto: [`clean-v2-20261212.manifest.txt`](clean-v2-20261212.manifest.txt).
-> Contraste: tercero = `captures/framework-V2/`; v1 = `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/`.
+> Contraste: tercero = `captures/framework-V2/`; v1 = `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/`.
 > Proyecto Ghidra exclusivo del frente: `captures/ghidra-v2-system/` (ignorado; logs en `out/`).
 > En esta bitácora **no** se transcriben `boot_id`, `bulk.token`, `device.id`, `getprop` ni seriales.
 
@@ -18,27 +18,27 @@
 Diff por sha256 de `bin sbin libexec lib etc share include` (325 ficheros en cada árbol) y de los
 artefactos de `/vendor`:
 
-- `✅ /vendor idéntico byte a byte`: `libthe third-party framework-boot-prep-a7aee21c….so`, `libthe third-party framework-gui-boot-1c163e69….so`,
-  `the third-party framework-gui.json` (`a5176ce9…`), `the third-party framework-default.prop.stock` (`4f9f2793…`) y `vendor/default.prop`
-  (`acfbe372…`, con la línea `ro.boot.json=/vendor/lib64/the third-party framework-gui.json`) son iguales en v1 y v2.
+- `✅ /vendor idéntico byte a byte`: `libthirdparty-boot-prep-a7aee21c….so`, `libthirdparty-gui-boot-1c163e69….so`,
+  `thirdparty-gui.json` (`a5176ce9…`), `thirdparty-default.prop.stock` (`4f9f2793…`) y `vendor/default.prop`
+  (`acfbe372…`, con la línea `ro.boot.json=/vendor/lib64/thirdparty-gui.json`) son iguales en v1 y v2.
   ⇒ El gancho de arranque de v2 es **el mismo** que el de v1.
-- `✅ Componentes de sistema que NO cambian` (mismo sha256 en v1 y v2): `the third-party framework-device-access`
-  (`949b572c…`), `the third-party framework-upgrade-guard` (`56cd904f…`), `lib/libthe third-party framework-upgrade-guard.so` (`417f6732…`),
-  `the third-party framework-upgrade-launcher` (`91befda3…`), `the third-party framework-removal` (`88f36c65…`), `libpluginloader-shim.so`
+- `✅ Componentes de sistema que NO cambian` (mismo sha256 en v1 y v2): `thirdparty-device-access`
+  (`949b572c…`), `thirdparty-upgrade-guard` (`56cd904f…`), `lib/libthirdparty-upgrade-guard.so` (`417f6732…`),
+  `thirdparty-upgrade-launcher` (`91befda3…`), `thirdparty-removal` (`88f36c65…`), `libpluginloader-shim.so`
   (`2738e2b2…`), `pluginloader-service-wrapper` (`89d2dd8e…`), `pluginloader-elf-signature`
-  (`32691e01…`), `the third-party framework-security` (`49934e30…`), `pluginloader-mount` (`19e63fe1…`),
-  `the third-party framework-boot-handoff` (`7cfb591e…`), `share/gui-boot/*.so` (= los de `/vendor`).
+  (`32691e01…`), `thirdparty-security` (`49934e30…`), `pluginloader-mount` (`19e63fe1…`),
+  `thirdparty-boot-handoff` (`7cfb591e…`), `share/gui-boot/*.so` (= los de `/vendor`).
 - `✅ Componentes de sistema que SÍ cambian`: `sbin/pluginloaderd` (mismo tamaño 135 368 B,
   `c07fed1b…` → `230b5a21…`), `libexec/pluginloader-boot` (script, 6 408 → 8 590 B) y
-  `libexec/the third-party framework-gui-files` (27 384 → 34 480 B), además de `share/core/version` (0.3.239 → 0.3.243).
+  `libexec/thirdparty-gui-files` (27 384 → 34 480 B), además de `share/core/version` (0.3.239 → 0.3.243).
 - Resto de diferencias (fuera de este frente): plugins (`libgoggles_ui.so`, `libanalog_*`,
-  `libfont_engine.so`, `the third-party framework-analog-host`, `the third-party framework-pip-camera`, sus `plugin.json`/`runtime.plan`),
+  `libfont_engine.so`, `thirdparty-analog-host`, `thirdparty-pip-camera`, sus `plugin.json`/`runtime.plan`),
   configuración de UI y `etc/bulk.token` (secreto por unidad; no se transcribe).
 - `✅ etc/adb.conf` **existe en nuestra v2 limpia (`persistent=1`) y no existe en `framework-V2`**: la
   unidad del tercero no tenía ADB persistente (se entró congelando el watchdog). Ver §2.
 - `✅` Con el volcado limpio, scripts de arranque y configuración de sistema iguales en v1 y v2 (`cmp`):
-  `pluginloader-gui-boot`, `the third-party framework-core-restart`, `pluginloader-lifecycle`, `-service-manager`,
-  `-shim-manager`, `-module-manager`, `the third-party framework-upgrade-guard`, `the third-party framework-removal`,
+  `pluginloader-gui-boot`, `thirdparty-core-restart`, `pluginloader-lifecycle`, `-service-manager`,
+  `-shim-manager`, `-module-manager`, `thirdparty-upgrade-guard`, `thirdparty-removal`,
   `modules.d/10-bulk.control`, `etc/boot-entry`, `etc/boot-permissive-pa`, `etc/security.conf`,
   `etc/pc-link-install.capability`.
 
@@ -54,19 +54,19 @@ artefactos de `/vendor`:
   `pluginloader-lifecycle prepare-boot` (con `nice -n 10`) → `service-manager capture dji-glasses` →
   publica `run/gui-<boot>-<pid>.ready` y espera `.loaded` (≤10 s, 200×50 ms; lo crea el shim dentro de
   `dji_glasses`) → reinicia los servicios con `run/preload/<rol>.list` no vacío (para
-  `dji-media-server` para antes `dji_camera3`) → **`the third-party framework-device-access boot`** → arranca los módulos de
+  `dji-media-server` para antes `dji_camera3`) → **`thirdparty-device-access boot`** → arranca los módulos de
   `run/preload/modules.list` → escribe **`run/gui-adopted`** (`<boot_id>\n<pid>`) → borra
   `var/recovery/boot-attempts` → limpia `var/state/reboot-required` si es de otro arranque → si
-  existe `/blackbox/system/the third-party framework-update/active`, llama a `the third-party framework-update/recover health`.
-- `✅ Consecuencia de orden para ADB:` `the third-party framework-device-access boot` corre **antes** de escribir
+  existe `/blackbox/system/thirdparty-update/active`, llama a `thirdparty-update/recover health`.
+- `✅ Consecuencia de orden para ADB:` `thirdparty-device-access boot` corre **antes** de escribir
   `run/gui-adopted`, y el watchdog solo se activa cuando `gui-adopted` contiene el `boot_id` actual
   (§2). El flag de sesión ya está sellado cuando el watchdog empieza a vigilar.
-- `🟡 Fallo silencioso posible:` con `set -e`, si `the third-party framework-device-access boot` (o cualquier paso previo)
+- `🟡 Fallo silencioso posible:` con `set -e`, si `thirdparty-device-access boot` (o cualquier paso previo)
   devuelve ≠0, el script sale **sin escribir `gui-adopted`** ⇒ el watchdog no se activa y los módulos
   (`bulk`, `log-tcp`) no arrancan. No observado en nuestra unidad (log completo hasta `usb-ready`).
 - `✅ pluginloader-boot es el camino retirado.` El propio `pluginloader-gui-boot` lo dice
   ("This counter belongs only to the retired service-restart boot path") y nuestra unidad no tiene
-  `var/log/handoff.log` (lo escribiría `the third-party framework-boot-handoff`) ni `var/recovery/{safe-mode,boot-attempts}`
+  `var/log/handoff.log` (lo escribiría `thirdparty-boot-handoff`) ni `var/recovery/{safe-mode,boot-attempts}`
   (`tree/var/recovery/` vacío). ⇒ En gui-v1 **no** aplica el contador `boot-attempts > 2 → safe-mode`
   de la receta v1 (`RE_WATCHDOG_BOOT_PERSISTENCIA.md` §5/§8); ese gate es del camino antiguo.
 - `✅ Único cambio v1→v2 en pluginloader-boot` (diff completo, script retirado): función
@@ -76,8 +76,8 @@ artefactos de `/vendor`:
   restart con enlace vivo deja al media server con temporización por defecto (25 fps en vez de 50 en
   O4). Afecta al camino retirado; `pluginloader-gui-boot` (activo) **no** tiene ese guard.
 - `✅ Upgrade-guard activo al arrancar:` `tree/var/log/boot.log` = `bind mount OK:
-  …/libexec/the third-party framework-upgrade-launcher -> /system/bin/dji_upgrade` + `DJI update protection active;
-  uninstall the third-party framework and reboot before updating DJI firmware`. Detalle en §4.
+  …/libexec/thirdparty-upgrade-launcher -> /system/bin/dji_upgrade` + `DJI update protection active;
+  uninstall ThirdParty and reboot before updating DJI firmware`. Detalle en §4.
 
 ## 2. Watchdog ADB y persistencia en v2  `✅`
 
@@ -88,16 +88,16 @@ artefactos de `/vendor`:
   JSON `{"protocol":1,"loader_abi":1,"version":…}`). ⇒ El watchdog `aw_run`, `va_read`, la caza de
   SSH y el servicio de comandos son **los de v1**. La diferencia de sha256 es solo de versión/layout.
 - `✅ va_read (pluginloaderd @0x12098, Ghidra `out/pld_v2_aw.log` + `llvm-objdump`)` exige del flag
-  `/dev/.the third-party framework_adb_authorized`: regular (`st_mode & 0xf000 == 0x8000`), **propietario uid 0**
+  `/dev/.thirdparty_adb_authorized`: regular (`st_mode & 0xf000 == 0x8000`), **propietario uid 0**
   (`ldr w9,[sp,#32]; cbnz` = `st_uid` en el `struct stat` de bionic arm64, buffer en `sp+8`),
   **sin permisos de grupo/otros** (`st_mode & 0x3f == 0`), `st_size == 42` y contenido
   `VA1 <boot_id_actual> <0|1>`. Devuelve `-2` si no existe, `-1` si inválido, si no el estado.
-  El `va_read` de `the third-party framework-device-access` (`@0x366c`) hace las mismas comprobaciones (`[sp,#24]`
+  El `va_read` de `thirdparty-device-access` (`@0x366c`) hace las mismas comprobaciones (`[sp,#24]`
   tipo, `[sp,#32]` uid). **Corrige** `RE_WATCHDOG_BOOT_PERSISTENCIA.md` §2, que leyó el campo
   `st_mode==0` de Ghidra como "sin bits especiales": Ghidra aplica el layout de glibc y ese campo
   es en realidad `st_uid`.
 - `✅ aw_run (@0x111210)`: bucle ~1 s; inactivo hasta que `run/gui-adopted` contenga el `boot_id`
-  actual. Si ve el token `adb` en `sys.usb.config`/`sys.usb.state`, toma `/dev/.the third-party framework_usb_transition`
+  actual. Si ve el token `adb` en `sys.usb.config`/`sys.usb.state`, toma `/dev/.thirdparty_usb_transition`
   (`flock(LOCK_EX|LOCK_NB)`, mismas exigencias uid 0/0600) y **solo si `va_read != 1`**: si
   `init.svc.setup_usb` ya está `running/restarting` espera; si no, `ctl.start setup_usb`
   ("unauthorized ADB restore attempt=%d"). Con `va_read == 1` no hace nada.
@@ -109,19 +109,19 @@ artefactos de `/vendor`:
   a ver stock (`rndis,mass_storage,bulk,acm` + `setup_usb stopped`) o 15 s ("restore failed").
 - `✅ Por qué en nuestra unidad ADB persiste y en la del tercero "se cierra solo"` — es **estado, no
   código** (binarios idénticos):
-  - Nuestra v2: `tree/etc/adb.conf` = `persistent=1` ⇒ `the third-party framework-device-access boot` (§1, flag ausente en
+  - Nuestra v2: `tree/etc/adb.conf` = `persistent=1` ⇒ `thirdparty-device-access boot` (§1, flag ausente en
     tmpfs → `read_persistent()`=1) sella `VA1 <boot_id> 1` y aplica `…,acm,adb`; el watchdog, que se
     activa después, ve `va_read==1` y no actúa. Evidencia: `tree/var/log/device-access.log` (dos
     arranques `context=u:r:dji_services:s0` con `set sys.usb.config=rndis,mass_storage,bulk,acm,adb
     rc=0 … result=0`) y `gui-boot.log` (`"persistent":true,"authorized":true`).
   - Tercero (`framework-V2`): **no hay `etc/adb.conf`** ⇒ el boot sella `VA1 <boot_id> 0` y deja
-    stock. Cualquier ADB abierto después por fuera de `the third-party framework-device-access` (ventana DUML de toolya)
+    stock. Cualquier ADB abierto después por fuera de `thirdparty-device-access` (ventana DUML de toolya)
     lo detecta el watchdog en ≤1 s y lo revierte con `ctl.start setup_usb`.
   - `✅ Explica el "flag válido no basta" de SESION_ADB_FRAMEWORK_V2_20261211.md §1` sin contradecir el
     código: para escribir el flag hace falta ADB, pero en ese ≤1 s el watchdog ya ha disparado la
     restauración, y en esa fase no vuelve a leer el flag ⇒ ADB cae a los ~2 s aunque el flag ya sea
     válido. Es una **carrera**, no una validación extra.
-- `✅ the third-party framework-device-access` (sha256 `949b572c…`) es idéntico a v1: vale el análisis de
+- `✅ thirdparty-device-access` (sha256 `949b572c…`) es idéntico a v1: vale el análisis de
   `RE_WATCHDOG_BOOT_PERSISTENCIA.md` §3 (rama `boot`, `read_persistent` con `strstr`, gate de
   capacidad USB por init.rc), con la corrección de uid de arriba.
 
@@ -140,9 +140,9 @@ artefactos de `/vendor`:
 - `✅ Consecuencias en nuestra unidad` (todas derivadas del script, §1): el watchdog `aw_run` queda en
   espera indefinida (sin `gui-adopted` con el `boot_id` actual no vigila ADB **ni caza SSH**);
   `log-tcp` no arranca aunque esté en `var/state/enabled/` y `modules.list`; no se limpia
-  `var/state/reboot-required`; no se llama a `the third-party framework-update/recover health`. Los preloads de
+  `var/state/reboot-required`; no se llama a `thirdparty-update/recover health`. Los preloads de
   `dji_glasses` sí están aplicados (pasos previos a `device-access boot`).
-- `✅ Contraste tercero` (`framework-V2/.../the third-party framework/`): `run/gui-adopted` **existe**, `gui-boot.log` llega a
+- `✅ Contraste tercero` (`framework-V2/.../thirdparty/`): `run/gui-adopted` **existe**, `gui-boot.log` llega a
   `module-bulk-ready` → `module-log-tcp-ready` → `complete original GUI=978/979`, `run/bulk.status`
   `state=ready result=0`. ⇒ allí el watchdog **sí** está armado.
 - `✅ Respuesta completa a "por qué allí se cierra solo y aquí no"` (corrige el matiz de §2):
@@ -154,31 +154,31 @@ artefactos de `/vendor`:
   | ADB abierto fuera de device-access | no se revierte | se revierte en ≤1 s |
   Hay **dos** razones independientes en nuestra unidad. `🟡 Previsión:` si se corrige el token
   (frente v2-plugins), el watchdog se armará; ADB seguirá persistente por `adb.conf`, pero una
-  entrada **temporal** por toolya sin pasar por `the third-party framework-device-access` volverá a cerrarse sola.
+  entrada **temporal** por toolya sin pasar por `thirdparty-device-access` volverá a cerrarse sola.
 
 ## 4. Gancho `/vendor` (gui-v1): carga y safe-boot  `✅`
 
-- `✅ Carga:` `ro.boot.json=/vendor/lib64/the third-party framework-gui.json` (`framework-V2/vendor/default.prop` l.11); el
-  JSON añade `self_lib` = `libthe third-party framework-gui-boot-1c163e69….so` a `dji_glasses` (l.657; mecanismo ya
+- `✅ Carga:` `ro.boot.json=/vendor/lib64/thirdparty-gui.json` (`framework-V2/vendor/default.prop` l.11); el
+  JSON añade `self_lib` = `libthirdparty-gui-boot-1c163e69….so` a `dji_glasses` (l.657; mecanismo ya
   documentado en `02_CONOCIMIENTO_CONFIRMADO.md`). Maps vivos (`cv2/proc/978.maps`): `dji_glasses`
   mapea esa lib de `/vendor` + `libpluginloader-shim.so` y `libpluginloader.so` **desde
-  `/blackbox/system/the third-party framework/lib/`** (no hay bind-mount sobre `/vendor/lib64/libpluginloader-shim.so`
+  `/blackbox/system/thirdparty/lib/`** (no hay bind-mount sobre `/vendor/lib64/libpluginloader-shim.so`
   en `cv2/meta/mount.txt`) + goggles-ui, analog-video y font-engine (= `run/preload/dji-glasses.list`).
-  `pluginloaderd` (2097) no mapea `.so` de the third-party framework; `the third-party framework-analog-host --serve` (3037) mapea
-  `libpluginloader` + `libanalog_loader` + `libanalog_video` + `memfd:the third-party framework-session-control`.
+  `pluginloaderd` (2097) no mapea `.so` de thirdparty; `thirdparty-analog-host --serve` (3037) mapea
+  `libpluginloader` + `libanalog_loader` + `libanalog_video` + `memfd:thirdparty-session-control`.
 - `✅ safe_boot() (@0x1039f0, Ghidra `out/guiboot.log`)`: al entrar `dji_glasses`, la lib lee el
   botón **Back**: primero `/sys/kernel/debug/gpio` (línea `|back_key) in lo … IRQ ACTIVE LOW` =
   pulsado), luego el dispositivo de entrada `gpio_keys` (`ioctl EVIOCGKEY`, bit 158 = `KEY_BACK`). Si
-  está pulsado ⇒ **safe boot: GUI stock, sin cargar the third-party framework** ("safe boot selected before protected
-  loading"). Solo si **no** se puede leer el botón, usa el fichero `THIRD-PARTY_SAFE_BOOT` en la raíz de la
+  está pulsado ⇒ **safe boot: GUI stock, sin cargar ThirdParty** ("safe boot selected before protected
+  loading"). Solo si **no** se puede leer el botón, usa el fichero `THIRDPARTY_SAFE_BOOT` en la raíz de la
   SD (`/mnt/media_rw/sdcard0` o `/storage/sdcard0`); si tampoco, "recovery input unavailable; skipping
   this boot".
 - `✅ gui_entry:` `var/recovery/safe-mode`, si existe, es de **un solo uso** (`unlink` + "one-shot safe
   mode consumed"). Además respeta `/blackbox/system/bootstrap/recovery-active` y
-  `/blackbox/system/the third-party framework-update/active` ("update recovery owns this startup; leaving stock GUI") y
-  crea el marcador `/dev/.the third-party framework_update_guard_v1`.
-- `✅ Implicación operativa:` mantener **Back pulsado al encender** arranca la GUI stock sin the third-party framework; en
-  ese arranque no corre `pluginloader-gui-boot` ⇒ tampoco `the third-party framework-device-access boot` (USB stock,
+  `/blackbox/system/thirdparty-update/active` ("update recovery owns this startup; leaving stock GUI") y
+  crea el marcador `/dev/.thirdparty_update_guard_v1`.
+- `✅ Implicación operativa:` mantener **Back pulsado al encender** arranca la GUI stock sin ThirdParty; en
+  ese arranque no corre `pluginloader-gui-boot` ⇒ tampoco `thirdparty-device-access boot` (USB stock,
   sin ADB persistente). Es la vía de recuperación sin herramientas si un plugin impide arrancar la
   GUI. El `/vendor` es idéntico en v1 y v2 (§0) ⇒ vale para ambas. `🟡` No probado en hardware.
 
@@ -193,7 +193,7 @@ solo rutas y hechos.
   flag no retiene ADB si el watchdog ya disparó la reversión; `enter-frozen-*` es la vía que sí
   retiene (congelar el watchdog). ⇒ Ya respondido, sin captura nueva.
 - `✅ coldtest-persist-20261204-17*/` y `adb-persist-0*/` (v1, 2026-12-04): `device-access-log-tail.txt`
-  registra varios `action=boot … set sys.usb.config=…,adb rc=0 … result=0` ⇒ `the third-party framework-device-access
+  registra varios `action=boot … set sys.usb.config=…,adb rc=0 … result=0` ⇒ `thirdparty-device-access
   boot` **sí** aplica ADB persistente. El `verdict.txt=FAIL` es un **artefacto de medición** (el
   lector de composición del PC solo vio los nombres de interfaz WINUSB/libusb, no el token `adb`,
   pese a `adb devices` = `device` y `logShowsBootResult0=True`). Coincide con
@@ -201,7 +201,7 @@ solo rutas y hechos.
   firmware). `adb-persist-05/onsight.log` confirma el flag `VA1 … 1` escrito y persistido. ⇒ Ya
   respondido con evidencia; la receta de persistencia (`adb.conf=persistent=1`) está validada por el
   log del dispositivo, no solo por el host.
-- `🟡 the third-party framework-opera-20261203-05/` (app de PC instalando: frida/mitm/procmon/pcap USB): pertenece a la
+- `🟡 thirdparty-opera-20261203-05/` (app de PC instalando: frida/mitm/procmon/pcap USB): pertenece a la
   cadena **crypto/install** de mi alcance; aún no abierta en detalle. La describe
   `RE_INSTALADOR_SELLADO.md`. Se deja para una pasada específica de install/sealed, no para Fase 2 de
   HW.
@@ -211,7 +211,7 @@ solo rutas y hechos.
 
 ### Qué queda para Fase 2 (captura viva) — y qué NO
 - `✅ Ya respondido con evidencia existente (NO necesita HW nuevo):` identidad de `pluginloaderd`
-  v1/v2; lógica de `va_read`/`aw_run`/`the third-party framework-device-access boot`; por qué ADB persiste aquí y se
+  v1/v2; lógica de `va_read`/`aw_run`/`thirdparty-device-access boot`; por qué ADB persiste aquí y se
   cierra solo en el tercero (adb.conf + token + carrera); safe-boot por botón Back; cadena gui-v1.
 - `🟡 Necesita captura viva (Fase 2), acotado:` (1) **confirmar** que al generar `etc/bulk.token` en
   la instalación limpia, `pluginloader-gui-boot` completa, escribe `run/gui-adopted` y el watchdog

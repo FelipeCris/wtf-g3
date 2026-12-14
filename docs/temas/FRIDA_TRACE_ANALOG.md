@@ -13,10 +13,10 @@
   child gating con reanudación, parseo del lanzador). Revisada a mano: el `.js` no escribe.
 - ✅ **Traza 1 en gafas (2026-12-10):** frida se adjunta por PID a `dji_glasses` sin colgar nada,
   pero **no captura el arranque del módem**: `dji_glasses` no lanza `brload`/`fastboot`/`dji_mb_ctrl`
-  ni llama a `av_*`. Quien los lanza es `the third-party framework-analog-host --serve` (ver Registro).
+  ni llama a `av_*`. Quien los lanza es `thirdparty-analog-host --serve` (ver Registro).
 - ❌→✅ **Traza 2 (2026-12-10):** adjunte al `--serve` correcto, pero el *child gating* congeló el
   `getprop` que lanza con `posix_spawn` y el analógico **no arrancó** (reinicio). Corregido: sin gating
-  en `the third-party framework-analog*`; sus hijos se adjuntan sin congelar a partir del evento `spawn-ret`.
+  en `thirdparty-analog*`; sus hijos se adjuntan sin congelar a partir del evento `spawn-ret`.
 - ❌ **Traza 3 (2026-12-10, dos intentos):** frida rompe el arranque del analógico al adjuntarse al
   `--serve` mientras nace o a sus hijos (`host-ready -2`, `FM drain failed to start`). El módem volvió
   a stock limpio (`verify-stock code=0`).
@@ -55,7 +55,7 @@
     los primeros `hashBytes` (64) bytes**. El contenido no se envía;
   - al retorno: `ret`, la duración y, en `session`, los 6 qwords de salida (descriptor).
   - Además: `dlsym` de nombres `av_*`, que muestra quién resuelve `av_protected_upload_v1`;
-    `dlopen`/`android_dlopen_ext`/`dlclose` de rutas `analog` o `/blackbox/system/the third-party framework`; y un
+    `dlopen`/`android_dlopen_ext`/`dlclose` de rutas `analog` o `/blackbox/system/thirdparty`; y un
     observador de módulos (`Process.attachModuleObserver`) que avisa si el loader **se descarga**.
 - **`libanalog_loader.so`**: por defecto **no** se engancha dentro, porque el thunk hace
   `dlopen`/`dlclose` en cada llamada. Si el loader se descarga con ganchos puestos, revertirlos al
@@ -63,7 +63,7 @@
   `av_protected_session_v1/_v2` y `av_protected_upload_v1`. Solo conviene usarlo si una traza previa
   muestra que **no** aparece `module-removed` del loader.
 - **open y openat** (`open`, `open64`, `__open_2`, `openat`, `openat64`, `__openat_2`): se registran la
-  ruta, los flags y el fd cuando la ruta contiene `modem_firmware`, `/blackbox/system/the third-party framework`, `/tmp`,
+  ruta, los flags y el fd cuando la ruta contiene `modem_firmware`, `/blackbox/system/thirdparty`, `/tmp`,
   `/data/local/tmp`, `/dev/bus/usb` o `sparrow`. El tope es `openMax=3000` por proceso; al llegar, los
   ganchos se retiran.
 - **ioctl de usbfs** (opcional): por defecto se activa solo en los **hijos**, no en `dji_glasses`. Cubre
@@ -74,12 +74,12 @@
 
 **Host (`frida_trace_analog.py`, `python -I`)**
 
-- Usa `frida.get_usb_device()` y adjunta a `dji_glasses` por nombre, más los `the third-party framework-analog-host`
-  existentes. Cada 2 s busca procesos `the third-party framework-analog*` nuevos.
+- Usa `frida.get_usb_device()` y adjunta a `dji_glasses` por nombre, más los `thirdparty-analog-host`
+  existentes. Cada 2 s busca procesos `thirdparty-analog*` nuevos.
 - **Child gating**: a un hijo por `fork` se le adjunta solo el gating, para ver su `exec`. En un hijo
   por `exec`, el host registra `path` y `argv` desde el evento `child-added`. Esa es la vía fiable para
   `fastboot`, aunque el proceso dure milisegundos. Si el binario es `dji_mb_ctrl`, `brload`,
-  `fastboot` o `the third-party framework-analog*`, se adjunta el script completo. Los intermediarios (`sh`, `toybox`…)
+  `fastboot` o `thirdparty-analog*`, se adjunta el script completo. Los intermediarios (`sh`, `toybox`…)
   reciben solo gating para seguir a sus hijos.
 - **Cada hijo gateado se reanuda siempre** (`try/finally` en el worker). Al cerrar: se desactiva el
   gating, se reanuda lo que quede en la cola y en `enumerate_pending_children()`, se descargan los
@@ -104,7 +104,7 @@
 
 ## Riesgos
 
-- 🟡 **Puede tumbar `dji_glasses` o `the third-party framework-analog-host`**: inyección de frida, latencia en hilos de
+- 🟡 **Puede tumbar `dji_glasses` o `thirdparty-analog-host`**: inyección de frida, latencia en hilos de
   tiempo real o hijos pausados mientras ADB está saturado. Todo es **volátil**: un reinicio físico de
   las gafas lo deja como estaba. No hay escritura en flash, OTP, el módem ni el sistema de archivos
   (salvo el binario de frida-server en `/data/local/tmp`, que `-Phase stop` borra).
@@ -192,9 +192,9 @@ en el menú normal (**no** en analógico); ADB root disponible. Todo lo que hace
    ```powershell
    & $ft -Phase trace -Seconds 180
    ```
-   Espera a ver `objetivo dji_glasses -> pid N`, `the third-party framework-analog-host --serve -> pid M`, dos líneas
+   Espera a ver `objetivo dji_glasses -> pid N`, `thirdparty-analog-host --serve -> pid M`, dos líneas
    `attached … (objetivo) script=True gating=True` (una por cada pid), luego `hello`, `ready` y
-   `tracing … trazando 180 s`. Si dice `no hay the third-party framework-analog-host --serve vivo`, no pasa nada: si nace
+   `tracing … trazando 180 s`. Si dice `no hay thirdparty-analog-host --serve vivo`, no pasa nada: si nace
    durante la traza lo verá el gating de `dji_glasses`.
 7. **En las gafas**: entra al analógico desde el menú del framework de terceros. Espera a ver video
    unos **20 segundos** y luego **sal** al menú normal. Haz una cosa cada vez y espera a que la
@@ -268,20 +268,20 @@ Variantes opcionales para una segunda pasada:
   `dlopen libliveview_share.so` por segundo que devuelve `0x0` (no instalado). ⇒ `dji_glasses` no
   arranca el módem.
 - 2026-12-10 — ✅ **Árbol de procesos** (de `observe-analog-20261210-101611.log`, `PPid`):
-  `dji_glasses` (976) → `the third-party framework-analog-host --serve` (2998) → `--controller … 5658 36 memfd:196` (3164)
+  `dji_glasses` (976) → `thirdparty-analog-host --serve` (2998) → `--controller … 5658 36 memfd:196` (3164)
   → sesión `stdin` (3165); `--serve` → `--reader --interface 7 --endpoint 0x88 … --fm-monitor` (3166)
   y `--guard` (3168). `pluginloaderd` (2030) cuelga de init. 🟡 `brload`/`dji_mb_ctrl` cuelgan, por
   tanto, de `--serve` o de un descendiente. El `--serve` **ya existe** antes de entrar al analógico,
   así que el gating de `dji_glasses` no lo ve nacer y no recibe el script.
 - 2026-12-10 — ✅ **Corrección:** `--target` del host acepta lista `pid[=nombre],…`; el lanzador
-  añade el PID de `the third-party framework-analog-host --serve` (`pgrep -f`) como segundo objetivo (`-NoServe` lo
+  añade el PID de `thirdparty-analog-host --serve` (`pgrep -f`) como segundo objetivo (`-NoServe` lo
   desactiva). Los ganchos ioctl (`-Ioctl children`) ahora van a los procesos con nombre de script
-  (`the third-party framework-analog*`, `brload`, …) y no a `dji_glasses`. Comprobado en el host: sintaxis Python y
-  PowerShell, parseo `976,2998=the third-party framework-analog-host`.
+  (`thirdparty-analog*`, `brload`, …) y no a `dji_glasses`. Comprobado en el host: sintaxis Python y
+  PowerShell, parseo `976,2998=thirdparty-analog-host`.
 - 2026-12-10 — ❌ **Traza 2 en gafas** (`frida-analog-20261210-202017.log`): adjuntes a `dji_glasses`
-  (976) y a `the third-party framework-analog-host --serve` (4009, script y gating) correctos. Al entrar al analógico (+10,7 s)
+  (976) y a `thirdparty-analog-host --serve` (4009, script y gating) correctos. Al entrar al analógico (+10,7 s)
   el `--serve` llamó a `av_runtime_session_v2` (buffer de 183 B, sha256 `cca3fa21…`, longitud 0x180,
-  cadena en `the third-party framework-analog-host+0x33c7`), luego hizo `dlopen libanalog_loader.so`, `dlsym
+  cadena en `thirdparty-analog-host+0x33c7`), luego hizo `dlopen libanalog_loader.so`, `dlsym
   av_protected_session_v2` y `posix_spawn getprop ro.build.version.incremental` (hijo 16666, rc=0).
   **No llegó ningún `child-added`** para ese hijo: quedó congelado por el gating, el `--serve` esperó
   su salida y el analógico nunca arrancó. Al final, `device-lost` por el reinicio.
@@ -289,8 +289,8 @@ Variantes opcionales para una segunda pasada:
     primero que consulta es la versión del firmware (`ro.build.version.incremental`).
   - ✅ Contraste: en la traza 1 el gating sí funcionó con `fork` (los `sync&` de `dji_glasses`). ⇒ El
     gating de frida 17 en esta G3 **no es seguro con `posix_spawn`**.
-- 2026-12-10 — ✅ **Corrección:** `gating_safe()` desactiva el gating en procesos `the third-party framework-analog*`
-  (objetivo, exec gateado o poll). Cuando el gancho `posix_spawn` devuelve un hijo `the third-party framework-analog*` con
+- 2026-12-10 — ✅ **Corrección:** `gating_safe()` desactiva el gating en procesos `thirdparty-analog*`
+  (objetivo, exec gateado o poll). Cuando el gancho `posix_spawn` devuelve un hijo `thirdparty-analog*` con
   rc=0, el host le adjunta el script **sin gating** en otro hilo. A `brload`/`fastboot`/`dji_mb_ctrl` no
   se adjunta: su `argv` ya queda en el evento `spawn`. Engancharse a mitad de una carga del módem sería
   un riesgo innecesario. Limitación 🟡: el adjunte tardío (~0,5–1 s) puede perder lo que haga el hijo
@@ -301,7 +301,7 @@ Variantes opcionales para una segunda pasada:
 - 2026-12-10 — ❌ **Traza 3 en gafas, dos intentos** (`frida-analog-20261210-202531.log` y
   `frida-analog-20261210-202903.log`; diagnóstico en `build/logs/diag-analog-crash.txt`, todo ignorado).
   Tras el reinicio, el `--serve` **no** existe hasta la primera petición analógica: `dji_glasses` lo lanza
-  con `posix_spawn` (`[HOST] posix_spawn … the third-party framework-analog-host --serve`). El gating de `dji_glasses` vio
+  con `posix_spawn` (`[HOST] posix_spawn … thirdparty-analog-host --serve`). El gating de `dji_glasses` vio
   el `fork`; el host se adjuntó por `spawn-ret`, y el adjunte tardó ~13 s y falló con `script-fail: the
   connection is closed`. Después, las dos sesiones dieron `connection-terminated` y frida-server cayó.
   `analog-session.log`:
@@ -333,10 +333,10 @@ Variantes opcionales para una segunda pasada:
      `dlopen libanalog_loader.so` → `dlsym av_protected_session_v2`.
   2. `getprop ro.build.version.incremental`, luego `getprop dji.sdrs_agent_service` ×2 (preflight).
   3. `open /vendor/modem_firmware/sparrow2/za530_pro/{ap,dsp,l1c,cp}.img`, y tras cada uno
-     `sha256sum /tmp/g3-analog-the third-party framework/session/<img>`. ⇒ **copia** las 4 imágenes del perfil `za530_pro`
+     `sha256sum /tmp/g3-analog-thirdparty/session/<img>`. ⇒ **copia** las 4 imágenes del perfil `za530_pro`
      a la sesión y verifica la copia.
   4. `setprop dji.sdrs_agent_service 0` (detiene el agente stock) y `getprop` de comprobación.
-  5. `the third-party framework-analog-host --guard-inspect`, luego `--reader --interface 7 --endpoint 0x88 --duration 2
+  5. `thirdparty-analog-host --guard-inspect`, luego `--reader --interface 7 --endpoint 0x88 --duration 2
      --read-bytes 4096` (sonda de 2 s del grifo FM).
   6. 27,8 **`dji_mb_ctrl -S test -R diag -g 28 -t 1 -q 115 -s 0x3e -c 1 -o 10000000 00`** (un único
      comando de diagnóstico al módem).
@@ -348,8 +348,8 @@ Variantes opcionales para una segunda pasada:
      **`cpnvram`=`session/analog-before.bin`**, `rfnvram`=`/cali/sdr/nvram/rf_nvram.bin`,
      `ipc`=`za530_pro/ipc.bin`, **`dsp`/`l1c`/`cp`/`ap`=`session/*.img`** (las copias).
   10. 35,7 `--reader --interface 7 --endpoint 0x88 --duration 4294967295 --read-bytes 65536
-      --async-urbs 32` (lector continuo) y **`--controller-upload /tmp/g3-analog-the third-party framework/session`**.
-  11. 41,1 `--controller /tmp/g3-analog-the third-party framework/session 5880 36 memfd:196`. En la sesión anterior era
+      --async-urbs 32` (lector continuo) y **`--controller-upload /tmp/g3-analog-thirdparty/session`**.
+  11. 41,1 `--controller /tmp/g3-analog-thirdparty/session 5880 36 memfd:196`. En la sesión anterior era
       `5658 36`: 🟡 el 1.er número parece la frecuencia elegida en MHz.
   12. 58,1 `dlclose` del loader; `av_runtime_session_v2` → **`-115`** a los 33 638 ms,
       `out6=[191, …, 4294967297, 0, 0, 1]`. Sin video; la interfaz volvió al menú.
@@ -385,7 +385,7 @@ Variantes opcionales para una segunda pasada:
   `analog-before.bin` hace `ls`, `sha256` y `cmp` de cada archivo de la sesión contra
   `za530_pro/` y `sparrow2/`, guarda la cabecera de 64 B de los `.img` y compara `analog-before.bin`
   con los `cp_nvram` de `/cali` y `/vendor`. Registra el `cmdline` y los fds (usb/memfd/sesión) de
-  cada `the third-party framework-analog*`. Copia los archivos < 64 KiB a una carpeta ignorada; esos `.bin` **no se
+  cada `thirdparty-analog*`. Copia los archivos < 64 KiB a una carpeta ignorada; esos `.bin` **no se
   suben** (pueden llevar calibración de la unidad). Comprobado en el host: sintaxis de PowerShell y
   `sh -n` del script del dispositivo.
 
@@ -401,10 +401,10 @@ Variantes opcionales para una segunda pasada:
 | `d99e19d` | feat(sdr): Trace-ThirdPartyAnalog.ps1 -- passthrough -Target (nombre o pid) al host |
 | `f59b865` | docs(frida): bitacora completa -- diseno, garantias, riesgos, pruebas en host, prueba en gafas y plan B |
 | `19eb314` | fix(sdr): trazador frida sin ART -- adjuntar por PID (pidof) y sin enumerar procesos (--poll 0) |
-| `7ab788f` | fix(sdr): trazador frida -- adjuntar tambien a the third-party framework-analog-host --serve (quien lanza brload/dji_mb_ctrl) |
+| `7ab788f` | fix(sdr): trazador frida -- adjuntar tambien a thirdparty-analog-host --serve (quien lanza brload/dji_mb_ctrl) |
 | `d085409` | docs(frida): traza 1 en gafas -- dji_glasses no arranca el modem; arbol de procesos y correccion |
 | `ec290a2` | docs(frida): tabla de commits al dia |
-| `ac4b72a` | fix(sdr): trazador frida -- sin child gating en the third-party framework-analog* (posix_spawn quedaba congelado) |
+| `ac4b72a` | fix(sdr): trazador frida -- sin child gating en thirdparty-analog* (posix_spawn quedaba congelado) |
 | `7b40285` | docs(frida): traza 2 -- gating congelo posix_spawn; sesion via av_protected_session_v2; correccion |
 | `d74b8bf` | fix(sdr): trazador frida en modo minimo por defecto -- solo --serve en reposo, sin gating ni hijos |
 | `c5ffee4` | docs(frida): traza 3 -- frida rompe el arranque; loader corre en --serve; modo minimo |

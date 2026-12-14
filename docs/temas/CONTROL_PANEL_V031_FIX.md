@@ -31,7 +31,7 @@ y del presupuesto del recorrido ([`PANEL_SCAN_BUDGET_SOL.md`](PANEL_SCAN_BUDGET_
 | Traza (`*.trace`) y etapas | `framework/mods/ew_panel_log.{c,h}` |
 | Puerta de apertura y pila | `framework/mods/mods/control-panel/control_panel_runtime.{c,h}` |
 | Mod (foco, force-open, hooks) | `framework/mods/mods/control-panel/control_panel.c` |
-| Crash-guard del loader (`crashes=`) | `framework/mods/loader/loader.c`, `loader_config.h` (`WTF-G3_SURVIVE_S 30`, `WTF-G3_CRASH_WINDOW_S 120`) |
+| Crash-guard del loader (`crashes=`) | `framework/mods/loader/loader.c`, `loader_config.h` (`WTFG3_SURVIVE_S 30`, `WTFG3_CRASH_WINDOW_S 120`) |
 
 ## 2. Bitácora
 
@@ -44,11 +44,11 @@ y del presupuesto del recorrido ([`PANEL_SCAN_BUDGET_SOL.md`](PANEL_SCAN_BUDGET_
 - ✅ `wtfg3_ew_panel_start` (`ew_panel_ew.c`, rama de `wtfg3_trace_ended_in_hook`) pone
   `wtfg3_scan_enabled = false` si la traza anterior terminó en una etapa propia (`bsp`, `scan`, `census`,
   `frame`, `key`, `teardown`), y también si la traza no se puede abrir.
-- ✅ Con el escaneo apagado, `wtfg3_sample` deja `info.result = WTF-G3_SCAN_OFF`, contenedor nulo y
-  `wtfg3_stock_update(..., container = 0, ...)` devuelve `WTF-G3_STOCK_UNKNOWN` en cada pasada. Ese valor
+- ✅ Con el escaneo apagado, `wtfg3_sample` deja `info.result = WTFG3_SCAN_OFF`, contenedor nulo y
+  `wtfg3_stock_update(..., container = 0, ...)` devuelve `WTFG3_STOCK_UNKNOWN` en cada pasada. Ese valor
   es el que reciben `hooks->key` (`wtfg3_key_hook`) y `wtfg3_ew_panel_stock_state()`.
 - ✅ `wtfg3_panel_key` y `wtfg3_panel_open_forced` (`control_panel_runtime.c`) exigen
-  `stock == WTF-G3_STOCK_CLOSED_250` antes de consultar `ops->stock_clear`. Con `UNKNOWN` permanente, ni
+  `stock == WTFG3_STOCK_CLOSED_250` antes de consultar `ops->stock_clear`. Con `UNKNOWN` permanente, ni
   `207` ni `control-panel-open` pueden abrir en todo el arranque, y la tecla no se consume (por eso
   no hay `key sound ew=207`). Coincide con el arranque C de §8: ni `panel attached` ni `key sound ew=207`,
   con `stock focus: clean` presente.
@@ -66,7 +66,7 @@ Qué dice la evidencia disponible:
   llegó al disco. No identifica el hilo que murió: en la caída de primer arranque el tombstone mostró
   el hilo `McTutorialState` con la traza en `stage=idle` (`PANEL_KEYDIAG_FIRSTBOOT_SOL.md`).
 - ✅ `crashes=1` lo cuenta el crash-guard (`wtfg3_crash_guard_step`) cuando el `main` anterior no se marcó
-  limpio (no llegó a los 30 s de `WTF-G3_SURVIVE_S`) y el arranque actual empieza dentro de 120 s. Implica
+  limpio (no llegó a los 30 s de `WTFG3_SURVIVE_S`) y el arranque actual empieza dentro de 120 s. Implica
   que el proceso de B murió en sus primeros 30 s desde el inicio del loader, cuando los recorridos
   apenas llevaban segundos armados. 🟡 Un apagado físico en esa ventana produce el mismo
   `crashes=1`; §8 no registra tombstone ni `ew_wdg_anr` de esa muerte, así que no se puede
@@ -101,10 +101,10 @@ Qué se descarta o se confirma con el código:
 
 ### 2.3 Decisión 1: la puerta de apertura es el foco ✅
 
-- ✅ **Decisión:** se **quita el requisito de `WTF-G3_STOCK_CLOSED_250`** y el estado de cajones pasa a
+- ✅ **Decisión:** se **quita el requisito de `WTFG3_STOCK_CLOSED_250`** y el estado de cajones pasa a
   ser un veto solo con evidencia positiva. En `control_panel_runtime.c` (`wtfg3_drawers_allow`):
   `UNKNOWN` (escaneo apagado, modo seguro, pausado, diferido o sin resolver) y `CLOSED_WAIT` **no
-  bloquean**; solo `WTF-G3_STOCK_OPEN` (un recorrido que terminó a tiempo y vio una distancia ≠ 0)
+  bloquean**; solo `WTFG3_STOCK_OPEN` (un recorrido que terminó a tiempo y vio una distancia ≠ 0)
   veta. La consulta al foco va primero, así que los rechazos por foco se siguen registrando
   (`panel open refused: …`) igual que en v0.2.1/v0.3.
 - ✅ **Justificación con la evidencia de §8 y §9.8:**

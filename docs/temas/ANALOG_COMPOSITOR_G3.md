@@ -51,7 +51,7 @@ Evidencia de firmware (solo lectura): `captures/full-dump-20261204-160932/`
 | --- | --- | --- | --- |
 | `display-hook` | Exporta `duss_hal_display_push_frame` y depende de `LD_PRELOAD` para interponerse | El loader G3 entra por `self_lib` con `dlopen` (`framework/mods/loader/loader.c`, cabecera). Un `.so` cargado con `dlopen` no interpone símbolos ya resueltos. En G3 el llamador es `libdisp_eng.so`, detrás del compositor c2d | ❌ No aplica |
 | `sdr-view` | Busca mapeos dmabuf de 1920×1080×4 y copia el canvas ×2 por CPU. Depende del `repush` de `display-hook` | La GUI G3 se compone con c2d en `liblw_compositor.so`. Escribir en buffers EW compite con el redibujado y no hay `repush` | ❌ No aplica (decisión de diseño, sin prueba en HW) |
-| `sdr-view`, semántica | Se pausa mientras existe `analog-on` | En el contrato vigente `analog-on` significa "WTF-G3 Analog seleccionado" y debe mostrar el canvas | ❌ Semántica opuesta |
+| `sdr-view`, semántica | Se pausa mientras existe `analog-on` | En el contrato vigente `analog-on` significa "WTFG3 Analog seleccionado" y debe mostrar el canvas | ❌ Semántica opuesta |
 | `sdr-view`, entrada | `/dev/input/event0` y `event3`, teclas 1 y 158 | `zv902_gui_input.json` declara dispositivos por nombre: `gpio_keys`, `omc_keys`, `wheel_keys`, `ext_touch`, `ext_key`. `LinuxKey` 158, 28, 103, 108, 105, 106 | 🟡 Las rutas `eventN` no están verificadas en G3; se usa el nombre |
 | Resolución | 1920×1080 ARGB | 1920×1080 ARGB (`zv90x_gui_disp.json`) | ✅ Igual |
 | `dji_vop_display.{c,h}` | Backend ioctl directo a `/dev/dji_display` y `/dev/ion` | Escrito desde la RE de G3 1600 (`REA-QWEN/work/duss_display_plane_re.md`) | ✅ Aplica; ver verificación propia abajo |
@@ -710,7 +710,7 @@ Ramas `fix/analog-compositor-punch` y `docs/analog-compositor-punch-close`
   con su `ViewsImage` embebido en `+0xa8`) que tapa el 100 % de `VIDEO0`.
 - ✅ **Cómo lo vuelve visible el framework de terceros:** el análisis estático
   de solo lectura (`docs/temas/THIRDPARTY_DRAW_PATH_RE.md`) confirma que
-  `the third-party framework-analog-host` también usa `VIDEO0` en `order = 0` con formato **NV12**
+  `thirdparty-analog-host` también usa `VIDEO0` en `order = 0` con formato **NV12**
   (`duss_fmt = 2` → `kapi_fmt = 2`), y que `libgoggles_ui.so` hace visible ese
   plano **perforando `GRAPH0`** desde el hilo GUI de Embedded Wizard: pone el
   `ViewsImage` de `DuBackgroundBackgroundImage` a alfa 0 mediante
@@ -960,7 +960,7 @@ adb shell touch /data/local/tmp/wtfg3/sdr-canvas.bin /data/local/tmp/wtfg3/analo
 
 ### D. Extremo a extremo (cuando `s2_sdr_daemon` corra en G3)
 
-Status → Switch → "WTF-G3 Analog" → Confirm. `analog-source.log` registra
+Status → Switch → "WTFG3 Analog" → Confirm. `analog-source.log` registra
 `ipc: menu.cmd published command=analog`. El daemon crea `analog-on`. El
 compositor muestra el placeholder hasta que `set-mode analog band R ch N
 freq F` en `analog.cmd` produce canvas fresco (`view: placeholder -> canvas`).

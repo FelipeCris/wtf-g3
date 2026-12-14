@@ -50,7 +50,7 @@ adb shell 'mount -o remount,rw /vendor && echo ok > /vendor/.wtfg3_probe && \
   ls -Z /vendor/.wtfg3_probe && rm -f /vendor/.wtfg3_probe && mount -o remount,ro /vendor'
 ```
 - En **Permissive**: escribe/borra sin `Permission denied` (AVC auditados pero permitidos) -> el instalador sirve. OK
-- En **Enforcing**: fallará (`avc: denied`) y `--install` aborta salvo `--allow-enforcing`; alternativa dura = escritor en dominio `dji_services` (como the third-party framework).
+- En **Enforcing**: fallará (`avc: denied`) y `--install` aborta salvo `--allow-enforcing`; alternativa dura = escritor en dominio `dji_services` (como ThirdParty).
 
 ## Paso 3 — Instalar (reversible, backup automático) — **requiere autorización**
 ```

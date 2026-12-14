@@ -48,14 +48,14 @@ dmesg y la grabación nueva.
 |---|---|---|---|
 | 1 | `p1-estado/` | `analog-decoder.status` + `analog-dvr.status`, 1/s | 109 muestras, hueco máx. 6 s. Sin anomalías visibles. |
 | 2 | `p2-logcat/` | logcat `-b all` en directo | 50.736 líneas. Sin anomalías visibles. |
-| 3 | `p3-procesos/` | `top` + hilos de `the third-party framework-analog-host`/`dji_glasses`, cada 5 s | 28 muestras. Sin anomalías visibles. |
+| 3 | `p3-procesos/` | `top` + hilos de `thirdparty-analog-host`/`dji_glasses`, cada 5 s | 28 muestras. Sin anomalías visibles. |
 | 4 | `p4-menu-rapido-estado/` | como la 1, con **menú rápido** | 115 muestras. **No se trabó.** |
 
 - ✅ **Grabaciones DVR de v2:** HEVC 640×288, 50 fps, ~4,04 Mb/s, SAR 3:5 (DAR 4:3).
   `VISR_0004` 562 frames/11,24 s; `VISR_0005` 345/6,90 s; `VISR_0006` 405/8,10 s. Contadores de
   fallo (`gaps`, `frames_dropped`, `aus_lost`, `enc_restarts`) en 0 en todas.
 - ✅ **CPU con vídeo analógico** (pasada 3): en reposo 77–87 % libre; cargando el analógico 32–52 %
-  (`dji_media_server`); con vídeo **0,2–1 % libre en los picos**. `the third-party framework-analog-host --reader` consume
+  (`dji_media_server`); con vídeo **0,2–1 % libre en los picos**. `thirdparty-analog-host --reader` consume
   53–63 % del total (~1,8 de 4 núcleos): tres hilos a `rtprio 2` (~43 % de un núcleo cada uno) y uno a
   `rtprio 49`. La carga promedio (16–22) no refleja CPU saturada en reposo, sino hilos en cola.
 - ✅ **`ew_gui_thread` de `dji_glasses` corre a `rtprio 2`**, la misma prioridad RT que los tres hilos

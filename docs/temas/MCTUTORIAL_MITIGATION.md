@@ -93,8 +93,8 @@ las cadenas se leen en `offset = vaddr - 0xd000`.
 
 ## 2. Mitigación del framework de terceros (conceptual, clean-room)
 
-Procedencia: cadenas e importaciones de `libthe third-party framework-gui-boot.so` (framework de terceros, solo
-lectura, `captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/share/gui-boot/`).
+Procedencia: cadenas e importaciones de `libthirdparty-gui-boot.so` (framework de terceros, solo
+lectura, `captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/share/gui-boot/`).
 No se copia código.
 
 - ✅ Importa `dlopen`/`dlsym`/`dladdr`, `__system_property_get`, `open/read` y `memset`, y
@@ -168,7 +168,7 @@ No se copia código.
   sintéticas sin fallos (parser de maps, lecturas troceadas de 1 y 4 bytes, línea larga,
   sufijos falsos y `(deleted)`, Build ID/ELF/huellas/GOT/permisos alterados, bloqueo y
   asignación fallidos, "ya existe" sin tocar `+0x38`, carrera con otro hilo que crea el
-  `Manager` mientras tiene `mLock`). Con `WTF-G3_MCT_REAL_LIB` apuntando al `libapp_util.so`
+  `Manager` mientras tiene `mLock`). Con `WTFG3_MCT_REAL_LIB` apuntando al `libapp_util.so`
   38460 local, **70 comprobaciones** sin fallos: la imagen stock mapeada en búfer da
   `fresh-allocation armed`, bloque de 232 bytes a cero, `mov w0,#232` en `0x1b8564` y
   `ldr x0,[x19,#56]` en `0x1b9d8c`; un bit alterado en `getInstance` da `code fingerprint
@@ -176,7 +176,7 @@ No se copia código.
 - ✅ Mismo test con `-fsanitize=address,undefined`: 70/70, sin informes.
 - ✅ `gcov`: **99,54 %** de las 218 líneas de `mctutorial_guard.h` ejecutadas.
 - ✅ `framework/mods/loader/test_mct_smoke.sh`: compila el `loader.c` real como `.so` en host
-  y lo carga con un driver (`WTF-G3_ALLOW_ANY_EXE=1`): sin biblioteca → `skipped:
+  y lo carga con un driver (`WTFG3_ALLOW_ANY_EXE=1`): sin biblioteca → `skipped:
   libapp_util.so not mapped`; con una `.so` x86_64 llamada `libapp_util.so` → `skipped:
   unexpected ELF layout`; con la bandera → `opted out by flag`. 3/3.
 - ✅ `sh framework/mods/loader/test_host.sh` (WSL) completo: `test_health OK`,

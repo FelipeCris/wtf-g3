@@ -15,7 +15,7 @@ original en disco. El repositorio no constituye un respaldo de esa evidencia.
 
 ## Qué permanece local
 
-Capturas de red/USB/Frida/ProcMon, imágenes eMMC, firmware, paquetes de the third-party framework,
+Capturas de red/USB/Frida/ProcMon, imágenes eMMC, firmware, paquetes de ThirdParty,
 ejecutables, bibliotecas compiladas, archivos comprimidos, dependencias, caches,
 grabaciones, sesiones y credenciales. `.gitignore` excluye esas rutas y formatos.
 Los respaldos y capturas existentes se conservan sin cambios.
@@ -76,15 +76,15 @@ elimina del historial. No omitir las validaciones.
 > herramienta de terceros son normales mientras investigamos. Esta compuerta corre
 > **solo al publicar**.
 
-1. **La palabra "the third-party framework" NO debe aparecer en nada publicable.** (La palabra "OpenDJI"
+1. **La palabra "ThirdParty" NO debe aparecer en nada publicable.** (La palabra "OpenDJI"
    sí puede quedarse.)
    - **Archivos que solo la mencionan** (tracker, `ROADMAP`, `HANDOFF`, `INDEX`, nuestras
-     RE que la citan como fuente): reescribir "the third-party framework" → **"el framework de terceros"**.
+     RE que la citan como fuente): reescribir "ThirdParty" → **"el framework de terceros"**.
    - **Archivos cuyo tema ENTERO es esa herramienta** (dumps/manifiestos, RE de la
-     herramienta, tooling `install-the third-party framework*.ps1`/`uninstall-the third-party framework.ps1`, `capture-kit/*the third-party framework*`,
-     `gem/front*/the third-party framework*`, `docs/the third-party framework-explainer.html`): **desrastrear** a evidencia local
+     herramienta, tooling `install-thirdparty*.ps1`/`uninstall-thirdparty.ps1`, `capture-kit/*thirdparty*`,
+     `gem/front*/thirdparty*`, `docs/thirdparty-explainer.html`): **desrastrear** a evidencia local
      ignorada (siguen en disco, no se publican). No se "vacían", se sacan de lo publicable.
-   - **Nombres de archivo** con `THIRD-PARTY`/`the third-party framework`: renombrar.
+   - **Nombres de archivo** con `THIRDPARTY`/`thirdparty`: renombrar.
 2. **La herramienta de terceros NO figura como inspiración ni crédito** en ningún lado.
    Fue objeto de ingeniería inversa / referencia de estudio, nada más. El ethos de
    "modding abierto" se enmarca de forma propia (a lo sumo guiño cultural tipo WTFOS),
@@ -92,4 +92,4 @@ elimina del historial. No omitir las validaciones.
 3. **Historial de git:** limpiar el árbol actual NO borra la palabra de los commits viejos.
    Purgar con `git filter-repo` (junto con el scrub de secretos pendiente; ver
    `secrets/HISTORY_SCRUB.md`).
-4. Verificación de cierre: `git grep -i the third-party framework` sobre el árbol rastreado debe dar **0**.
+4. Verificación de cierre: `git grep -i thirdparty` sobre el árbol rastreado debe dar **0**.

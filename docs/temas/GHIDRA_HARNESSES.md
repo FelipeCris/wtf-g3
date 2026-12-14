@@ -120,7 +120,7 @@ sintética. El flujo actual usa el post-script versionado.
 
 ## Cadena de herramientas para ELF **AArch64 / arm64** (2026-12-04)
 
-Las `.so`/ELF de las gafas (the third-party framework, firmware) son **AArch64 (ELF64, arm64)**. El
+Las `.so`/ELF de las gafas (ThirdParty, firmware) son **AArch64 (ELF64, arm64)**. El
 `objdump`/`readelf` GNU de msys64 (`/c/msys64/ucrt64/bin/objdump`) está compilado
 **solo para x86_64** y **no desensambla arm64** (`objdump --info` no lista
 `aarch64`). Para arm64 usar estas herramientas, todas ya instaladas y en el
@@ -143,7 +143,7 @@ Paseo**: los procesos que lanza el daemon (incluidos terminales y subagentes)
 lo encuentran de inmediato.
 
 **Verificado (2026-12-04)** contra
-`captures/full-dump-20261204-160932/blackbox/blackbox/system/the third-party framework/lib/libpluginloader-shim.so`
+`captures/full-dump-20261204-160932/blackbox/blackbox/system/thirdparty/lib/libpluginloader-shim.so`
 (ELF64 AArch64): `llvm-objdump -d` desensambla correctamente (`bti c`, `adrp`,
 `add`, `b`…) y `llvm-readelf -s --dyn-syms` lista 95 símbolos `FUNC`. La prueba
 se repitió **a través de un terminal creado por Paseo** y resolvió

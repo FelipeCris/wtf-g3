@@ -8,14 +8,14 @@
 
 ## ¿Necesito gafas "stock"? ¿Tengo que reflashear firmware? → **NO hay que reflashear**
 - **Usa la 2ª G3 de pruebas.** El test necesita la unidad en estado **stock** porque nuestro hook usa
-  `ro.boot.json`, y si the third-party framework está instalado **ya usa ese mismo `ro.boot.json`** (apunta a su `the third-party framework-gui.json`):
-  habría conflicto. Por eso se prueba sobre una unidad **sin the third-party framework**.
+  `ro.boot.json`, y si ThirdParty está instalado **ya usa ese mismo `ro.boot.json`** (apunta a su `thirdparty-gui.json`):
+  habría conflicto. Por eso se prueba sobre una unidad **sin ThirdParty**.
 - **Para dejarla stock NO se reflashea.** Dos casos:
-  1. **Tiene the third-party framework:** córrele `framework/install/uninstall-the third-party framework.ps1`. Dispara el **removedor oficial de
-     the third-party framework** (`the third-party framework-removal`): restaura `/vendor/default.prop` (quita el hook `ro.boot.json`), restaura
-     `the third-party framework-gui.json`, para servicios y borra `/blackbox/system/the third-party framework`. Tras reiniciar queda **100% stock,
+  1. **Tiene ThirdParty:** córrele `framework/install/uninstall-thirdparty.ps1`. Dispara el **removedor oficial de
+     ThirdParty** (`thirdparty-removal`): restaura `/vendor/default.prop` (quita el hook `ro.boot.json`), restaura
+     `thirdparty-gui.json`, para servicios y borra `/blackbox/system/thirdparty`. Tras reiniciar queda **100% stock,
      sin reflash**. (Ojo: tras desinstalar, el ADB se apaga en el siguiente arranque — era persistencia de
-     the third-party framework; lo re-habilitas con toolya para el test.)
+     ThirdParty; lo re-habilitas con toolya para el test.)
   2. **Ya está limpia:** no hay nada que hacer; arranca Enforcing y con ADB apagado.
 - **¿Cuándo SÍ reflashearías?** Solo como **último recurso** si algo quedara irrecuperable (boot-loop que
   ni power-cycle, ni kill-switch, ni `--revert` arreglan, o `/vendor` corrupto). Nuestro instalador **solo
@@ -24,7 +24,7 @@
 
 ## Preparación (una vez)
 1. Conecta la **2ª G3** por USB. Déjala stock (ver arriba).
-2. Enciende **ADB root** (vía toolya, como en el flujo de `install-the third-party framework.ps1`). Verifica:
+2. Enciende **ADB root** (vía toolya, como en el flujo de `install-thirdparty.ps1`). Verifica:
    ```
    adb devices                         # un device en estado 'device'
    adb shell id                        # uid=0 ... context=u:r:su:s0
@@ -49,7 +49,7 @@ Si sigue **Enforcing** (típico en unidad limpia; la policy bloquea `setenforce`
 (escribe `selinux_state` por devmem, por la **interfaz ADB**):
 ```
 adb kill-server                      # libera el handle del interfaz ANTES de toolya
-toolya selinux permissive --yes      # (el mismo mecanismo que usa install-the third-party framework.ps1)
+toolya selinux permissive --yes      # (el mismo mecanismo que usa install-thirdparty.ps1)
 adb shell getenforce                 # -> 'Permissive'
 ```
 > Es de sesión: tras reboot vuelve a Enforcing. El loader ya estará instalado, pero si quieres repetir el
@@ -102,7 +102,7 @@ adb shell 'getprop ro.boot.json'                   # -> vacío
 1. **Power-cycle físico:** gesto DJI (toque corto + toque largo). 
 2. **Kill-switch:** `adb shell 'touch /data/local/tmp/wtfg3/DISABLED'` → arranca stock.
 3. **Revert total:** `--revert --yes --i-own-this-device` (restaura `default.prop` del backup).
-4. **Último recurso:** `uninstall-the third-party framework.ps1` (si hubiera restos) / reflash (no debería hacer falta nunca).
+4. **Último recurso:** `uninstall-thirdparty.ps1` (si hubiera restos) / reflash (no debería hacer falta nunca).
 `/system` nunca se toca (dm-verity).
 
 ## Matriz de éxito

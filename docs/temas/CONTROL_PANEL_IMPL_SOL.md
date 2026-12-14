@@ -95,7 +95,7 @@ Rama `fix/panel-keydiag-log`. Resultado de partida en la 2.ª G3 (fw `01.00.1600
   - modo `0600` cuando el sistema de archivos lo respeta;
   - worker con orden por hilo y descartes contados (en una ráfaga de 1200 líneas desde 4 hilos se escriben unas 280 y el resto queda en `dropped`);
   - directorio ausente, rechazo de symlink y tope de 1 MiB;
-  - el `init` real de `panel-keydiag` en un directorio temporal (`WTF-G3_PANEL_DIR`) con flag ausente, ambas flags, device o build no admitidos y gate de `libew_gls.so` sin imagen en el host;
+  - el `init` real de `panel-keydiag` en un directorio temporal (`WTFG3_PANEL_DIR`) con flag ausente, ambas flags, device o build no admitidos y gate de `libew_gls.so` sin imagen en el host;
   - el formato de línea de tecla desde el worker.
 
   `test_control_panel.c` comprueba que `panel attached` y `panel detached` pasan por el logger.

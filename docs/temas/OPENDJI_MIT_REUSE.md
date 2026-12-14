@@ -22,7 +22,7 @@
 
 | Pieza (en el clon) | Para qué nos sirve | Prioridad | Nota de solape |
 |---|---|---|---|
-| `sdr/s2_sdr_daemon.c`, `sdr/fm_cvbs_demod.{c,h}`, `sdr/test_fm_cvbs.c` | Ruta **OpenDJI del analógico** (bringup del die Sparrow2 + demod CVBS), base del frente analógico interno | **Alta** | Complementa nuestra ruta the third-party framework (gate S2); ver [`OPENDJI_HANDOFF_ANALOGICO.md`](OPENDJI_HANDOFF_ANALOGICO.md) |
+| `sdr/s2_sdr_daemon.c`, `sdr/fm_cvbs_demod.{c,h}`, `sdr/test_fm_cvbs.c` | Ruta **OpenDJI del analógico** (bringup del die Sparrow2 + demod CVBS), base del frente analógico interno | **Alta** | Complementa nuestra ruta ThirdParty (gate S2); ver [`OPENDJI_HANDOFF_ANALOGICO.md`](OPENDJI_HANDOFF_ANALOGICO.md) |
 | `mods/api.h`, `mods/hookkit.h`, `mods/loader/` | ABI de mods + loader base; ya **extendido por nosotros** para G3 (`self_lib`/`ro.boot.json`) en el Frente 3 | Media | Ya tenemos la versión G3 en `REA-QWEN/work/opendji-wt-boot-json/`; traer solo lo que falte |
 | `mods/mods/menu-inject/` | Patrón de inyección de menú; ya **portado a G3** en el Frente 2 | Baja | Atado a N3 `0900` con offsets GOT; nuestro port G3 es lo aprovechable |
 | `tools/` (scripts bringup `s2_*.py`, `die_status.py`, `safe_restore.py`) | Utilidades de diagnóstico del die/SDR | Media | Python stdlib; revisar antes de usar en hardware |
@@ -37,7 +37,7 @@ Cuando una pieza MIT se traiga **de verdad** al repo versionado (no solo al clon
    archivos traídos + **qué modificamos** (clean-room: nuestras modificaciones marcadas con comentario
    de cabecera `// visualRea: <cambio>`).
 4. Respetar `.gitignore` y el límite de 5 MiB; nada de binarios compilados (se recompilan).
-5. **Clean-room intacto:** solo MIT de OpenDJI + firmware stock DJI; **nada de binarios/formatos de the third-party framework**.
+5. **Clean-room intacto:** solo MIT de OpenDJI + firmware stock DJI; **nada de binarios/formatos de ThirdParty**.
 
 ## 4. Estado
 
@@ -46,4 +46,4 @@ Cuando una pieza MIT se traiga **de verdad** al repo versionado (no solo al clon
   clasificación nuestro-vs-base por diff contra el merge-base `c140dbf`. El clon `REA-QWEN/work/ext/OpenDJI/`
   (ignorado) queda solo como referencia de upstream.
 - Build-verificado: host tests VOP (140/0) y `fm_cvbs` PASS; cross-compile aarch64 limpio de VOP/SDR y
-  `.so` bionic de los mods (ver `THIRD-PARTY_INDEPENDENCIA_PROGRAMA.md`). Nada probado en gafas.
+  `.so` bionic de los mods (ver `THIRDPARTY_INDEPENDENCIA_PROGRAMA.md`). Nada probado en gafas.

@@ -1,4 +1,4 @@
-# Acción de WTF-G3 Analog desde Status → Switch
+# Acción de WTFG3 Analog desde Status → Switch
 
 Rama `feature/analog-click-action`. Objetivo acotado a DJI Goggles 3
 `e3t_zv902`. La admisión vigente en el selector corresponde a firmware
@@ -70,15 +70,15 @@ gate: build-id verified libewrte_gfx_soft.11.00.so
 ready: six slots installed, RELRO restored; waiting for Status > Switch
 switch: native type 22 and outlet verified
 switch: native type 23 locked stock=N
-switch: At served WTF-G3 Analog index=N
-selection: opening WTF-G3 Analog confirmation
-selection: WTF-G3 Analog confirmed
+switch: At served WTFG3 Analog index=N
+selection: opening WTFG3 Analog confirmation
+selection: WTFG3 Analog confirmed
 ipc: menu.cmd published command=analog
 ```
 
-Al pulsar Cancel en el diálogo propio, esperar `selection: WTF-G3 Analog cancelled`
+Al pulsar Cancel en el diálogo propio, esperar `selection: WTFG3 Analog cancelled`
 y `ipc: menu.cmd published command=close`. Para comprobar el retorno a stock,
-confirmar primero WTF-G3 Analog y luego una aeronave stock. Esperar
+confirmar primero WTFG3 Analog y luego una aeronave stock. Esperar
 `selection: stock aircraft confirmed` y `ipc: menu.cmd published command=close`.
 En ambos casos, comprobar por separado que el daemon consume `menu.cmd` y
 que `analog-on` cambia según el comando. `published` confirma la entrega al
