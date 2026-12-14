@@ -1,0 +1,21 @@
+# Build artifacts
+*.o
+*.obj
+*.a
+*.elf
+a.out
+test_fm_cvbs
+test_s2_usb_stream
+build/
+dist/
+
+# Firmware / dumps must never enter this repo (only hashes/metadata)
+*.img
+*.bin
+*.dump
+
+# Editor / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

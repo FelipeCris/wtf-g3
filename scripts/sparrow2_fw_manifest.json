@@ -1,0 +1,501 @@
+{
+ "note": "Fingerprints de las imagenes stock del modem Sparrow2 (G3, volcado 2026-12-04). cksum_plain es de la cabecera en claro e identifica la build sin descifrar. Solo metadatos y hashes; NO contiene firmware.",
+ "source": "captures/full-dump-20261204-160932/system/vendor/modem_firmware/sparrow2",
+ "images": [
+  {
+   "drone": "universal",
+   "image": "ap.img",
+   "size": 390336,
+   "cksum_plain": 928368508,
+   "date_bcd": 539363113,
+   "module_ver": 0,
+   "sha256": "f4cb5fb52e40efabdc4b5e655ab8c3fa8b0b571b927aa4295b27f729c34403c0"
+  },
+  {
+   "drone": "universal",
+   "image": "cp.img",
+   "size": 551904,
+   "cksum_plain": 1008792945,
+   "date_bcd": 539363113,
+   "module_ver": 0,
+   "sha256": "43c1590788c1528551c2bc5ccc9d5bd940b63dace18cf6bc9832d28df1bd0587"
+  },
+  {
+   "drone": "universal",
+   "image": "dsp.img",
+   "size": 252288,
+   "cksum_plain": 1151363183,
+   "date_bcd": 539363113,
+   "module_ver": 0,
+   "sha256": "f2e1e00178bba087be6cc78106aa964bb745f3b137794387593678f94e2d5563"
+  },
+  {
+   "drone": "universal",
+   "image": "l1c.img",
+   "size": 677216,
+   "cksum_plain": 3960800110,
+   "date_bcd": 539363113,
+   "module_ver": 0,
+   "sha256": "7cb6b48c214e2c703f4cd76e931b693ca6c95ac0b6ab268e6d6f14c31a4fb8ce"
+  },
+  {
+   "drone": "universal",
+   "image": "scp.img",
+   "size": 58176,
+   "cksum_plain": 711195650,
+   "date_bcd": 539035687,
+   "module_ver": 33751040,
+   "sha256": "37a68cbe94411f16bbca38913dff2d3cfc84210775f09bb4fb47f73318615d57"
+  },
+  {
+   "drone": "wa020",
+   "image": "ap.img",
+   "size": 315232,
+   "cksum_plain": 3948950442,
+   "date_bcd": 539300135,
+   "module_ver": 0,
+   "sha256": "b7fae0fbbfcb9992928fa4b96cadb7dfd7271aff05507c8bf8d93482a0cbf362"
+  },
+  {
+   "drone": "wa020",
+   "image": "cp.img",
+   "size": 472704,
+   "cksum_plain": 1990790596,
+   "date_bcd": 539300135,
+   "module_ver": 0,
+   "sha256": "795afaacccacf762f859ab7b108eaefefe55bd433babc9c32b03783fbeb6bd23"
+  },
+  {
+   "drone": "wa020",
+   "image": "dsp.img",
+   "size": 254976,
+   "cksum_plain": 2174378579,
+   "date_bcd": 539300135,
+   "module_ver": 0,
+   "sha256": "1e70c2f348b36befee56fb3b57107ba8eb01abbed42a621123b9446066617ee4"
+  },
+  {
+   "drone": "wa020",
+   "image": "l1c.img",
+   "size": 625632,
+   "cksum_plain": 4036111365,
+   "date_bcd": 539300135,
+   "module_ver": 0,
+   "sha256": "01f6fc88c810c767edd940296c605b204533b611a326f324c66c4cb062bb63e2"
+  },
+  {
+   "drone": "wa020",
+   "image": "scp.img",
+   "size": 58176,
+   "cksum_plain": 711195650,
+   "date_bcd": 539035687,
+   "module_ver": 33751040,
+   "sha256": "8fe792cc15398199d45a361678fed1b1c76a339fc79a934e55470cef71aff157"
+  },
+  {
+   "drone": "wa030",
+   "image": "ap.img",
+   "size": 345024,
+   "cksum_plain": 742236933,
+   "date_bcd": 539363587,
+   "module_ver": 0,
+   "sha256": "4c3374671437f4f786f0f0d61cbe6aa30cde6734d3e87e6467a015929caa8d3f"
+  },
+  {
+   "drone": "wa030",
+   "image": "cp.img",
+   "size": 556000,
+   "cksum_plain": 3637742011,
+   "date_bcd": 539363587,
+   "module_ver": 0,
+   "sha256": "ce00a89636a9e248ee34ae67dca904fe2f4b735b0bad35f4896930f9ba01c52b"
+  },
+  {
+   "drone": "wa030",
+   "image": "dsp.img",
+   "size": 252288,
+   "cksum_plain": 1151363207,
+   "date_bcd": 539363587,
+   "module_ver": 0,
+   "sha256": "5a2bc511b7c84e4e5e0d3d2461f508fae7d565421b33281eaf7b50a9704e8af2"
+  },
+  {
+   "drone": "wa030",
+   "image": "l1c.img",
+   "size": 677312,
+   "cksum_plain": 4287115129,
+   "date_bcd": 539363587,
+   "module_ver": 0,
+   "sha256": "7bbbe8ccb6a556f5f2984ff60267e854439e1251450ea9bfd676c18efcf47aa8"
+  },
+  {
+   "drone": "wa030",
+   "image": "scp.img",
+   "size": 58176,
+   "cksum_plain": 711195650,
+   "date_bcd": 539035687,
+   "module_ver": 33751040,
+   "sha256": "8c66d2cd534cd3ec1e581e4f438bc9f63b5bfbe3e8d0c4919c40b24f10de1ee3"
+  },
+  {
+   "drone": "wa140",
+   "image": "ap.img",
+   "size": 268896,
+   "cksum_plain": 4012612575,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "e92c15391b62adbcc7d47fc3f238cbd9b62ddd14d535c011d6e79943724bd243"
+  },
+  {
+   "drone": "wa140",
+   "image": "cp.img",
+   "size": 401312,
+   "cksum_plain": 95275613,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "58b8d635b5dc4b5f70c16e43cdd183910b75358ce999458f9aa877f36e243fbc"
+  },
+  {
+   "drone": "wa140",
+   "image": "dsp.img",
+   "size": 358784,
+   "cksum_plain": 431274565,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "30e16fc2c8f4befda400607179b056d1688af11c504217496152c5abd2c90263"
+  },
+  {
+   "drone": "wa140",
+   "image": "l1c.img",
+   "size": 561568,
+   "cksum_plain": 741730691,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "efa4c472ec3a1385c021fa195933175f2dc020a96c8d7f91e522d389644f4a6a"
+  },
+  {
+   "drone": "wa140",
+   "image": "scp.img",
+   "size": 46816,
+   "cksum_plain": 1493522867,
+   "date_bcd": 539165480,
+   "module_ver": 33751040,
+   "sha256": "065e10d717a6a4db386299bedc142644f95654b981c937761bc0f851781e0db2"
+  },
+  {
+   "drone": "wa233",
+   "image": "ap.img",
+   "size": 268896,
+   "cksum_plain": 3111948898,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "ff15d37550c978d3fc9431c796440e4eebb5641e8e331b71a1aa51e56d2d9060"
+  },
+  {
+   "drone": "wa233",
+   "image": "cp.img",
+   "size": 401856,
+   "cksum_plain": 842103852,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "30cc60fbe4ac5a2ff959b45fe86efdd1a81aea70f96e2854ac1e590a865f1ba5"
+  },
+  {
+   "drone": "wa233",
+   "image": "dsp.img",
+   "size": 358784,
+   "cksum_plain": 431274556,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "2946efddb3a76a61c2d0366d8079ee037b1c7beacd03c57fac41ee7c78bde3be"
+  },
+  {
+   "drone": "wa233",
+   "image": "l1c.img",
+   "size": 561568,
+   "cksum_plain": 4160334186,
+   "date_bcd": 539231013,
+   "module_ver": 0,
+   "sha256": "7286a18551cd49efad04595ed51940f8366f2f839d238fbec7ddeb06f071a495"
+  },
+  {
+   "drone": "wa233",
+   "image": "scp.img",
+   "size": 46816,
+   "cksum_plain": 1493522867,
+   "date_bcd": 539165480,
+   "module_ver": 33751040,
+   "sha256": "8a61a6602166977823793f2d2cf36dd40d30e868513290b8c78035ea45bcb133"
+  },
+  {
+   "drone": "wa520",
+   "image": "ap.img",
+   "size": 265792,
+   "cksum_plain": 2548594890,
+   "date_bcd": 539234326,
+   "module_ver": 0,
+   "sha256": "385aea2e021629d46bdeb166c3f46ec3063b3503676e9e2a7f9085db78a0dbad"
+  },
+  {
+   "drone": "wa520",
+   "image": "cp.img",
+   "size": 442336,
+   "cksum_plain": 168319407,
+   "date_bcd": 539234326,
+   "module_ver": 0,
+   "sha256": "25af2c8a828a48b20520ce50d3db74166dc9c0f6cd2ac51752da87bf67a13235"
+  },
+  {
+   "drone": "wa520",
+   "image": "dsp.img",
+   "size": 358432,
+   "cksum_plain": 1158544587,
+   "date_bcd": 539234326,
+   "module_ver": 0,
+   "sha256": "04c6b8207edf7efadc4c643564b8eb12ddaae5b830a6f72ff35d4c2bea4f2a64"
+  },
+  {
+   "drone": "wa520",
+   "image": "l1c.img",
+   "size": 542304,
+   "cksum_plain": 2296120144,
+   "date_bcd": 539234326,
+   "module_ver": 0,
+   "sha256": "79e2ef25fda7809f2e344b377c8d99468bcfb0292e631d65b1f548f84e162aee"
+  },
+  {
+   "drone": "wa520",
+   "image": "scp.img",
+   "size": 58176,
+   "cksum_plain": 711195650,
+   "date_bcd": 539035687,
+   "module_ver": 33751040,
+   "sha256": "5b749135536362111ec208b56ea51ffb7f83737bc2cfe34570fa120aed063670"
+  },
+  {
+   "drone": "wa521",
+   "image": "ap.img",
+   "size": 306272,
+   "cksum_plain": 2913270820,
+   "date_bcd": 539234324,
+   "module_ver": 0,
+   "sha256": "27db38cfc9a061ac65efdd3c95ca89873767987d29c521f73ef37b4c3e033212"
+  },
+  {
+   "drone": "wa521",
+   "image": "cp.img",
+   "size": 422784,
+   "cksum_plain": 1150783161,
+   "date_bcd": 539234324,
+   "module_ver": 0,
+   "sha256": "1553c48729cdb3eb351d2550c0b36841ad7d35d994ebf7fbcde34af23995b057"
+  },
+  {
+   "drone": "wa521",
+   "image": "dsp.img",
+   "size": 359616,
+   "cksum_plain": 2696646830,
+   "date_bcd": 539234324,
+   "module_ver": 0,
+   "sha256": "a604b6660a6b826a89b9fbaab54a321bd9708f52919b16571e09b168128147d7"
+  },
+  {
+   "drone": "wa521",
+   "image": "l1c.img",
+   "size": 589888,
+   "cksum_plain": 735782044,
+   "date_bcd": 539234324,
+   "module_ver": 0,
+   "sha256": "ca7fdcdd349074dd28b7c415c180b307aaa3f46db50f9c0cd147db0ca36a2a70"
+  },
+  {
+   "drone": "wa521",
+   "image": "scp.img",
+   "size": 58176,
+   "cksum_plain": 711195650,
+   "date_bcd": 539035687,
+   "module_ver": 33751040,
+   "sha256": "8ea074da470312025450da4e564bf15b4c49b0820a64464c75fbb023755e0550"
+  },
+  {
+   "drone": "wa530",
+   "image": "ap.img",
+   "size": 388992,
+   "cksum_plain": 57138460,
+   "date_bcd": 539363591,
+   "module_ver": 0,
+   "sha256": "fde7e39be2ce1be3c19bad2688d0008140be33d2cb5456409547347e69c3b185"
+  },
+  {
+   "drone": "wa530",
+   "image": "cp.img",
+   "size": 544704,
+   "cksum_plain": 1727797993,
+   "date_bcd": 539363591,
+   "module_ver": 0,
+   "sha256": "741e8f0b214fefc888dcd9074c42396fffbcda472493574292407e59689aac4e"
+  },
+  {
+   "drone": "wa530",
+   "image": "dsp.img",
+   "size": 252000,
+   "cksum_plain": 1593298870,
+   "date_bcd": 539363591,
+   "module_ver": 0,
+   "sha256": "68a0b58158d27a4a0f1e48637a2cb0d1659631856c47574d960061cb28ceea5d"
+  },
+  {
+   "drone": "wa530",
+   "image": "l1c.img",
+   "size": 676960,
+   "cksum_plain": 22163843,
+   "date_bcd": 539363591,
+   "module_ver": 0,
+   "sha256": "23f2898c043079f08ba17b2db0d1bd934e7596f33878a978d26e5081bffe2511"
+  },
+  {
+   "drone": "wa530",
+   "image": "scp.img",
+   "size": 58176,
+   "cksum_plain": 711195650,
+   "date_bcd": 539035687,
+   "module_ver": 33751040,
+   "sha256": "3983386e261afe7c9450a91d8741edcb77a23414a0749e6b78db725118b3cf66"
+  },
+  {
+   "drone": "wm1695",
+   "image": "ap.img",
+   "size": 309600,
+   "cksum_plain": 417331595,
+   "date_bcd": 539234322,
+   "module_ver": 0,
+   "sha256": "10d395df5e0abeb1d48ef6f00fb8f848e3241cf60f4cda7caca69d060e5a9efd"
+  },
+  {
+   "drone": "wm1695",
+   "image": "cp.img",
+   "size": 430368,
+   "cksum_plain": 1701423762,
+   "date_bcd": 539234322,
+   "module_ver": 0,
+   "sha256": "8c77e6cf3b7eda02c4cfb5c90afb6bf6af042f1e4facf7fa4bb2363e9d415386"
+  },
+  {
+   "drone": "wm1695",
+   "image": "dsp.img",
+   "size": 359648,
+   "cksum_plain": 309303093,
+   "date_bcd": 539234322,
+   "module_ver": 0,
+   "sha256": "a2271c247b96a9589906ec88939b98ba935b3c523824aa39a3ba0dd97717a40c"
+  },
+  {
+   "drone": "wm1695",
+   "image": "l1c.img",
+   "size": 597856,
+   "cksum_plain": 3340498472,
+   "date_bcd": 539234322,
+   "module_ver": 0,
+   "sha256": "859142d55e430588541ddfe301e18f3b1bd959d23b7b12e35fe3b733a030b0c8"
+  },
+  {
+   "drone": "wm1695",
+   "image": "scp.img",
+   "size": 46816,
+   "cksum_plain": 1493522867,
+   "date_bcd": 539165480,
+   "module_ver": 33751040,
+   "sha256": "4fdcf96ee4e50414d9ee82c7bf841f1c752a1e3806255f6f2fba86fb1f890b4b"
+  },
+  {
+   "drone": "za530_lite",
+   "image": "ap.img",
+   "size": 317344,
+   "cksum_plain": 3307837741,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "499e998e3620daefbdb1c959192eb1c5103f4ca58f117e70f4284d8ef96ba1d6"
+  },
+  {
+   "drone": "za530_lite",
+   "image": "cp.img",
+   "size": 509312,
+   "cksum_plain": 246341772,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "a51b5095dea68ff9bb134d8a94a90c4e4a351e928c9dec9681082dfc05834f83"
+  },
+  {
+   "drone": "za530_lite",
+   "image": "dsp.img",
+   "size": 255648,
+   "cksum_plain": 1562797135,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "196be2753f95eee9b1437ea5c395ea52cca35ac1f043b5cfc22ade3d0dba764c"
+  },
+  {
+   "drone": "za530_lite",
+   "image": "l1c.img",
+   "size": 644736,
+   "cksum_plain": 1199774696,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "a8a8a2e369b0cc9bad8fd8eb86a4492d68e33c154f703a746f5c7b4900a9f324"
+  },
+  {
+   "drone": "za530_lite",
+   "image": "scp.img",
+   "size": 46816,
+   "cksum_plain": 1493522867,
+   "date_bcd": 539165480,
+   "module_ver": 33751040,
+   "sha256": "3c6ed317fc318ee9ae913756278d8d706b83210388ccb2330cd4612d4f3b018e"
+  },
+  {
+   "drone": "za530_pro",
+   "image": "ap.img",
+   "size": 317344,
+   "cksum_plain": 3157169713,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "58b074006d34cfe9f5a0d86f7972df9c4f6783adee333b2c9172d6f61011cea6"
+  },
+  {
+   "drone": "za530_pro",
+   "image": "cp.img",
+   "size": 509312,
+   "cksum_plain": 4274458428,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "2b223dfd407beda9a4139cb07e8621373d51950c5ecea242f018911cb97e9e0b"
+  },
+  {
+   "drone": "za530_pro",
+   "image": "dsp.img",
+   "size": 255648,
+   "cksum_plain": 1562797137,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "aa2d3781522eb835da6811bd644336a9396488f45b0b89761bb9f586c0301a56"
+  },
+  {
+   "drone": "za530_pro",
+   "image": "l1c.img",
+   "size": 644736,
+   "cksum_plain": 1317609200,
+   "date_bcd": 539362305,
+   "module_ver": 0,
+   "sha256": "05563b6cd1182ba8de79f97278272a103858119b9c2238e80c63940b12bc8cc6"
+  },
+  {
+   "drone": "za530_pro",
+   "image": "scp.img",
+   "size": 46816,
+   "cksum_plain": 1493522867,
+   "date_bcd": 539165480,
+   "module_ver": 33751040,
+   "sha256": "0d657898803c000be759d0dd84d4c01bb9e3d3cfa3500a09168e4df65e20ee29"
+  }
+ ]
+}

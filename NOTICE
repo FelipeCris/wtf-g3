@@ -1,0 +1,19 @@
+wtf-g3 — DJI Goggles 3 Deep Dive
+Source: visualRea / FelipeCris (https://github.com/FelipeCris)
+
+This repository contains original reverse-engineering tooling, measurement
+code and documentation for the DJI Goggles 3 (e3t_zv902) analog-video path:
+the Sparrow2 modem/DSP firmware matrix, an FM->CVBS demodulator with a test
+harness, and a lossless USB sample-stream reader.
+
+Provenance (clean-room):
+- All code and data here is original work by visualRea / FelipeCris, produced
+  from our own reverse engineering of DJI *stock* firmware (we own the device)
+  and our own host-side measurements (synthetic test vectors).
+- NO firmware bytes, images or dumps are included — only header checksums,
+  SHA-256 hashes and metadata. DJI modem images are encrypted (TBIE) and are
+  not redistributed.
+- Nothing here is derived from any paid third-party modding framework.
+
+Attribution requested: if you reuse this material, please keep a reference to
+"visualRea / FelipeCris" (per the MIT License in LICENSE).
