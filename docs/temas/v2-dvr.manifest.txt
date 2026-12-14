@@ -1,0 +1,8 @@
+# v2-dvr — grabaciones del DVR del analogico del framework V2 (2026-12-11)
+# origen: subidas de Felipe (Paseo uploads); copia de preservacion en
+#         captures/v2-dvr-20261211/ (IGNORADA por git; no subir los .mp4)
+# formato: sha256  bytes  ruta_relativa_al_repo
+cb69c4cb86a4ff8e48e424b9b48a16f1cdc84ed7b19a6143c66566087b9cde69  9635786  captures/v2-dvr-20261211/VISR_0001_UNPROCESSED.mp4
+969e7284602c866b7228a124b2c64c2d0a1500453e61875c31469df68cd4bd3d  10987146  captures/v2-dvr-20261211/VISR_0002_UNPROCESSED.mp4
+# derivados locales (ignorados): captures/v2-dvr-20261211/frames/*.png,
+#   trace_0001_head.txt (ffmpeg trace_headers), sei_*.txt (SEI por muestra)

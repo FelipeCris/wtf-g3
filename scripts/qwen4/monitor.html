@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor · modelo local</title>
+<!--
+  Monitor del llama-server local. Un solo archivo, sin dependencias ni red externa.
+  - Servidor: por defecto http://127.0.0.1:8080 (loopback; no depende de la IP de la LAN).
+    Se puede cambiar con ?server=http://host:puerto o desde el campo "Servidor".
+  - Hardware (opcional): scripts/qwen4/monitor-hw.py en http://127.0.0.1:8099/hw.
+  - Coste: una petición pequeña a /slots por segundo (cada 5 s con la pestaña oculta),
+    /metrics cada 5 s y /props cada 60 s. Sin animaciones; dibuja solo si la pestaña es visible.
+-->
+<style>
+  :root{
+    --bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--mut:#8b93a7;
+    --gen:#4cc38a;--pre:#5b9cf5;--ctx:#e3a33b;--gpu:#c27df0;--bad:#ef5b5b;--warn:#e3a33b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;margin:0 8px 0 0;font-weight:600}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:var(--line);font-weight:600}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--mut)}
+  .prefill .dot{background:var(--pre)} .gen .dot{background:var(--gen)} .think .dot{background:var(--gpu)}
+  .off .dot{background:var(--bad)} .load .dot,.busy .dot{background:var(--warn)}
+  header .cfg{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:12px}
+  input,select,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;font-size:12px}
+  input{width:190px} button{cursor:pointer}
+  main{padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card h2{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+  .wide{grid-column:1/-1}
+  .big{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}
+  .unit{font-size:13px;color:var(--mut);font-weight:400;margin-left:4px}
+  .sub{color:var(--mut);font-size:12px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+  .kv span:nth-child(odd){color:var(--mut)} .kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 4px}
+  .bar>div{height:100%;width:0;background:var(--ctx)}
+  .charts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .chart h3{margin:0 0 4px;font-size:12px;font-weight:500;color:var(--mut);display:flex;justify-content:space-between}
+  canvas{width:100%;height:110px;display:block}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left} th{color:var(--mut);font-weight:500}
+  .tbl{overflow-x:auto}
+  .note{color:var(--mut);font-size:11.5px;margin-top:8px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Modelo local</h1>
+  <span id="phase" class="pill off"><span class="dot"></span><span id="phaseTxt">Conectando…</span></span>
+  <span id="modelName" class="sub"></span>
+  <div class="cfg">
+    <label>Servidor <input id="srvIn" spellcheck="false"></label>
+    <label>Hardware <input id="hwIn" spellcheck="false" placeholder="(opcional)"></label>
+    <label>Cada <select id="every"><option value="1000">1 s</option><option value="2000">2 s</option><option value="5000">5 s</option></select></label>
+    <button id="pauseBtn">Pausar</button>
+    <span id="upd"></span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Proceso actual</h2>
+    <div class="big" id="phaseBig">—</div>
+    <div class="sub" id="phaseDetail">&nbsp;</div>
+    <div class="bar"><div id="genBar" style="background:var(--gen)"></div></div>
+    <div class="kv" style="margin-top:8px">
+      <span>Tarea</span><span id="rqId">—</span>
+      <span>Transcurrido</span><span id="rqElapsed">—</span>
+      <span>Primer token (aprox.)</span><span id="rqTtft">—</span>
+      <span>Prompt / caché reutilizada</span><span id="rqPrompt">—</span>
+      <span>Generados / máximo</span><span id="rqGen">—</span>
+      <span>Razonamiento</span><span id="rqThink">—</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Contexto</h2>
+    <div class="big"><span id="ctxUsed">—</span><span class="unit" id="ctxTot"></span></div>
+    <div class="bar"><div id="ctxBar"></div></div>
+    <div class="sub" id="ctxPct">&nbsp;</div>
+    <div class="kv" style="margin-top:8px">
+      <span>Libre</span><span id="ctxFree">—</span>
+      <span>Ventana de entrenamiento</span><span id="ctxTrain">—</span>
+      <span>Slots</span><span id="slotsN">—</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Velocidad</h2>
+    <div class="big"><span id="genNow">—</span><span class="unit">tok/s generando</span></div>
+    <div class="sub" id="genAvg">&nbsp;</div>
+    <div class="big" style="font-size:22px;margin-top:10px"><span id="preNow">—</span><span class="unit">tok/s leyendo (prefill)</span></div>
+    <div class="sub" id="preAvg">&nbsp;</div>
+    <div class="kv" style="margin-top:8px">
+      <span>Pico de generación (sesión)</span><span id="genPeak">—</span>
+      <span>ms por token</span><span id="msTok">—</span>
+    </div>
+  </section>
+
+  <section class="card" id="hwCard">
+    <h2>Hardware (PC)</h2>
+    <div class="kv" id="hwKv"><span>Estado</span><span id="hwState">sin sidecar</span></div>
+    <div class="note" id="hwNote">Opcional: <code>python scripts/qwen4/monitor-hw.py</code> añade VRAM, GPU, RAM y el enlace RPC con la Mac (detectado sin IP fija).</div>
+  </section>
+
+  <section class="card wide">
+    <h2>Últimos 5 minutos</h2>
+    <div class="charts">
+      <div class="chart"><h3><span>Generación (tok/s)</span><span id="cGenV"></span></h3><canvas id="cGen"></canvas></div>
+      <div class="chart"><h3><span>Prefill (tok/s)</span><span id="cPreV"></span></h3><canvas id="cPre"></canvas></div>
+      <div class="chart"><h3><span>Contexto ocupado (%)</span><span id="cCtxV"></span></h3><canvas id="cCtx"></canvas></div>
+      <div class="chart"><h3><span><span style="color:var(--gpu)">GPU %</span> · <span style="color:var(--ctx)">VRAM %</span></span><span id="cHwV"></span></h3><canvas id="cHw"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Peticiones recientes</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Hora</th><th>Tarea</th><th>Prompt</th><th>Caché</th><th>Generados</th><th>1er token</th><th>Prefill t/s</th><th>Gen t/s</th><th>Duración</th><th>Contexto final</th><th>Razon.</th></tr></thead>
+      <tbody id="hist"><tr><td colspan="11" class="sub">Sin peticiones observadas todavía.</td></tr></tbody>
+    </table></div>
+    <div class="note">Valores medidos por muestreo de <code>/slots</code> (resolución = intervalo de sondeo). El primer token y las medias son aproximados ±1 intervalo; peticiones más cortas que el intervalo pueden no aparecer.</div>
+  </section>
+
+  <section class="card">
+    <h2>Acumulado del servidor</h2>
+    <div class="kv" id="metKv"><span>Estado</span><span>—</span></div>
+    <div class="note" id="metNote"></div>
+  </section>
+
+  <section class="card">
+    <h2>Modelo</h2>
+    <div class="kv" id="modelKv"><span>Estado</span><span>—</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Muestreo por defecto</h2>
+    <div class="kv" id="sampKv"><span>Estado</span><span>—</span></div>
+    <div class="note">“Pensando” frente a “escribiendo”: <code>/slots</code> indica si la petición tiene el razonamiento activo, pero no expone el texto generado. Mientras genera con razonamiento activo, el monitor no puede saber si ya cerró el bloque <code>&lt;think&gt;</code>.</div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const clean = u => (u || "").trim().replace(/\/+$/, "");
+// Servido por monitor-hw.py (http): todo va al mismo origen, sin IP ni CORS.
+// Abierto como archivo (file://): consulta directamente el llama-server en loopback.
+const served = location.protocol.startsWith("http");
+const cfg = {
+  server: clean(qs.get("server") || (served ? location.origin + "/api" : localStorage.getItem("mon.server") || "http://127.0.0.1:8080")),
+  hw: clean(qs.get("hw") ?? (served ? location.origin : localStorage.getItem("mon.hw") ?? "http://127.0.0.1:8099")),
+  every: +(localStorage.getItem("mon.every") || 1000),
+};
+$("srvIn").value = cfg.server; $("hwIn").value = cfg.hw; $("every").value = String(cfg.every);
+$("srvIn").onchange = e => { cfg.server = clean(e.target.value); localStorage.setItem("mon.server", cfg.server); props = models = null; metricsOn = null; };
+$("hwIn").onchange = e => { cfg.hw = clean(e.target.value); localStorage.setItem("mon.hw", cfg.hw); hwFail = 0; };
+$("every").onchange = e => { cfg.every = +e.target.value; localStorage.setItem("mon.every", cfg.every); };
+let paused = false;
+$("pauseBtn").onclick = () => { paused = !paused; $("pauseBtn").textContent = paused ? "Reanudar" : "Pausar"; if (!paused) tick(); };
+
+// ---------- utilidades ----------
+const fmt = (n, d=0) => n == null || !isFinite(n) ? "—" : Number(n).toLocaleString("es", {minimumFractionDigits:d, maximumFractionDigits:d});
+const fmtS = s => s == null || !isFinite(s) ? "—" : s < 60 ? fmt(s, s < 10 ? 2 : 1) + " s" : Math.floor(s/60) + " min " + fmt(s%60,0) + " s";
+const nowS = () => performance.now() / 1000;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function kv(el, rows){ el.innerHTML = rows.map(([k,v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join(""); }
+
+async function get(url, ms=3000, text=false){
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(url, {signal: ac.signal, cache: "no-store"});
+    const body = text ? await r.text() : await r.json().catch(() => null);
+    return {ok: r.ok, status: r.status, body};
+  } catch (e) {
+    return {ok: false, status: e.name === "AbortError" ? "timeout" : "down", body: null};
+  } finally { clearTimeout(t); }
+}
+
+// ---------- series (anillo de 5 min) ----------
+const WINDOW_S = 300;
+const series = {gen: [], pre: [], ctx: [], gpu: [], vram: []};
+function push(name, v){ const a = series[name]; const t = Date.now()/1000; a.push([t, v]); while (a.length && a[0][0] < t - WINDOW_S) a.shift(); }
+
+function drawChart(id, lines, fixedMax){
+  const cv = $(id); if (!cv || cv.offsetParent === null) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const t1 = Date.now()/1000, t0 = t1 - WINDOW_S, padL = 34, padB = 4, padT = 6;
+  let max = fixedMax || 0;
+  if (!fixedMax){
+    for (const l of lines) for (const [,v] of l.data) if (v != null && v > max) max = v;
+    if (max <= 0) max = 1; else { const p = Math.pow(10, Math.floor(Math.log10(max))); max = Math.ceil(max * 1.1 / p) * p; }
+  }
+  g.font = "10px system-ui"; g.fillStyle = "#8b93a7"; g.strokeStyle = "#262b36"; g.lineWidth = 1;
+  for (let i = 0; i <= 2; i++){
+    const y = padT + (h - padT - padB) * i / 2; g.beginPath(); g.moveTo(padL, y); g.lineTo(w, y); g.stroke();
+    g.fillText(fmt(max * (1 - i/2), max < 10 ? 1 : 0), 2, y + 3);
+  }
+  for (const l of lines){
+    g.strokeStyle = l.color; g.lineWidth = 1.6; g.beginPath(); let pen = false, prevT = 0;
+    for (const [t, v] of l.data){
+      if (v == null || t - prevT > 15) pen = false;   // hueco: sin datos o pestaña dormida
+      prevT = t; if (v == null) continue;
+      const x = padL + (w - padL) * (t - t0) / WINDOW_S, y = padT + (h - padT - padB) * (1 - Math.min(v, max) / max);
+      if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true;
+    }
+    g.stroke();
+  }
+}
+
+// ---------- estado ----------
+let props = null, lastProps = 0, models = null, lastMetrics = 0, metricsOn = null, hwFail = 0, lastHw = 0;
+let cur = null;            // petición en curso
+let lastCtx = null;        // contexto al terminar la última petición
+let genEma = null, preEma = null, genPeak = 0;
+const hist = [];
+
+function thinkingOf(slot){
+  const gp = slot?.params?.generation_prompt || "";
+  if (/<\/think>\s*$/.test(gp)) return false;     // la plantilla cerró el bloque → razonamiento desactivado
+  if (/<think>\s*$/.test(gp)) return true;        // abre <think> sin cerrarlo → razonamiento activo
+  return (slot?.params?.reasoning_format || "none") !== "none" ? null : false;
+}
+
+function finalize(){
+  if (!cur) return;
+  const end = cur.lastT, genT = cur.tFirst != null ? end - cur.tFirst : null;
+  hist.unshift({
+    at: new Date(), id: cur.id, prompt: cur.prompt, cache: cur.cache, gen: cur.dec,
+    ttft: cur.tFirst != null ? cur.tFirst - cur.t0 : null,
+    pre: cur.tFirst != null && cur.tFirst > cur.t0 ? cur.proc / (cur.tFirst - cur.t0) : null,
+    gen_s: genT > 0 && cur.dec > 1 ? (cur.dec - 1) / genT : null,
+    dur: end - cur.t0, ctx: cur.ctx, think: cur.think,
+  });
+  if (hist.length > 20) hist.pop();
+  lastCtx = cur.ctx; cur = null; renderHist();
+}
+
+function renderHist(){
+  if (!hist.length) return;
+  $("hist").innerHTML = hist.map(r => `<tr><td>${r.at.toLocaleTimeString("es")}</td><td>${esc(r.id)}</td><td>${fmt(r.prompt)}</td><td>${fmt(r.cache)}</td><td>${fmt(r.gen)}</td><td>${fmtS(r.ttft)}</td><td>${fmt(r.pre,1)}</td><td>${fmt(r.gen_s,1)}</td><td>${fmtS(r.dur)}</td><td>${fmt(r.ctx)}</td><td>${r.think == null ? "?" : r.think ? "sí" : "no"}</td></tr>`).join("");
+}
+
+function setPhase(cls, txt, big, detail){
+  $("phase").className = "pill " + cls; $("phaseTxt").textContent = txt;
+  $("phaseBig").textContent = big; $("phaseDetail").textContent = detail || " ";
+}
+
+function nCtx(){ return props?.default_generation_settings?.n_ctx || models?.data?.[0]?.meta?.n_ctx || null; }
+
+function renderCtx(used){
+  const tot = nCtx();
+  $("ctxUsed").textContent = fmt(used); $("ctxTot").textContent = tot ? " / " + fmt(tot) + " tokens" : "";
+  const pct = tot && used != null ? 100 * used / tot : null;
+  $("ctxBar").style.width = pct == null ? "0" : Math.min(100, pct) + "%";
+  $("ctxBar").style.background = pct > 90 ? "var(--bad)" : pct > 75 ? "var(--warn)" : "var(--ctx)";
+  $("ctxPct").textContent = pct == null ? " " : fmt(pct, 1) + " % ocupado" + (cur ? "" : " (última petición; el slot conserva esa caché)");
+  $("ctxFree").textContent = tot && used != null ? fmt(tot - used) + " tokens" : "—";
+  push("ctx", pct);
+}
+
+function clearRequest(){
+  $("genBar").style.width = "0";
+  ["rqId","rqElapsed","rqTtft","rqPrompt","rqGen","rqThink"].forEach(k => $(k).textContent = "—");
+  $("genNow").textContent = "0"; $("preNow").textContent = "0"; $("msTok").textContent = "—";
+  $("genAvg").textContent = $("preAvg").textContent = " ";
+}
+
+// ---------- sondeo de /slots ----------
+async function pollSlots(){
+  const r = await get(cfg.server + "/slots", 3000);
+  const t = nowS();
+  if (!r.ok){
+    if (r.status === "timeout"){ setPhase("busy", "Sin respuesta", "Ocupado", "El servidor no respondió en 3 s (lote pesado o bloqueo)."); return; }
+    const h = await get(cfg.server + "/health", 2000);
+    if (h.status === 503) setPhase("load", "Cargando", "Cargando modelo", "El servidor responde pero el modelo aún no está listo (/health 503).");
+    else if (h.ok) setPhase("load", "Sin /slots", "Activo", "El servidor responde pero no expone /slots (¿--no-slots?).");
+    else { setPhase("off", "Desconectado", "Sin servidor", `No hay respuesta en ${cfg.server}.`); finalize(); clearRequest(); $("slotsN").textContent = "—"; }
+    push("gen", null); push("pre", null); return;
+  }
+  const slots = Array.isArray(r.body) ? r.body : [];
+  $("slotsN").textContent = `${slots.filter(s => s.is_processing).length} activo(s) de ${slots.length}`;
+  const s = slots.find(x => x.is_processing);
+  if (!s){
+    if (cur) finalize();
+    genEma = preEma = null;
+    setPhase("idle", "En espera", "En espera", "Sin peticiones en curso.");
+    clearRequest(); push("gen", 0); push("pre", 0); renderCtx(lastCtx); return;
+  }
+  const nt = (s.next_token && s.next_token[0]) || {};
+  const dec = nt.n_decoded || 0, proc = s.n_prompt_tokens_processed || 0, cache = s.n_prompt_tokens_cache || 0;
+  // Observado en b13024: n_prompt_tokens crece durante la generación (= tokens en el KV del slot).
+  const ctx = Math.max(s.n_prompt_tokens || 0, proc + cache + dec);
+  if (cur && cur.id !== s.id_task) finalize();
+  if (!cur) cur = {id: s.id_task, t0: t, lastT: t, dec: 0, proc: 0, tFirst: null, prompt: 0, cache, ctx, think: thinkingOf(s)};
+  const dt = t - cur.lastT;
+  const genRate = dt > 0.05 ? Math.max(0, dec - cur.dec) / dt : 0;
+  const preRate = dt > 0.05 ? Math.max(0, proc - cur.proc) / dt : 0;
+  if (dec > 0 && cur.tFirst == null) cur.tFirst = dt > 0 ? t - dt / 2 : t;
+  Object.assign(cur, {dec, proc, cache, prompt: proc + cache, ctx, lastT: t});
+
+  const think = cur.think;
+  if (dec === 0){
+    if (dt > 0.05) preEma = preEma == null ? preRate : preEma * 0.6 + preRate * 0.4;
+    setPhase("prefill", "Leyendo", "Leyendo el prompt", `Prefill: ${fmt(proc)} tokens procesados` + (cache ? `, ${fmt(cache)} reutilizados de la caché` : ""));
+    push("pre", dt > 0.05 ? preRate : null); push("gen", 0);
+  } else {
+    if (dt > 0.05) genEma = genEma == null ? genRate : genEma * 0.6 + genRate * 0.4;
+    if (genRate > genPeak) genPeak = genRate;
+    if (think) setPhase("think", "Pensando / escribiendo", "Generando", "Razonamiento activo: puede estar pensando o ya respondiendo (/slots no distingue la fase).");
+    else setPhase("gen", "Escribiendo", "Escribiendo", think === false ? "Respuesta directa (razonamiento desactivado)." : "Generando.");
+    push("gen", dt > 0.05 ? genRate : null); push("pre", 0);
+  }
+  const maxTok = s.params?.n_predict > 0 ? s.params.n_predict : null;
+  $("genBar").style.width = maxTok ? Math.min(100, 100 * dec / maxTok) + "%" : "0";
+  $("rqId").textContent = `#${s.id_task} · slot ${s.id}`;
+  $("rqElapsed").textContent = fmtS(t - cur.t0);
+  $("rqTtft").textContent = cur.tFirst != null ? fmtS(cur.tFirst - cur.t0) : "esperando…";
+  $("rqPrompt").textContent = `${fmt(cur.prompt)} / ${fmt(cache)}`;
+  $("rqGen").textContent = `${fmt(dec)} / ${maxTok ? fmt(maxTok) : "sin límite"}`;
+  $("rqThink").textContent = think == null ? "desconocido" : think ? "activo" : "desactivado";
+  $("genNow").textContent = fmt(dec ? genEma : 0, 1);
+  $("preNow").textContent = fmt(dec ? 0 : preEma, 0);
+  $("genAvg").textContent = cur.tFirst != null && dec > 1 && t > cur.tFirst ? `media de esta petición: ${fmt((dec - 1) / (t - cur.tFirst), 1)} tok/s` : " ";
+  $("preAvg").textContent = cur.tFirst != null && cur.tFirst > cur.t0 ? `prefill medio: ${fmt(proc / (cur.tFirst - cur.t0), 0)} tok/s` : " ";
+  $("genPeak").textContent = fmt(genPeak, 1) + " tok/s";
+  $("msTok").textContent = dec && genEma ? fmt(1000 / genEma, 1) + " ms" : "—";
+  renderCtx(ctx);
+}
+
+// ---------- /props y /v1/models (poco frecuente) ----------
+async function pollProps(){
+  const [p, m] = await Promise.all([get(cfg.server + "/props", 5000), get(cfg.server + "/v1/models", 5000)]);
+  if (p.ok && p.body) props = p.body;
+  if (m.ok && m.body) models = m.body;
+  if (!props && !models) return;
+  const meta = models?.data?.[0]?.meta || {};
+  const name = props?.model_alias || models?.data?.[0]?.id || "?";
+  $("modelName").textContent = `${name} · ${props?.build_info || ""}`;
+  document.title = `Monitor · ${name}`;
+  $("ctxTrain").textContent = meta.n_ctx_train ? fmt(meta.n_ctx_train) + " tokens" : "—";
+  const file = (props?.model_path || "").split(/[\\/]/).pop();
+  kv($("modelKv"), [
+    ["Alias", name], ["Archivo", file || "—"], ["Cuantización", props?.model_ftype || meta.ftype || "—"],
+    ["Parámetros", meta.n_params ? fmt(meta.n_params / 1e9, 1) + " B" : "—"],
+    ["Tamaño", meta.size ? fmt(meta.size / 2**30, 1) + " GiB" : "—"],
+    ["Vocabulario", fmt(meta.n_vocab)], ["Embedding", fmt(meta.n_embd)],
+    ["Contexto configurado", fmt(nCtx())], ["Slots", fmt(props?.total_slots)],
+    ["Build llama.cpp", props?.build_info || "—"], ["En reposo (sleep)", props?.is_sleeping ? "sí" : "no"],
+  ]);
+  const sp = props?.default_generation_settings?.params || {};
+  kv($("sampKv"), [
+    ["temperature", fmt(sp.temperature, 2)], ["top_k", fmt(sp.top_k)], ["top_p", fmt(sp.top_p, 2)], ["min_p", fmt(sp.min_p, 2)],
+    ["repeat_penalty", fmt(sp.repeat_penalty, 2)], ["presence_penalty", fmt(sp.presence_penalty, 2)],
+    ["n_predict", sp.n_predict > 0 ? fmt(sp.n_predict) : "sin límite"], ["reasoning_format", sp.reasoning_format || "—"],
+    ["chat_format", sp.chat_format || "—"],
+  ]);
+}
+
+// ---------- /metrics (requiere --metrics) ----------
+async function pollMetrics(){
+  if (metricsOn === false) return;
+  const r = await get(cfg.server + "/metrics", 3000, true);
+  if (!r.ok){
+    if (r.status === 501){
+      metricsOn = false; kv($("metKv"), [["Estado", "no disponible"]]);
+      $("metNote").innerHTML = "El servidor no se arrancó con <code>--metrics</code>. <code>Start-Qwen4Rpc.ps1</code> ya lo añade; aplica en el próximo arranque.";
+    }
+    return;
+  }
+  metricsOn = true; const m = {};
+  for (const line of r.body.split("\n")){
+    if (!line || line[0] === "#") continue;
+    const i = line.lastIndexOf(" "); if (i > 0) m[line.slice(0, i).replace(/^llamacpp:/, "")] = +line.slice(i + 1);
+  }
+  kv($("metKv"), [
+    ["Tokens de prompt (total)", fmt(m.prompt_tokens_total)], ["Tiempo de prompt", fmtS(m.prompt_seconds_total)],
+    ["Prefill medio", fmt(m.prompt_tokens_seconds, 1) + " tok/s"],
+    ["Tokens generados (total)", fmt(m.tokens_predicted_total)], ["Tiempo generando", fmtS(m.tokens_predicted_seconds_total)],
+    ["Generación media", fmt(m.predicted_tokens_seconds, 1) + " tok/s"],
+    ["Llamadas a decode", fmt(m.n_decode_total)], ["Peticiones en curso / en cola", `${fmt(m.requests_processing)} / ${fmt(m.requests_deferred)}`],
+    ["Máx. tokens en una petición", fmt(m.n_tokens_max)],
+  ]);
+  $("metNote").textContent = "Contadores desde el arranque del servidor (/metrics).";
+}
+
+// ---------- hardware (sidecar opcional) ----------
+async function pollHw(){
+  if (!cfg.hw || (hwFail > 3 && Date.now() - lastHw < 30000)) return;  // sin sidecar: reintenta cada 30 s
+  const r = await get(cfg.hw + "/hw", 2000);
+  lastHw = Date.now();
+  if (!r.ok || !r.body){
+    hwFail++; kv($("hwKv"), [["Estado", "sin sidecar"]]); $("hwNote").classList.remove("hidden");
+    push("gpu", null); push("vram", null); $("cHwV").textContent = ""; return;
+  }
+  hwFail = 0; $("hwNote").classList.add("hidden");
+  const d = r.body, rows = [];
+  for (const g of d.gpu || []){
+    const vp = g.mem_total_mib ? 100 * g.mem_used_mib / g.mem_total_mib : null;
+    rows.push([`GPU ${g.index}`, g.name], ["VRAM", `${fmt(g.mem_used_mib / 1024, 2)} / ${fmt(g.mem_total_mib / 1024, 1)} GiB (${fmt(vp, 0)} %)`],
+      ["Uso GPU", fmt(g.util_pct) + " %"], ["Temperatura", fmt(g.temp_c) + " °C"],
+      ["Consumo", `${fmt(g.power_w, 0)} / ${fmt(g.power_limit_w, 0)} W`], ["Reloj SM", fmt(g.sm_clock_mhz) + " MHz"]);
+    if (!g.index){ push("gpu", g.util_pct); push("vram", vp); $("cHwV").textContent = `${fmt(g.util_pct)} % · ${fmt(vp, 0)} %`; }
+  }
+  if (!(d.gpu || []).length){ rows.push(["GPU", d.errors?.gpu || "sin datos todavía"]); push("gpu", null); push("vram", null); }
+  if (d.ram) rows.push(["RAM disponible", `${fmt(d.ram.avail_gib, 1)} / ${fmt(d.ram.total_gib, 1)} GiB (${d.ram.load_pct} % usada)`],
+    ["Memoria comprometida libre", fmt(d.ram.commit_avail_gib, 1) + " GiB"]);
+  rows.push(["llama-server", d.proc ? `PID ${d.proc.pid} · ${fmt(d.proc.working_set_gib, 2)} GiB` : "proceso no encontrado"]);
+  rows.push(["Enlace RPC (Mac)", d.rpc?.length ? d.rpc.map(c => c.remote).join(", ") : "sin conexión remota"]);
+  const ageS = d.ts ? Date.now() / 1000 - d.ts : null;
+  if (ageS != null && ageS > 15) rows.push(["Aviso", `datos de hace ${fmt(ageS)} s`]);
+  if (d.ram && d.ram.avail_gib < 1.5) rows.push(["Alerta", "RAM libre baja (< 1,5 GiB)"]);
+  kv($("hwKv"), rows);
+}
+
+// ---------- bucle principal ----------
+async function tick(){
+  clearTimeout(tick.h);
+  if (paused || tick.busy) return;
+  tick.busy = true; const t0 = Date.now();
+  try {
+    if (!props || Date.now() - lastProps > 60000){ lastProps = Date.now(); await pollProps(); }
+    await pollSlots();
+    if (Date.now() - lastMetrics > 5000){ lastMetrics = Date.now(); await pollMetrics(); }
+    if (cfg.hw) await pollHw();
+    if (!document.hidden){
+      drawChart("cGen", [{data: series.gen, color: "#4cc38a"}]);
+      drawChart("cPre", [{data: series.pre, color: "#5b9cf5"}]);
+      drawChart("cCtx", [{data: series.ctx, color: "#e3a33b"}], 100);
+      drawChart("cHw", [{data: series.gpu, color: "#c27df0"}, {data: series.vram, color: "#e3a33b"}], 100);
+      const last = a => a.length ? a[a.length - 1][1] : null;
+      $("cGenV").textContent = fmt(last(series.gen), 1); $("cPreV").textContent = fmt(last(series.pre), 0);
+      $("cCtxV").textContent = last(series.ctx) == null ? "" : fmt(last(series.ctx), 1) + " %";
+    }
+    $("upd").textContent = new Date().toLocaleTimeString("es");
+  } catch (e) { console.error(e); }
+  tick.busy = false;
+  const every = document.hidden ? Math.max(5000, cfg.every) : cfg.every;
+  if (!paused) tick.h = setTimeout(tick, Math.max(200, every - (Date.now() - t0)));
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+tick();
+</script>
+</body>
+</html>

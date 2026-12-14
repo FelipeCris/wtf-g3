@@ -1,0 +1,15 @@
+# Synthetic usbmon TEXT sample (generated) for testing usbmon_parse.py.
+# Models a fastboot-style download on bus 2, dev 4, ep 1 OUT:
+#   - a tiny ASCII command frame "download:00000040" (17 B), skipped by --min-len 20
+#   - then a 64-byte "image" in two 32-byte bulk-OUT URBs (32 B = the text 32 B/URB cap)
+#   - interleaved IN traffic on ep 2 that must NOT leak into the OUT reassembly
+# Field layout (see usbmon_parse.py header): tag ts S/C addr status len tag data...
+# addr = <type><dir>:<bus>:<dev>:<ep>   type B=bulk  dir o=OUT i=IN
+ffff0001 1000 S Bo:2:004:001 -115 17 = 646f776e 6c6f6164 3a303030 30303034 30
+ffff0001 1001 C Bo:2:004:001 0 17 >
+ffff0002 1010 C Bi:2:004:002 0 4 = 4f4b4159
+ffff0003 1020 S Bo:2:004:001 -115 32 = 030a1118 1f262d34 3b424950 575e656c 737a8188 8f969da4 abb2b9c0 c7ced5dc
+ffff0003 1021 C Bo:2:004:001 0 32 >
+ffff0004 1030 S Bo:2:004:001 -115 32 = e3eaf1f8 ff060d14 1b222930 373e454c 535a6168 6f767d84 8b9299a0 a7aeb5bc
+ffff0004 1031 C Bo:2:004:001 0 32 >
+ffff0009 1040 C Bi:2:004:002 0 4 = 4f4b4159

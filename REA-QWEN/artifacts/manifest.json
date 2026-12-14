@@ -1,0 +1,871 @@
+{
+  "uploads_count": 12,
+  "uploads_all_size_match": true,
+  "uploads_all_md5_match": true,
+  "uploads_total_bytes": 81756860,
+  "downloads_count": 16,
+  "downloads_all_size_match": true,
+  "downloads_all_md5_match": true,
+  "uploads": [
+    {
+      "order": 1,
+      "alias": "bootstrap-tar:vbs",
+      "filename": "vbs00000000000000000000000000000000.tar",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\vbs00000000000000000000000000000000.tar",
+      "dev": 24,
+      "dst": "0x97",
+      "chunk_op": "0x02",
+      "start_frame_i": 9,
+      "finish_frame_i": 12,
+      "start_ts": 1795579440.18824,
+      "finish_ts": 1795579440.50063,
+      "duration_s": 0.312,
+      "chunks_count": 2,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 1536,
+      "actual_size": 1536,
+      "size_match": true,
+      "wire_md5": "be911c00bd0db766e4a516b3e8f22f10",
+      "calc_md5": "be911c00bd0db766e4a516b3e8f22f10",
+      "md5_match": true,
+      "sha256": "1379a9aa649b1b6ebcd0e935c13abf655daf458e2a682af51320d9d0c9ab1ed5",
+      "format": {
+        "magic_hex": "2e2f7662623030303030303030303030",
+        "type": "tar_ustar",
+        "tar_members_count": 1,
+        "tar_members": [
+          {
+            "name": "./vbb0000000000000000.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/system/build.prop"
+          }
+        ]
+      }
+    },
+    {
+      "order": 2,
+      "alias": "launch",
+      "filename": "thirdparty-upload-launch-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-launch-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "dev": 24,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 33,
+      "finish_frame_i": 41,
+      "start_ts": 1795579469.740823,
+      "finish_ts": 1795579469.850752,
+      "duration_s": 0.11,
+      "chunks_count": 7,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 6179,
+      "actual_size": 6179,
+      "size_match": true,
+      "wire_md5": "93770574d75e34d89d1ac6726c939ca8",
+      "calc_md5": "93770574d75e34d89d1ac6726c939ca8",
+      "md5_match": true,
+      "sha256": "b5aefd75ce7a1fbe7808684c28d2f4ec955b5869a5518b13f86e36959e23e9f1",
+      "format": {
+        "magic_hex": "23212f73797374656d2f62696e2f7368",
+        "type": "shell_script",
+        "first_line": "#!/system/bin/sh"
+      },
+      "expected_size": 6179,
+      "expected_size_match": true
+    },
+    {
+      "order": 3,
+      "alias": "recovery-ticket",
+      "filename": "thirdparty-upload-recovery-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-recovery-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "dev": 24,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 43,
+      "finish_frame_i": 45,
+      "start_ts": 1795579470.355873,
+      "finish_ts": 1795579470.458186,
+      "duration_s": 0.102,
+      "chunks_count": 1,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 433,
+      "actual_size": 433,
+      "size_match": true,
+      "wire_md5": "5b55b98c1f6e07c6445653c4c30856a7",
+      "calc_md5": "5b55b98c1f6e07c6445653c4c30856a7",
+      "md5_match": true,
+      "sha256": "aecf72d8cc3f364a90a48898db0a00c1918fe4f0c7468335cdf71ced42541aa3",
+      "format": {
+        "magic_hex": "5649534f522d424f4f5453545241502d",
+        "type": "utf8_text",
+        "text": "THIRDPARTY-BOOTSTRAP-RECOVERY-V2\naction=bootstrap-recovery\nrequest_id=771b90fd31e6d2775cc76fa91b3a8d36\nproduction_sn=753XM4V7024J4Z\nsession_id=f8b60077726077dc395ac1cef8feff03\nrelease_id=thirdparty-core-0.3.156-38460-stable\ncapsule_sha256=0de2d13c5b9c140e2ddba6bae58c8d90211565505104f612536d024b80602423\nsignature=005ef67e4f7c3ecb09642f156174e8e81d0d014c1aeb9c6d89789673433a743b1ad734bf382c7746f6c4398b9ef281ad903263b1890a0d710852d93894f2580b\n"
+      }
+    },
+    {
+      "order": 4,
+      "alias": "bootstrap-tar:vbs",
+      "filename": "vbsf8b60077726077dc395ac1cef8feff03.tar",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\vbsf8b60077726077dc395ac1cef8feff03.tar",
+      "dev": 24,
+      "dst": "0x97",
+      "chunk_op": "0x02",
+      "start_frame_i": 57,
+      "finish_frame_i": 62,
+      "start_ts": 1795579481.356369,
+      "finish_ts": 1795579481.84525,
+      "duration_s": 0.489,
+      "chunks_count": 4,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 3072,
+      "actual_size": 3072,
+      "size_match": true,
+      "wire_md5": "540cccd15e3d45b42a9c2ca066b44e0c",
+      "calc_md5": "540cccd15e3d45b42a9c2ca066b44e0c",
+      "md5_match": true,
+      "sha256": "976226f0d7ac45e2797ab51684fce4d6a874818dc749241be8ff23ea7b5189c4",
+      "format": {
+        "magic_hex": "2e2f7662626638623630303737373236",
+        "type": "tar_ustar",
+        "tar_members_count": 4,
+        "tar_members": [
+          {
+            "name": "./vbbf8b60077726077dc.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/system/build.prop"
+          },
+          {
+            "name": "./vbcf8b60077726077dc.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/system/etc/sys_perf_common.conf"
+          },
+          {
+            "name": "./vbif8b60077726077dc.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/emmc_index"
+          },
+          {
+            "name": "./vblf8b60077726077dc.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/tmp/latest_flight_system_path"
+          }
+        ]
+      }
+    },
+    {
+      "order": 5,
+      "alias": "bootstrap-tar:vbr",
+      "filename": "vbrf8b60077726077dc395ac1cef8feff03.tar",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\vbrf8b60077726077dc395ac1cef8feff03.tar",
+      "dev": 24,
+      "dst": "0x97",
+      "chunk_op": "0x02",
+      "start_frame_i": 86,
+      "finish_frame_i": 106,
+      "start_ts": 1795579483.411909,
+      "finish_ts": 1795579485.11423,
+      "duration_s": 1.702,
+      "chunks_count": 19,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 18432,
+      "actual_size": 18432,
+      "size_match": true,
+      "wire_md5": "c867f9c449f91a39f8b36376ac4d0cea",
+      "calc_md5": "c867f9c449f91a39f8b36376ac4d0cea",
+      "md5_match": true,
+      "sha256": "00f72661cc26b2842f478069d838bc92cca6f79bb4ca6cf9b26cf1c2f8a97140",
+      "format": {
+        "magic_hex": "2e2f6866386236303037373732363037",
+        "type": "tar_ustar",
+        "tar_members_count": 6,
+        "tar_members": [
+          {
+            "name": "./hf8b60077726077dc.sh",
+            "size": 11369,
+            "type": "0"
+          },
+          {
+            "name": "./nf8b60077726077dc.txt",
+            "size": 33,
+            "type": "0"
+          },
+          {
+            "name": "./pf8b60077726077dc_0",
+            "size": 36,
+            "type": "0"
+          },
+          {
+            "name": "./pf8b60077726077dc_1",
+            "size": 36,
+            "type": "0"
+          },
+          {
+            "name": "./pf8b60077726077dc_2",
+            "size": 36,
+            "type": "0"
+          },
+          {
+            "name": "./pf8b60077726077dc_3",
+            "size": 36,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "order": 6,
+      "alias": "bootstrap-tar:vbk",
+      "filename": "vbkf8b60077726077dc395ac1cef8feff03.tar",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\vbkf8b60077726077dc395ac1cef8feff03.tar",
+      "dev": 24,
+      "dst": "0x97",
+      "chunk_op": "0x02",
+      "start_frame_i": 115,
+      "finish_frame_i": 126,
+      "start_ts": 1795579487.287858,
+      "finish_ts": 1795579488.290055,
+      "duration_s": 1.002,
+      "chunks_count": 10,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 9216,
+      "actual_size": 9216,
+      "size_match": true,
+      "wire_md5": "fc2eb498ae6c8469f6fce2f9decf068b",
+      "calc_md5": "fc2eb498ae6c8469f6fce2f9decf068b",
+      "md5_match": true,
+      "sha256": "2cd84ca24b628eaa230d672b7942fff35f3ee461a243b3908c45a55a86619870",
+      "format": {
+        "magic_hex": "2e2f6866386236303037373732363037",
+        "type": "tar_ustar",
+        "tar_members_count": 16,
+        "tar_members": [
+          {
+            "name": "./hf8b60077726077dc.sh",
+            "size": 0,
+            "type": "2",
+            "linkname": "/tmp/vf8b60077726077dc"
+          },
+          {
+            "name": "./pf8b60077726077dc_0",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.999999;x=${PATH:0:1};sh ${x}tmp${x}vf8b60077726077dc;# .999999"
+          },
+          {
+            "name": "./nf8b60077726077dc.txt",
+            "size": 0,
+            "type": "2",
+            "linkname": "/tmp/thirdparty-stock-bootstrap.owner"
+          },
+          {
+            "name": "./vbmf8b60077726077dc.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/cur_flight_is_2"
+          },
+          {
+            "name": "./vblf8b60077726077dc.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/tmp/latest_flight_system_path"
+          },
+          {
+            "name": "./vbif8b60077726077dc.json",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/emmc_index"
+          },
+          {
+            "name": "./pf8b60077726077dc_1",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.1000000"
+          },
+          {
+            "name": "./pf8b60077726077dc_2",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.1000001"
+          },
+          {
+            "name": "./pf8b60077726077dc_3",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.1000002"
+          },
+          {
+            "name": "./qf8b60077726077dc_0",
+            "size": 0,
+            "type": "2",
+            "linkname": "/tmp/vf8b60077726077dc"
+          },
+          {
+            "name": "./qf8b60077726077dc_1",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.999999;x=${PATH:0:1};sh ${x}tmp${x}vf8b60077726077dc;# .999999"
+          },
+          {
+            "name": "./qf8b60077726077dc_2",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.1000000"
+          },
+          {
+            "name": "./qf8b60077726077dc_3",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.1000001"
+          },
+          {
+            "name": "./qf8b60077726077dc_4",
+            "size": 0,
+            "type": "2",
+            "linkname": "/blackbox/system/sys_perf/2/ktop.log.1000002"
+          },
+          {
+            "name": "./qf8b60077726077dc_5",
+            "size": 0,
+            "type": "2",
+            "linkname": "/tmp/vf8b60077726077dc.once"
+          },
+          {
+            "name": "./qf8b60077726077dc_6",
+            "size": 0,
+            "type": "2",
+            "linkname": "/tmp/thirdparty-stock-bootstrap.owner"
+          }
+        ]
+      }
+    },
+    {
+      "order": 7,
+      "alias": "capsule",
+      "filename": "thirdparty-upload-capsule-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-capsule-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "dev": 24,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 167,
+      "finish_frame_i": 4547,
+      "start_ts": 1795579496.635381,
+      "finish_ts": 1795579498.937488,
+      "duration_s": 2.302,
+      "chunks_count": 4379,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 4290560,
+      "actual_size": 4290560,
+      "size_match": true,
+      "wire_md5": "d351bd1608ec7515a781beab3454a35f",
+      "calc_md5": "d351bd1608ec7515a781beab3454a35f",
+      "md5_match": true,
+      "sha256": "0de2d13c5b9c140e2ddba6bae58c8d90211565505104f612536d024b80602423",
+      "format": {
+        "magic_hex": "63617073756c652d7265636f76657279",
+        "type": "tar_ustar",
+        "tar_members_count": 19,
+        "tar_members": [
+          {
+            "name": "capsule-recovery-classify.sh",
+            "size": 2010,
+            "type": "0"
+          },
+          {
+            "name": "capsule-recovery-observe.sh",
+            "size": 6429,
+            "type": "0"
+          },
+          {
+            "name": "capsule-recovery-receipt.sh",
+            "size": 2009,
+            "type": "0"
+          },
+          {
+            "name": "capsule-recovery-superthirdparty.sh",
+            "size": 17432,
+            "type": "0"
+          },
+          {
+            "name": "capsule-recovery-worker.sh",
+            "size": 14601,
+            "type": "0"
+          },
+          {
+            "name": "core.pub",
+            "size": 32,
+            "type": "0"
+          },
+          {
+            "name": "expected-firmware",
+            "size": 6,
+            "type": "0"
+          },
+          {
+            "name": "expected-hardware",
+            "size": 10,
+            "type": "0"
+          },
+          {
+            "name": "libthirdparty-native-installer.so",
+            "size": 2733760,
+            "type": "0"
+          },
+          {
+            "name": "opkg",
+            "size": 368552,
+            "type": "0"
+          },
+          {
+            "name": "opkg.conf",
+            "size": 461,
+            "type": "0"
+          },
+          {
+            "name": "packages.pub",
+            "size": 32,
+            "type": "0"
+          },
+          {
+            "name": "recovery.pub",
+            "size": 32,
+            "type": "0"
+          },
+          {
+            "name": "standard.thirdpartybundle",
+            "size": 963205,
+            "type": "0"
+          },
+          {
+            "name": "thirdparty-gui-files",
+            "size": 27384,
+            "type": "0"
+          },
+          {
+            "name": "thirdparty-native-bootstrap",
+            "size": 10200,
+            "type": "0"
+          },
+          {
+            "name": "thirdparty-package",
+            "size": 91288,
+            "type": "0"
+          },
+          {
+            "name": "thirdparty-recovery-verify",
+            "size": 9256,
+            "type": "0"
+          },
+          {
+            "name": "thirdparty-removal",
+            "size": 20428,
+            "type": "0"
+          }
+        ]
+      },
+      "expected_size": 4290560,
+      "expected_size_match": true
+    },
+    {
+      "order": 8,
+      "alias": "core",
+      "filename": "thirdparty-upload-core-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-core-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "dev": 24,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 4549,
+      "finish_frame_i": 7122,
+      "start_ts": 1795579501.053461,
+      "finish_ts": 1795579502.355481,
+      "duration_s": 1.302,
+      "chunks_count": 2572,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 2520519,
+      "actual_size": 2520519,
+      "size_match": true,
+      "wire_md5": "e6a0687435c248ca7b68a4e87a4a37d7",
+      "calc_md5": "e6a0687435c248ca7b68a4e87a4a37d7",
+      "md5_match": true,
+      "sha256": "a17a33ba76792238980021375441b3cf6510b5eb13a2cfb2957e177e101aac01",
+      "format": {
+        "magic_hex": "5641525444303031e40000007b22666f",
+        "type": "VARTD001_encrypted",
+        "header32_hex": "5641525444303031e40000007b22666f726d6174223a22564152544430303122"
+      },
+      "expected_size": 2520519,
+      "expected_size_match": true
+    },
+    {
+      "order": 9,
+      "alias": "files-ready",
+      "filename": "thirdparty-upload-files-ready-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-files-ready-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "dev": 24,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 7123,
+      "finish_frame_i": 7125,
+      "start_ts": 1795579502.714448,
+      "finish_ts": 1795579502.816541,
+      "duration_s": 0.102,
+      "chunks_count": 1,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 39,
+      "actual_size": 39,
+      "size_match": true,
+      "wire_md5": "b74e01bb8cf376bce6df65210cb97ea3",
+      "calc_md5": "b74e01bb8cf376bce6df65210cb97ea3",
+      "md5_match": true,
+      "sha256": "5e39a5a5bd90a17806fa89e66a6fa357664ddf989cce6063986d67d28469c507",
+      "format": {
+        "magic_hex": "46494c45532066386236303037373732",
+        "type": "utf8_text",
+        "text": "FILES f8b60077726077dc395ac1cef8feff03\n"
+      }
+    },
+    {
+      "order": 10,
+      "alias": "wrap",
+      "filename": "thirdparty-upload-wrap-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-wrap-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "dev": 24,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 7136,
+      "finish_frame_i": 7138,
+      "start_ts": 1795579540.159273,
+      "finish_ts": 1795579540.261501,
+      "duration_s": 0.102,
+      "chunks_count": 1,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 161,
+      "actual_size": 161,
+      "size_match": true,
+      "wire_md5": "5a8e6c531234501fec9ba04b1ceac23c",
+      "calc_md5": "5a8e6c531234501fec9ba04b1ceac23c",
+      "md5_match": true,
+      "sha256": "f2e5a6474c41de3a1ebb6ca9c23fbb0d625c805d86cd87ba4e8524be0e11c226",
+      "format": {
+        "magic_hex": "57524150206234653661383238306338",
+        "type": "utf8_text",
+        "text": "WRAP b4e6a8280c82aa67a633319b90118e78 eb8b2c594a792597eab569d9 d08542bad1febbf3e771b0062f428c7747785e5bff09cf5cdf382cfe17334f5d 390372d98563319e6ea4060b2477af2a\n"
+      }
+    },
+    {
+      "order": 11,
+      "alias": "wrap-ready",
+      "filename": "thirdparty-upload-wrap-ready-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-wrap-ready-f8b60077726077dc395ac1cef8feff03.thirdpartypart",
+      "dev": 24,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 7139,
+      "finish_frame_i": 7141,
+      "start_ts": 1795579540.477049,
+      "finish_ts": 1795579540.579182,
+      "duration_s": 0.102,
+      "chunks_count": 1,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 36,
+      "actual_size": 36,
+      "size_match": true,
+      "wire_md5": "4750a021ddfce2657953761d6d2ac220",
+      "calc_md5": "4750a021ddfce2657953761d6d2ac220",
+      "md5_match": true,
+      "sha256": "ee767cb1c3085cacb29ccf29d923d3d7362e71f5a44410efd6d507a7763b9170",
+      "format": {
+        "magic_hex": "474f2066386236303037373732363037",
+        "type": "utf8_text",
+        "text": "GO f8b60077726077dc395ac1cef8feff03\n"
+      }
+    },
+    {
+      "order": 12,
+      "alias": "font-engine",
+      "filename": "thirdparty-upload-07f7bef3e58ffe35d8cfd0d8.thirdpartypart",
+      "output_path": "D:\\repo\\G3\\REA-QWEN\\artifacts\\thirdparty-upload-07f7bef3e58ffe35d8cfd0d8.thirdpartypart",
+      "dev": 26,
+      "dst": "0x5d",
+      "chunk_op": "0x04",
+      "start_frame_i": 7253,
+      "finish_frame_i": 83690,
+      "start_ts": 1795579702.163333,
+      "finish_ts": 1795579770.673201,
+      "duration_s": 68.51,
+      "chunks_count": 76436,
+      "dup_chunks": 0,
+      "missing_chunks": 0,
+      "declared_size": 74906677,
+      "actual_size": 74906677,
+      "size_match": true,
+      "wire_md5": "d746fe4b0632196280a9d6a90358b7ee",
+      "calc_md5": "d746fe4b0632196280a9d6a90358b7ee",
+      "md5_match": true,
+      "sha256": "16718d9ff2147eb6fea15a892378125d5a18cd8c6eb1d3ffa6ad5ccc2c16c25e",
+      "format": {
+        "magic_hex": "5641525444303031dc0000007b22666f",
+        "type": "VARTD001_encrypted",
+        "header32_hex": "5641525444303031dc0000007b22666f726d6174223a22564152544430303122"
+      },
+      "expected_size": 74906677,
+      "expected_size_match": true,
+      "plb1_sha256_match": true
+    }
+  ],
+  "downloads": [
+    {
+      "order": 1,
+      "filename": "vbb0000000000000000.json",
+      "saved_as": "01_dev24_vbb0000000000000000.json",
+      "src": "0x97",
+      "dev": 24,
+      "ts": 1795579442.416184,
+      "declared_size": 2053,
+      "actual_size": 2053,
+      "size_match": true,
+      "wire_md5": "8be75d2326ab6f99979cadca547bac65",
+      "calc_md5": "8be75d2326ab6f99979cadca547bac65",
+      "md5_match": true,
+      "sha256": "c973c89f1719ff507b1aef5d73339b1f857c8b08f2f90c31d4ac7d33d5f2bf38"
+    },
+    {
+      "order": 2,
+      "filename": "vbbf8b60077726077dc.json",
+      "saved_as": "02_dev24_vbbf8b60077726077dc.json",
+      "src": "0x97",
+      "dev": 24,
+      "ts": 1795579482.535076,
+      "declared_size": 2053,
+      "actual_size": 2053,
+      "size_match": true,
+      "wire_md5": "8be75d2326ab6f99979cadca547bac65",
+      "calc_md5": "8be75d2326ab6f99979cadca547bac65",
+      "md5_match": true,
+      "sha256": "c973c89f1719ff507b1aef5d73339b1f857c8b08f2f90c31d4ac7d33d5f2bf38"
+    },
+    {
+      "order": 3,
+      "filename": "vbcf8b60077726077dc.json",
+      "saved_as": "03_dev24_vbcf8b60077726077dc.json",
+      "src": "0x97",
+      "dev": 24,
+      "ts": 1795579482.849949,
+      "declared_size": 737,
+      "actual_size": 737,
+      "size_match": true,
+      "wire_md5": "1d54121ca7d48cb322f337030ce51e34",
+      "calc_md5": "1d54121ca7d48cb322f337030ce51e34",
+      "md5_match": true,
+      "sha256": "6f8bfd246d2984a9237e39f3e2e54b309be1022bbb01c73338df35d6255101e9"
+    },
+    {
+      "order": 4,
+      "filename": "vbif8b60077726077dc.json",
+      "saved_as": "04_dev24_vbif8b60077726077dc.json",
+      "src": "0x97",
+      "dev": 24,
+      "ts": 1795579483.199359,
+      "declared_size": 2,
+      "actual_size": 2,
+      "size_match": true,
+      "wire_md5": "26ab0db90d72e28ad0ba1e22ee510510",
+      "calc_md5": "26ab0db90d72e28ad0ba1e22ee510510",
+      "md5_match": true,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "order": 5,
+      "filename": "vbif8b60077726077dc.json",
+      "saved_as": "05_dev24_vbif8b60077726077dc.json",
+      "src": "0x97",
+      "dev": 24,
+      "ts": 1795579489.84974,
+      "declared_size": 2,
+      "actual_size": 2,
+      "size_match": true,
+      "wire_md5": "26ab0db90d72e28ad0ba1e22ee510510",
+      "calc_md5": "26ab0db90d72e28ad0ba1e22ee510510",
+      "md5_match": true,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "order": 6,
+      "filename": "vbif8b60077726077dc.json",
+      "saved_as": "06_dev24_vbif8b60077726077dc.json",
+      "src": "0x97",
+      "dev": 24,
+      "ts": 1795579491.259377,
+      "declared_size": 2,
+      "actual_size": 2,
+      "size_match": true,
+      "wire_md5": "26ab0db90d72e28ad0ba1e22ee510510",
+      "calc_md5": "26ab0db90d72e28ad0ba1e22ee510510",
+      "md5_match": true,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "order": 7,
+      "filename": "thirdparty_evidence.json",
+      "saved_as": "07_dev24_thirdparty_evidence.json",
+      "src": "0x97",
+      "dev": 24,
+      "ts": 1795579538.714452,
+      "declared_size": 280,
+      "actual_size": 280,
+      "size_match": true,
+      "wire_md5": "aefb08e6d92056e0b1d31b7d7f701334",
+      "calc_md5": "aefb08e6d92056e0b1d31b7d7f701334",
+      "md5_match": true,
+      "sha256": "a35c626ac1837f7ebb954200ef1d423f15a2053c29f3a291fcd6a8679b443501"
+    },
+    {
+      "order": 8,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "08_dev24_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 24,
+      "ts": 1795579542.993359,
+      "declared_size": 282,
+      "actual_size": 282,
+      "size_match": true,
+      "wire_md5": "ff083016ed75b310974a4fbcb0400665",
+      "calc_md5": "ff083016ed75b310974a4fbcb0400665",
+      "md5_match": true,
+      "sha256": "8fe52d348a2a5d99840e4421626374eb10a51ac984314fe90b84197fc7ce181a"
+    },
+    {
+      "order": 9,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "09_dev24_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 24,
+      "ts": 1795579546.612729,
+      "declared_size": 279,
+      "actual_size": 279,
+      "size_match": true,
+      "wire_md5": "76b5e732054d39564f52b7919bb23b6a",
+      "calc_md5": "76b5e732054d39564f52b7919bb23b6a",
+      "md5_match": true,
+      "sha256": "75205838532d3a15fa0223e23784a4d23fc779e426bae5584cbb81a3ac90930a"
+    },
+    {
+      "order": 10,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "10_dev24_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 24,
+      "ts": 1795579550.164824,
+      "declared_size": 279,
+      "actual_size": 279,
+      "size_match": true,
+      "wire_md5": "76b5e732054d39564f52b7919bb23b6a",
+      "calc_md5": "76b5e732054d39564f52b7919bb23b6a",
+      "md5_match": true,
+      "sha256": "75205838532d3a15fa0223e23784a4d23fc779e426bae5584cbb81a3ac90930a"
+    },
+    {
+      "order": 11,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "11_dev25_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 25,
+      "ts": 1795579571.265082,
+      "declared_size": 295,
+      "actual_size": 295,
+      "size_match": true,
+      "wire_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "calc_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "md5_match": true,
+      "sha256": "c9b5b5a67424b7ce09aa6bdd80c4fba8ac317599905f210431d5580e7f9a5dd0"
+    },
+    {
+      "order": 12,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "12_dev25_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 25,
+      "ts": 1795579574.869785,
+      "declared_size": 295,
+      "actual_size": 295,
+      "size_match": true,
+      "wire_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "calc_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "md5_match": true,
+      "sha256": "c9b5b5a67424b7ce09aa6bdd80c4fba8ac317599905f210431d5580e7f9a5dd0"
+    },
+    {
+      "order": 13,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "13_dev25_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 25,
+      "ts": 1795579578.530183,
+      "declared_size": 295,
+      "actual_size": 295,
+      "size_match": true,
+      "wire_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "calc_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "md5_match": true,
+      "sha256": "c9b5b5a67424b7ce09aa6bdd80c4fba8ac317599905f210431d5580e7f9a5dd0"
+    },
+    {
+      "order": 14,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "14_dev25_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 25,
+      "ts": 1795579582.200413,
+      "declared_size": 295,
+      "actual_size": 295,
+      "size_match": true,
+      "wire_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "calc_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "md5_match": true,
+      "sha256": "c9b5b5a67424b7ce09aa6bdd80c4fba8ac317599905f210431d5580e7f9a5dd0"
+    },
+    {
+      "order": 15,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "15_dev25_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 25,
+      "ts": 1795579584.233666,
+      "declared_size": 295,
+      "actual_size": 295,
+      "size_match": true,
+      "wire_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "calc_md5": "8960b27c460c2f06a78b58a46925c4d2",
+      "md5_match": true,
+      "sha256": "c9b5b5a67424b7ce09aa6bdd80c4fba8ac317599905f210431d5580e7f9a5dd0"
+    },
+    {
+      "order": 16,
+      "filename": "thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "saved_as": "16_dev26_thirdparty-bootstrap-f8b60077726077dc395ac1cef8feff03.json",
+      "src": "0x5d",
+      "dev": 26,
+      "ts": 1795579587.265291,
+      "declared_size": 275,
+      "actual_size": 275,
+      "size_match": true,
+      "wire_md5": "033d99617f7a5c0fc1f25349ccbcdd9d",
+      "calc_md5": "033d99617f7a5c0fc1f25349ccbcdd9d",
+      "md5_match": true,
+      "sha256": "1a4c56dad99ef38e2f00b5302b3164bc38e3811fa17147f5592f98e791cbaf8d"
+    }
+  ]
+}

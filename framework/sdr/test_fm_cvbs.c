@@ -134,7 +134,7 @@ static void make_ref_image(uint32_t *img)
             img[y * 640 + 321] = 0xff000000u;
         }
     }
-    draw_osd_text(img, 640, 240, 24, 206, "WTF-G3 ANALOG R1 5658", 2);
+    draw_osd_text(img, 640, 240, 24, 206, "WTFG3 ANALOG R1 5658", 2);
     draw_osd_text(img, 640, 240, 320, 206, "15.8V", 2);
 }
 

@@ -1,84 +1,73 @@
 # DJI Goggles 3 Deep Dive
 
-**Reverse engineering of the DJI Goggles 3 (`e3t_zv902`) analog FPV video path** — the
-Sparrow2 modem/DSP firmware, FM→CVBS demodulation, and the firmware profile matrix.
-Original tooling, measurements and documentation for building an **analog video receiver**
-on the Goggles 3, released as an open contribution.
+**Reverse engineering of the DJI Goggles 3 (`e3t_zv902`) — analog FPV video, the Sparrow2
+modem/DSP, firmware, and the on-device modding stack.** This is the full working repository:
+original tooling, measurements, reverse-engineering notes and a modding framework built while
+figuring out how to get **analog video** out of the Goggles 3.
 
 > Part of the **WTF-G3** project. Source: **visualRea / FelipeCris**. Licensed **MIT** (see
 > [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
 
 Keywords: DJI Goggles 3, DJI Goggles reverse engineering, analog FPV, CVBS, FM demodulation,
-Sparrow2 modem, firmware matrix, SDR, DJI firmware, G3 mod.
+Sparrow2 modem, CEVA DSP, firmware matrix, SDR, DJI firmware, G3 mod, watchdog, ADB.
 
 ---
 
-## Why this exists
+## ⚠️ Read before you touch hardware
 
-The Goggles 3 can receive **analog FPV** if you drive the Sparrow2 radio and demodulate its
-output. This repo publishes the **replicable methods** and **our tooling** so anyone with a
-Goggles 3 can reproduce the observations on **their own device** — turning "we observed X" into
-"run this and you'll see X." It is offered as a contribution to the open-source
-[TinkerGlass](https://github.com/tinkerglass-org/tinkerglass) effort (analog FPV mod) and to
-anyone doing G3 research.
-
-**No firmware is redistributed here** — only header checksums, SHA-256 hashes, metadata, code
-and methods. See *Provenance* below.
+Parts of this repo describe and automate **low-level firmware operations on the Sparrow2 modem**,
+including loading **DSP firmware that is not signed by DJI** by defeating the bootloader signature
+check (`framework/sdr/dsp_re/`, the `*bringup*` scripts). The TBIE key lives in OTP and nobody has
+it: **do not touch OTP and do not reflash the TBIE-wrapped images — that bricks the goggles.** The
+techniques here were developed and tested on hardware we own. If you run any of it, you do so at
+your **own risk**. Nothing here is a product; there is no warranty (see `LICENSE`).
 
 ## What's inside
 
-### `docs/` — methods and findings
-| Doc | Topic |
+| Path | What |
 |---|---|
-| [`docs/issue-99-profile-map.md`](docs/issue-99-profile-map.md) | Firmware **profile map**: `pigeon_current_type` ↔ paired drone ↔ Sparrow2 modem profile; what `omc_init` is (`za530_pro = 0xa625`); per-profile fingerprints (`cksum_plain` + SHA-256); how to generalize a multi-profile firmware matrix. |
-| [`docs/issue-170-fm-cvbs-measurement.md`](docs/issue-170-fm-cvbs-measurement.md) | **FM→CVBS measurement** method: PSNR/NCC, hsync/field lock, FM discriminator accuracy, synthetic NTSC/PAL test vectors, and a PAL/NTSC + multi-TX test plan. |
-| [`docs/observation-methods.md`](docs/observation-methods.md) | **Replicable procedures** (M1 profile ID, M2 USB capture, M3 sample format, M4 IQ/MRC tap, M5 FM→CVBS measurement) pointing at the exact script that regenerates each observation on your own G3. |
+| `framework/sdr/` | The core: CEVA Sparrow2 DSP reverse engineering (disassembler tables, image forge/bypass pipeline), FM→CVBS demodulator with a synthetic PAL/NTSC test harness, MRC diversity, the AP hook, IQ/RXDFE taps, and the modem bring-up tooling. |
+| `framework/mods/` | On-device modding framework (plugin loader, menu injection, compositor, install/boot hooks). |
+| `framework/vendor/opendji/` | Vendored **OpenDJI** (MIT, © LAP87) — DUML client, safe backup/restore, and live-verified Sparrow2 analog findings. See its `PROVENANCE.md`. |
+| `framework/install/` | Installer/loader bundles and hardware test harness. |
+| `scripts/` | Firmware-matrix tooling (`sparrow2_imh_inspect.py`, manifest), Ghidra headless harnesses, MP4/HEVC analysis, local-model (Qwen) serving. |
+| `capture-kit/` | ADB/capture/frida/mitm tooling used to observe the device. |
+| `REA-QWEN/` | Reverse-engineering analysis artifacts and parsers. |
+| `docs/` | The deep dive: methods, findings, the firmware profile matrix, watchdog/ADB persistence, problems-and-solutions, and session history. Start at [`docs/INDEX.md`](docs/INDEX.md). |
 
-### `scripts/` — firmware matrix
-- [`scripts/sparrow2_imh_inspect.py`](scripts/sparrow2_imh_inspect.py) — decode the `IM*H`/`SDRH`
-  modem image header (type, version, date, load addresses, `cksum_plain`, section table, entropy
-  profile) to **identify the loaded profile without decryption**. Has `--selftest`.
-- [`scripts/sparrow2_fw_manifest.json`](scripts/sparrow2_fw_manifest.json) — reference manifest:
-  55 stock images (11 profiles × 5 `.img`) with `cksum_plain`, `date_bcd`, `size`, `sha256`
-  (**metadata/hashes only, no firmware bytes**).
-
-### `framework/sdr/` — demod + transport (C, freestanding/host)
-- `fm_cvbs_demod.{c,h}` — CVBS decoder (H/V sync, luma, **PAL/NTSC chroma** with V-sign /
-  line-switch / color-killer fixes) + FM discriminator.
-- `s2_fm_atan2_lut6.h` + `gen_fm_lut6.py` — integer `atan2` FM discriminator via LUT (no float,
-  ±1 LSB, ~96% exact) and its generator.
-- `test_fm_cvbs.c`, `test_fm_synth.h`, `fms1_cvbs_offline.c` — **synthetic** NTSC/PAL test harness
-  with PSNR/NCC/hsync/color metrics and an offline driver.
-
-## Quick start
+### Quick start (no hardware needed)
 
 ```sh
-# 1) Validate the firmware-header parser without any firmware:
+# Validate the firmware-header parser without any firmware:
 python scripts/sparrow2_imh_inspect.py --selftest
 
-# 2) Build & run the FM->CVBS measurement harness (synthetic vectors):
+# Build & run the FM->CVBS measurement harness (synthetic vectors):
 cc -O2 -o test_fm_cvbs framework/sdr/test_fm_cvbs.c framework/sdr/fm_cvbs_demod.c
 ./test_fm_cvbs
 ```
 
-To fingerprint a profile you need a dump of **your own** Goggles 3 modem images
-(`ap/dsp/l1c/cp/rxdfe.img`); see `docs/observation-methods.md` (M1).
+To fingerprint a profile or tap live IQ you need a dump of **your own** Goggles 3; see
+[`docs/observation-methods.md`](docs/observation-methods.md).
 
-## Provenance (clean-room)
+## Provenance & scope
 
-- All code and data here is **original work** by visualRea / FelipeCris, from our own reverse
-  engineering of DJI **stock** firmware (we own the device) and our own **host-side synthetic
-  measurements**.
-- **No firmware bytes/images/dumps** are included — only header checksums, SHA-256 hashes and
-  metadata. DJI modem images are encrypted (TBIE) and are not redistributed.
-- **Nothing here is derived from any paid third-party modding framework.** A few items that
-  depend on observing third-party traffic or on external lineage (e.g. the sample-frame layout,
-  the OpenDJI-lineage MRC) are **not** in this first release; they are described as methods you
-  can re-derive on your own device, and are available on request pending provenance review.
+- **Original work.** The code, measurements and documentation here are our own, from reverse
+  engineering DJI **stock** firmware on hardware we own, plus host-side synthetic measurements.
+- **No DJI firmware is redistributed** — only header checksums, SHA-256 hashes and metadata. The
+  DJI modem images are encrypted (TBIE) and are not included.
+- **A paid third-party G3 modding framework exists**, and some of what we learned (e.g. the analog
+  sample-frame layout, parts of the pipeline) was derived by **observing that framework running on
+  our own device**. **None of that framework's files, binaries, source or packaged artifacts are
+  redistributed here**, and its product name has been removed; it is referred to only as "the
+  third-party framework." Our in-depth teardowns *of that product* are deliberately **not** in this
+  repository.
+- **Upstream lineage.** `framework/vendor/opendji/` is MIT-licensed OpenDJI (© LAP87), kept with its
+  `LICENSE` and `PROVENANCE.md`.
 
 ## License
 
-**MIT** — see [`LICENSE`](LICENSE). Contributions incorporated into TinkerGlass are a donation:
-the copy in their tree is governed by their AGPL-3.0 license; this copy stays MIT.
+**MIT** — see [`LICENSE`](LICENSE). The repository is MIT throughout; the vendored OpenDJI code is
+also MIT (© LAP87). Contributions donated into [TinkerGlass](https://github.com/tinkerglass-org/tinkerglass)
+are governed by their AGPL-3.0 in their tree; this copy stays MIT.
 
 If you reuse this, please keep a reference to **visualRea / FelipeCris**.

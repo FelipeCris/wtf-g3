@@ -1,0 +1,10 @@
+{
+  "id": "analog-video",
+  "name": "WTFG3 Analog Video pipeline (G3)",
+  "version": "0.1.0",
+  "so": "mod_analog_video.so",
+  "type": "app",
+  "menu": { "label": "Analog Video" },
+  "default": false,
+  "note": "Skeleton plugin for DJI Goggles 3 (e3t_zv902, fw 01.00.1400/32055 and 01.00.1600/38460) loaded via the self_lib loader (wtfg3_mod_entry). Declares and orchestrates the 4-stage internal analog video chain reusing framework/sdr/: (1) Sparrow2 AP hook bringup check, (2) RXDFE USB 3.0 bulk10 I/Q capture, (3) FM-CVBS demodulation via fm_cvbs_demod.{h,c}, (4) hardware VOP display push via dji_vop_display.{h,c}. Opt-in runtime flag: /data/local/tmp/wtfg3/rt-analog-video-on (or persistent /data/local/tmp/wtfg3/analog-video-on). Host-verified skeleton; untested on hardware."
+}

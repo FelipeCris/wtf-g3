@@ -1,0 +1,9 @@
+{
+  "id": "panel-keydiag",
+  "name": "G3 panel key diagnostics",
+  "version": "0.1.0",
+  "so": "mod_panel_keydiag.so",
+  "type": "hook",
+  "default": false,
+  "note": "Observe stock EW key events and drawer closure on G3 1400/1600. Startup opt-in: /data/local/tmp/wtfg3/panel-keydiag-on."
+}

@@ -1,6 +1,6 @@
 # Métodos de observación replicables (para TinkerGlass)
 
-> **Fuente:** visualRea / FelipeCris. Se aporta con atribución bajo la política de contribución
+> **Fuente:** visualRea / user. Se aporta con atribución bajo la política de contribución
 > del repo destino (TinkerGlass, AGPL-3.0).
 >
 > **Objetivo de este documento:** que cada observación que citamos ("se observó X") sea

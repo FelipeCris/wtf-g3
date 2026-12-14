@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "thirdparty-helloworld",
+  "name": "Hola Mundo (ThirdParty Mod)",
+  "version": "0.1.0",
+  "loader_abi": 1,
+  "management": {
+    "kind": "feature",
+    "visibility": "standard",
+    "safe_actions": ["enable", "disable", "remove"]
+  },
+  "targets": {
+    "devices": ["zv902"],
+    "firmware": ["*"]
+  },
+  "runtime": {
+    "type": "preload",
+    "service": "dji-glasses",
+    "library": "/blackbox/system/thirdparty/lib/plugins/thirdparty-helloworld/libthirdparty-helloworld.so"
+  },
+  "depends": {
+    "plugins": ["goggles-ui"],
+    "capabilities": ["rpc-v1"]
+  },
+  "commands": ["thirdparty-helloworld.ping"],
+  "health": {
+    "registration_timeout_ms": 15000
+  }
+}

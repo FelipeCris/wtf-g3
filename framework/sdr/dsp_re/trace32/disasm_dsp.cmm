@@ -1,0 +1,31 @@
+; disasm_dsp.cmm — Desensambla un binario del DSP (ya byte-swapped con swap16.py)
+; en el ISS CEVA-X1622 de TRACE32 y vuelca Data.List (operando-preciso) a un .lst.
+;
+; Uso:
+;   t32mceva.exe -c <config.sim.t32> -s disasm_dsp.cmm <bin_swapped> <loadaddr> <start> <len> <out_lst> <cpu>
+; Ejemplo:
+;   ... disasm_dsp.cmm D:\...\alt_swapped.bin 0x0 0x3bc40 0x2FF D:\...\core.lst CEVA-X1622
+;
+; <bin_swapped> debe estar byte-swapped (swap16.py): el ISS interpreta la memoria
+; con el byte alto primero y nuestras imagenes son little-endian.
+
+ENTRY &bin &loadaddr &start &len &out &cpu
+
+ON ERROR GOSUB
+(
+  OPEN #1 "&out" /Create
+  WRITE #1 "ERROR durante disasm (cpu=&cpu bin=&bin)"
+  CLOSE #1
+  QUIT
+)
+
+SYStem.RESet
+SYStem.CPU &cpu
+SYStem.Up
+
+Data.LOAD.Binary "&bin" P:&loadaddr /NoClear
+
+PRinTer.FILE "&out" ASCIIE
+WinPrint.Data.List P:&start++&len
+
+QUIT

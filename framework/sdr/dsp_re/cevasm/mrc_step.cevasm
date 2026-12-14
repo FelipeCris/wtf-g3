@@ -1,0 +1,58 @@
+; mrc_step.cevasm -- rutina MRC (combinador de diversidad de 2 cadenas) para el DSP
+; CEVA-X1622 del Sparrow2. Fuente de NUESTRO firmware de DSP (clean-room, de primeros
+; principios). Ensamblar con:  ceva_asm.py asm --src mrc_step.cevasm --out mrc_step.bin
+; Diseno y convenciones: docs/temas/DSP_CEVA_AUTHORING.md (secs 5.1-5.2, 8).
+;
+; --------------------------------------------------------------------------------
+; ESTADO (2026-12-13): NUCLEO ARITMETICO real y **VALIDADO EN EL ISS** (TRACE32 SIM
+;   ejecuta mpy y A.S.add -- ver AUTHORING sec 8). No solo encoding: la aritmetica
+;   (producto con signo, suma de acumuladores, formato Q) se comprueba numericamente
+;   en el simulador, offline. Ejemplo validado (A_I,A_Q,B_I,B_Q = 0x2000,0x1000,0x0800,
+;   0x4000 en la mitad alta): |A|^2=0x05000000, |B|^2=0x10400000, y_I=0x01220000,
+;   y_Q=0x04600000, todos coincidiendo con el calculo a mano.
+;
+;   Se usa mpy + A.S.add (ambos ejecutan en el SIM), NO mac3/mad: el puerto CEVA del
+;   SIM modela el multiplicador y la ALU escalar pero NO la ruta de acumulacion
+;   (mac3/mad salen inertes en el SIM; AUTHORING sec 8). mpy+add es equivalente y
+;   ademas validable offline.
+; --------------------------------------------------------------------------------
+;
+; Algoritmo (MRC coherente; deriva de teoria de diversidad, no de binario):
+;   |A|^2 = A_I^2 + A_Q^2 ; |B|^2 = B_I^2 + B_Q^2
+;   y_I = A_I*|A|^2 + B_I*|B|^2 ;  y_Q = A_Q*|A|^2 + B_Q*|B|^2
+;   (los factores usan la mitad alta aXh = 16 b con signo; las energias entran como
+;    a5h/a6h, i.e. |.|^2>>16 -- ponderacion relativa, correcto para MRC.)
+;
+; Acumuladores (nuestra asignacion): a1h=A_I a2h=A_Q a3h=B_I a4h=B_Q (entrada);
+;   a9 = temporal ; a5=|A|^2 a6=|B|^2 ; a7=y_I a8=y_Q (salida).
+;
+; Encoding (VERIFICADO por oraculo + SIM, 2026-12-13; AUTHORING 5.1-5.2):
+;   A.M0.mpy  f1h,f2h,dst -> word = 0x89D80000 | (dst<<8)|(f2<<4)|f1   (dst = f1*f2, signed)
+;     dst = 3er operando en bits[11:8]; f1,f2 = factores en [3:0]/[7:4]; selector 7
+;     (0x89D8...) = INCONDICIONAL (sin sufijo); 0x8818...=?pra0 (condicional, NO usar).
+;   A.S.add   x,y,x      -> word = 0x1000 | (y<<4) | x                 (x = x + y, 16 b)
+;
+; --------------------------------------------------------------------------------
+; [TRAMA I/O - no emitida; contrato de inyeccion + HW]
+;   ; staging: LS*.ld del anillo IQ + poner A_I,A_Q,B_I,B_Q en la mitad alta de a1..a4
+;   ; bucle: SQ.bkrep #N por bloque ; salida: escala Q + LS*.st de y_I,y_Q
+;   (El SIM no confirma escrituras a registros generales; el staging se valida en HW.)
+; --------------------------------------------------------------------------------
+;
+; [NUCLEO ARITMETICO - verificado por oraculo y validado en el SIM]
+; |A|^2 = A_I*A_I + A_Q*A_Q
+.word 0x89D80511        ; A.M0.mpy a1h,a1h,a5   -> a5 = A_I*A_I
+.word 0x89D80922        ; A.M0.mpy a2h,a2h,a9   -> a9 = A_Q*A_Q
+.half 0x1095                ; A.S.add  a5,a9,a5     -> a5 = |A|^2
+; |B|^2 = B_I*B_I + B_Q*B_Q
+.word 0x89D80633        ; A.M0.mpy a3h,a3h,a6   -> a6 = B_I*B_I
+.word 0x89D80944        ; A.M0.mpy a4h,a4h,a9   -> a9 = B_Q*B_Q
+.half 0x1096                ; A.S.add  a6,a9,a6     -> a6 = |B|^2
+; y_I = A_I*|A|^2 + B_I*|B|^2
+.word 0x89D80751        ; A.M0.mpy a1h,a5h,a7   -> a7 = A_I*|A|^2h
+.word 0x89D80963        ; A.M0.mpy a3h,a6h,a9   -> a9 = B_I*|B|^2h
+.half 0x1097                ; A.S.add  a7,a9,a7     -> a7 = y_I
+; y_Q = A_Q*|A|^2 + B_Q*|B|^2
+.word 0x89D80852        ; A.M0.mpy a2h,a5h,a8   -> a8 = A_Q*|A|^2h
+.word 0x89D80964        ; A.M0.mpy a4h,a6h,a9   -> a9 = B_Q*|B|^2h
+.half 0x1098                ; A.S.add  a8,a9,a8     -> a8 = y_Q

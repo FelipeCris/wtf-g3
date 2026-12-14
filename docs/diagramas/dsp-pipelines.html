@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparrow2 · esquema de cómputo de las rutas de vídeo · G3</title>
+<style>
+  :root{
+    --bg:#070a0e; --grid:#0d141c; --panel:#0e151e; --panel2:#0b1118; --line:#1d2a3a; --line2:#2a3c52;
+    --txt:#e6eef7; --dim:#90a4ba; --faint:#5e7183;
+    /* hardware (dimensión principal) */
+    --src:#7d8ca1; --rf:#8aa0bd; --rxdfe:#2ec4d6; --dsp:#f5a623; --m7:#ff6a5a;
+    --usb:#4f74a8; --a53:#38d39f; --vdec:#a07cff; --disp:#8491a3;
+    /* autoría (badge) */
+    --a-dji:#f5a623; --a-ter:#2ec4d6; --a-abi:#b07bff; --a-nos:#38d39f; --a-hw:#8491a3;
+    --bad:#ff6a5a; --warn:#ffb648; --good:#38d39f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font:14px/1.5 ui-sans-serif,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  body{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:44px 44px;background-position:-1px -1px}
+  .wrap{max-width:1860px;margin:0 auto;padding:22px 26px 70px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+  code{font-family:ui-monospace,Consolas,monospace;background:#0a1017;border:1px solid var(--line);
+    border-radius:3px;padding:0 4px;color:#bfe0ff;font-size:12px}
+  h1{font-size:19px;margin:0;letter-spacing:.3px;font-weight:650}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line2);padding-bottom:10px;margin-bottom:6px;flex-wrap:wrap;gap:8px}
+  .hdr .meta{color:var(--faint);font-size:11.5px;text-align:right}
+  .lead{color:var(--dim);font-size:13px;max-width:1120px;margin:10px 0 2px}
+  .sec{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);
+    margin:26px 0 10px;border-left:3px solid var(--dsp);padding-left:9px;font-weight:700}
+
+  /* ---- mapa de hardware (dos chips) ---- */
+  .chips{display:grid;grid-template-columns:1fr 64px 1fr;gap:0;align-items:stretch}
+  .chip{border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:12px 14px}
+  .chip h3{margin:0 0 3px;font-size:13px;letter-spacing:.3px}
+  .chip .cst{font-size:11px;color:var(--faint);margin-bottom:9px}
+  .cores{display:flex;flex-wrap:wrap;gap:7px}
+  .core{border:1px solid var(--line2);border-radius:7px;padding:7px 9px;background:var(--panel2);min-width:118px;flex:1;position:relative}
+  .core .cn{font-weight:650;font-size:12px}
+  .core .cr{font-size:10.5px;color:var(--dim);margin-top:2px}
+  .core .edge{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:7px 0 0 7px}
+  .link{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--usb);gap:6px}
+  .link .ln{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;letter-spacing:1px;color:var(--dim)}
+  .link .arw{font-size:20px;color:var(--line2)}
+
+  /* ---- matriz de rutas ---- */
+  .legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin:4px 0 12px;font-size:11.5px;color:var(--dim)}
+  .legend b{color:var(--txt);font-weight:600;margin-right:4px}
+  .lg{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid rgba(255,255,255,.12)}
+
+  .matrix{border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+  .mrow{display:grid;grid-template-columns:172px repeat(7,1fr);border-top:1px solid var(--line)}
+  .mrow:first-child{border-top:none}
+  .mrow.head{background:#0a1118}
+  .mrow.head .cell{padding:8px 8px;color:var(--dim);font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;font-weight:700;border-left:1px solid var(--line)}
+  .mrow.head .rowlab{border-left:none}
+  .rowlab{padding:10px 11px;border-right:1px solid var(--line2);display:flex;flex-direction:column;justify-content:center;gap:3px;background:#0a1118}
+  .rowlab .rn{font-weight:650;font-size:12px}
+  .rowlab .rby{font-size:10px}
+  .rowlab .rlat{font-size:10px;margin-top:3px}
+  .cell{position:relative;padding:9px 9px;border-left:1px solid var(--line);min-height:86px;cursor:default}
+  .cell.box{cursor:pointer;transition:background .12s}
+  .cell.box:hover{background:#13202d}
+  .cell .hw{font-size:9.5px;letter-spacing:.3px;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:5px}
+  .cell .hw .d{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .cell .wt{font-size:12px;font-weight:600;margin:4px 0 2px;line-height:1.3}
+  .cell .ws{font-size:10.5px;color:var(--dim);line-height:1.35}
+  .cell .badge{position:absolute;right:7px;top:7px;font-size:8.5px;font-weight:700;letter-spacing:.3px;padding:1px 5px;border-radius:999px}
+  .cell .arrow{position:absolute;right:-7px;top:50%;margin-top:-6px;z-index:2;color:var(--line2);font-size:14px;line-height:1}
+  .cell.sel{outline:2px solid #2b89ff;outline-offset:-2px}
+  .cell.win{box-shadow:inset 0 0 0 1px var(--good)}
+  .edge-l{position:absolute;left:0;top:0;bottom:0;width:3px}
+
+  .detail{margin-top:12px;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:13px 15px;min-height:56px}
+  .detail .dt{font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .detail .dt .chiptag{font-size:10px;color:var(--faint);border:1px solid var(--line2);border-radius:5px;padding:1px 6px}
+  .detail .dm{color:var(--dim);font-size:12.5px}
+
+  /* ---- latencia ---- */
+  .latwrap{border:1px solid var(--line2);border-radius:10px;padding:14px 16px;background:var(--panel)}
+  .scale{display:flex;justify-content:space-between;color:var(--faint);font-size:10.5px;margin:0 0 3px}
+  .latrow{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+  .latrow:first-of-type{border-top:none}
+  .latrow .ln{font-size:12px}
+  .latrow .ln b{display:block;font-size:12.5px}
+  .track{height:24px;border-radius:5px;background:#0a1017;border:1px solid var(--line);display:flex;overflow:hidden;position:relative}
+  .seg{display:flex;align-items:center;justify-content:center;font-size:9.5px;color:#06121c;font-weight:700;white-space:nowrap;overflow:hidden}
+  .track.fail{border-color:#5a2a2a}
+  .hatch{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#2a1414 0 7px,#3a1b1b 7px 14px);display:flex;align-items:center;padding-left:10px;color:#ff9a8a;font-size:10.5px;font-weight:700}
+  .why{grid-column:1 / -1;font-size:11px;color:var(--dim);padding:2px 0 4px}
+
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  table.cmp th{background:#0a1118;color:var(--dim);font-weight:600}
+  .k-nos{color:var(--a-nos);font-weight:600}.k-abi{color:var(--a-abi);font-weight:600}
+  .callout{border:1px solid var(--line2);border-left:3px solid var(--dsp);border-radius:8px;background:#120f08;padding:12px 15px;font-size:12.5px;color:#f3e4c6}
+  .callout b{color:#ffd483}
+  .pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700}
+  .pill.lo{background:#123a2a;color:#4fe3a6}.pill.mid{background:#3a3417;color:#ffcf6b}.pill.hi{background:#3a1b1b;color:#ff8a8a}.pill.x{background:#3a1b1b;color:#ff8a8a}
+  .foot{font-size:11px;color:var(--faint);margin-top:16px;border-top:1px solid var(--line);padding-top:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <h1>Sparrow2 — ¿qué <span style="color:var(--dsp)">pieza de hardware</span> ejecuta cada paso del vídeo?</h1>
+    <div class="meta">DJI Goggles 3 · módem S2 (CEVA‑X1622) + host Exynos 9810<br>investigación G3 · esquema interactivo offline · 2026‑12‑12</div>
+  </div>
+  <p class="lead">Dos chips unidos por <b style="color:var(--usb)">USB 3.0 (5 Gb/s)</b>: el <b>módem Sparrow2</b> (donde está el DSP CEVA que estás estudiando) y el <b>SoC de las gafas (Exynos)</b>.
+  Abajo, <b>5 rutas de vídeo</b> como una matriz: las columnas son la posición física de la señal; cada celda dice <b>en qué core corre</b> y qué hace. Pasa el ratón por cualquier celda.
+  La idea que separa a las rutas buenas de las malas: <b>demodular arriba (en el módem) y mandar poco por USB</b>.</p>
+
+  <!-- ================= MAPA DE HARDWARE ================= -->
+  <div class="sec">1 · El hardware (dónde vive cada core)</div>
+  <div class="chips">
+    <div class="chip">
+      <h3 style="color:var(--dsp)">Módem Sparrow2 <span style="color:var(--faint);font-weight:400">· perfil za530_pro</span></h3>
+      <div class="cst">Chip de radio. Antena → banda base. Su firmware (<code>ap/cp/dsp/l1c/scp.img</code>) está firmado RSA‑3072 + cifrado TBIE (clave en OTP).</div>
+      <div class="cores">
+        <div class="core"><span class="edge" style="background:var(--rf)"></span><div class="cn">RF front‑end</div><div class="cr">tuner/mezclador 5.8/2.4 GHz · analógico</div></div>
+        <div class="core"><span class="edge" style="background:var(--rxdfe)"></span><div class="cn">RXDFE</div><div class="cr">ADC + decimación HW → anillo IQ <code>0x73278000</code>, 15.36 MS/s, 8 B/instante</div></div>
+        <div class="core"><span class="edge" style="background:var(--dsp)"></span><div class="cn">CEVA‑X1622 DSP + L1C</div><div class="cr">VLIW vectorial · el PHY: OFDM (stock) o discriminación FM (tercero)</div></div>
+        <div class="core"><span class="edge" style="background:var(--m7)"></span><div class="cn">Cortex‑M7 (AP del módem)</div><div class="cr">escalar de control · ITCM · sirve USB · puede demodular FM con una LUT (AnalG3N)</div></div>
+      </div>
+    </div>
+    <div class="link"><span class="arw">◂</span><span class="ln">USB 3.0 · 5 Gb/s · 2ca3:1020</span><span class="arw">▸</span></div>
+    <div class="chip">
+      <h3 style="color:var(--a53)">SoC de las gafas — Exynos 9810 <span style="color:var(--faint);font-weight:400">· Android 9</span></h3>
+      <div class="cst">Donde corre la app, el compositor y el panel. Recibe del módem por USB.</div>
+      <div class="cores">
+        <div class="core"><span class="edge" style="background:var(--a53)"></span><div class="cn">Cortex‑A53 (host)</div><div class="cr">Android · post‑proceso CVBS/TBC NEON · aquí NO conviene demodular por muestra</div></div>
+        <div class="core"><span class="edge" style="background:var(--vdec)"></span><div class="cn">Decoder HW H.265</div><div class="cr">bloque de vídeo por hardware · solo ruta digital stock</div></div>
+        <div class="core"><span class="edge" style="background:var(--disp)"></span><div class="cn">Compositor + panel</div><div class="cr">DMA‑BUF UI o plano VOP por HW → micro‑OLED 100 Hz de las gafas</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MATRIZ DE RUTAS ================= -->
+  <div class="sec">2 · Las 5 rutas, paso a paso, sobre el hardware</div>
+  <div class="legend">
+    <span><b>Core:</b></span>
+    <span class="lg"><i class="sw" style="background:var(--rxdfe)"></i>RXDFE (HW)</span>
+    <span class="lg"><i class="sw" style="background:var(--dsp)"></i>DSP CEVA</span>
+    <span class="lg"><i class="sw" style="background:var(--m7)"></i>Cortex‑M7 (módem)</span>
+    <span class="lg"><i class="sw" style="background:var(--a53)"></i>Cortex‑A53 (host)</span>
+    <span class="lg"><i class="sw" style="background:var(--vdec)"></i>Decoder HW</span>
+    <span style="margin-left:10px"><b>Autoría:</b></span>
+    <span class="lg"><i class="sw" style="background:var(--a-dji)"></i>DJI</span>
+    <span class="lg"><i class="sw" style="background:var(--a-ter)"></i>tercero</span>
+    <span class="lg"><i class="sw" style="background:var(--a-abi)"></i>open‑source (AnalG3N)</span>
+    <span class="lg"><i class="sw" style="background:var(--a-nos)"></i>nuestro</span>
+  </div>
+
+  <div class="matrix" id="matrix"></div>
+
+  <div class="detail" id="detail">
+    <div class="dt">Pasa el ratón por una celda <span class="chiptag">o toca para fijarla</span></div>
+    <div class="dm">Te digo qué core lo ejecuta, qué hace exactamente y de quién es el código.</div>
+  </div>
+
+  <!-- ================= POR QUÉ ARRIBA ================= -->
+  <div class="sec">3 · La regla de la latencia: demodular arriba, no mandar IQ crudo</div>
+  <div class="callout">
+    El RXDFE entrega <b>15.36 M muestras/s</b> → un presupuesto de <b>~65 ns/muestra</b>. Lo que decide la latencia es <b>dónde</b> demodulas:
+    <b style="color:var(--dsp)">el DSP</b> lo hace nativo (tercero) — lo más bajo. El <b style="color:var(--m7)">Cortex‑M7</b> tiene dos caras: si le mandas <b>IQ crudo</b> y lo lee palabra a palabra, no llega (~250 ns/muestra, 3.8×) → ese es el <b>callejón</b>; <b>pero AnalG3N demostró</b> que si demodulas <b>en el propio M7</b> con una <b>LUT <code>atan2</code> en ITCM</b>, sí llega y con baja latencia, sacando <b>1 byte/muestra</b> (así el USB cabe de sobra). El <b style="color:var(--a53)">A53</b> conviene solo para el <b>post‑proceso</b> (TBC/CVBS/escalado), no para la demod por muestra. <b>Por eso entender el módem sigue siendo el premio</b>: ahí el vídeo se recupera barato.
+  </div>
+
+  <!-- ================= LATENCIA ================= -->
+  <div class="sec">4 · Latencia de procesado añadida — lo que decide el FPV</div>
+  <div class="latwrap">
+    <div class="scale"><span>0 ms</span><span>5</span><span>10</span><span>15</span><span>20</span><span>≥25 ms</span></div>
+    <div id="lats"></div>
+  </div>
+
+  <!-- ================= ANALG3N vs NUESTRO ================= -->
+  <div class="sec">5 · AnalG3N (open‑source) vs. nuestra versión</div>
+  <p class="lead" style="margin-top:0">Tras ver AnalG3N, <b>nuestra ruta adopta su front‑end</b> (demod FM‑S8 + MRC en el M7 con LUT, parche L1C2 de RX continuo, bulk IN asíncrono) y <b>aporta la salida de vídeo por plano VOP de hardware</b>. No es un algoritmo nuevo: es su captura + nuestra composición.</p>
+  <table class="cmp">
+    <tr><th style="width:20%">Aspecto</th><th>AnalG3N (<span class="mono">codeberg.org/yi5/AnalG3N</span>, MIT)</th><th>Nuestra versión</th></tr>
+    <tr><td>Demod (front‑end)</td><td><b class="k-abi">M7 con LUT <code>atan2</code> 6×6 en ITCM</b> → FM‑S8 1 B/muestra; 44–52 FPS continuos, verificado en G3</td><td><b class="k-nos">Adoptamos lo mismo</b> (M7 + LUT + parche L1C2 <code>rx_state==2</code> + URB async 3072 B)</td></tr>
+    <tr><td>MRC (2 antenas)</td><td>✅ <b>coherente ANT2+ANT3</b> (producto conjugado ponderado por <code>|A|²/|B|²</code>), +3–6 dB SNR. <i>Confirma lo que antes teníamos como hipótesis</i></td><td>Adoptado igual (ya no es hipótesis: AnalG3N lo probó)</td></tr>
+    <tr><td>Salida a pantalla</td><td>DMA‑BUF UI <code>GRAPH0</code> + escalado 3× <b>por NEON (CPU)</b> + genlock 100 Hz</td><td><b class="k-nos">Plano VOP por hardware</b> (<code>VIDEO0</code> + escalador HW + NV12) = <b>0 % CPU</b> en escalado 🟡 sin prueba en HW</td></tr>
+    <tr><td>Arranque</td><td>Parche de 18 B en <code>gps.default.so</code> + <code>LD_PRELOAD</code> + watchdog</td><td><b class="k-nos">Sin tocar binarios stock</b> (<code>ro.boot.json</code>) 🟡 estabilizando la carga</td></tr>
+    <tr><td>Veredicto</td><td colspan="2">Mismo pipeline de captura. Nuestra única ventaja real es la <b>composición por VOP HW</b> (menos CPU y jitter de presentación) + arranque sin parches — <b>pendiente de validar en gafas</b>. En latencia, ambas son bajas; la nuestra algo menos en el tramo de display, si el plano HW cumple.</td></tr>
+  </table>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const SCALE=25; // ms a fondo de escala
+
+const HW={
+  src :{n:"Fuente",            c:"var(--src)",  chip:""},
+  rf  :{n:"RF",                c:"var(--rf)",   chip:"Sparrow2"},
+  rxdfe:{n:"RXDFE",            c:"var(--rxdfe)",chip:"Sparrow2"},
+  dsp :{n:"CEVA‑X DSP + L1C",  c:"var(--dsp)",  chip:"Sparrow2"},
+  m7  :{n:"Cortex‑M7 (AP módem)",c:"var(--m7)", chip:"Sparrow2"},
+  usb :{n:"USB 3.0",           c:"var(--usb)",  chip:"enlace"},
+  a53 :{n:"Cortex‑A53 (host)", c:"var(--a53)",  chip:"Exynos"},
+  vdec:{n:"Decoder HW H.265",  c:"var(--vdec)", chip:"Exynos"},
+  disp:{n:"Compositor + panel",c:"var(--disp)", chip:"Exynos"}
+};
+const AUTH={
+  dji:{t:"DJI",c:"var(--a-dji)",lbl:"código DJI"},
+  ter:{t:"TERCERO",c:"var(--a-ter)",lbl:"aporte tercero"},
+  abi:{t:"ABIERTO",c:"var(--a-abi)",lbl:"open‑source (AnalG3N)"},
+  nos:{t:"NUESTRO",c:"var(--a-nos)",lbl:"nuestro"},
+  hw :{t:"HW",c:"var(--a-hw)",lbl:"hardware"}
+};
+const COLS=["Fuente","RF — Sparrow2","RXDFE — Sparrow2","Cómputo en el módem","Enlace USB 3.0","Cómputo en el host","Display — Exynos"];
+
+// cada ruta: 7 celdas. box => {hw,au,wt,ws,det,win?}
+const ROUTES=[
+ {rn:"Stock DJI (digital)", by:"dji", lat:"~20 ms · ALTA",
+  cells:[
+   {hw:"src",au:"dji",wt:"Dron: cámara + H.265",ws:"codifica y modula OFDM",det:"En el air‑unit del dron: el sensor se comprime a H.265 y se modula en OFDM (multiportadora, tipo LTE). El coste de comprimir ya es latencia, antes de transmitir."},
+   {hw:"rf",au:"hw",wt:"Portadora OFDM",ws:"5.8/2.4 GHz digital",det:"La antena de las gafas recibe la portadora OFDM digital del dron."},
+   {hw:"rxdfe",au:"hw",wt:"ADC + decimación",ws:"→ muestras IQ",det:"El RXDFE digitaliza y decima a banda base. Entrega IQ por DMA. Bloque fijo de hardware; no 'ejecuta' software."},
+   {hw:"dsp",au:"dji",wt:"PHY OFDM completo",ws:"sync · FFT · canal · FEC",det:"El DSP CEVA + L1C corren el PHY: sincronización (algo_sync_prsch_peak_search), estimación de offset (ALGO_ICS_FOE), FFT/iFFT de los símbolos OFDM, ecualización de canal y corrección de errores BCH/Reed‑Solomon (AlgoSyncRtkBchRsSymbDet). SALE un bitstream H.265 comprimido. El FEC/interleaving añade latencia."},
+   {hw:"usb",au:"hw",wt:"Bitstream comprimido",ws:"pocos Mb/s",det:"Por USB viaja vídeo ya comprimido: poco caudal, pero hay que descomprimirlo en el otro extremo."},
+   {hw:"vdec",au:"dji",wt:"Decoder HW H.265",ws:"el A53 orquesta",det:"El A53 entrega el bitstream al decodificador de vídeo por hardware (MFC). Descomprimir H.265 tiene latencia intrínseca de varios ms."},
+   {hw:"disp",au:"hw",wt:"Compositor + panel",ws:"un frame de refresco",det:"Composición y panel de las gafas."}
+  ]},
+ {rn:"Tercero (FM en el DSP)", by:"ter", lat:"~1–2 ms · BAJA",
+  cells:[
+   {hw:"src",au:"hw",wt:"VTX analógico",ws:"vídeo en FM",det:"Un transmisor FPV analógico: el vídeo compuesto (CVBS) viaja modulado en FM sobre la portadora. OJO: esto NO es OcuSync, así que no hay emparejamiento ni cripto de por medio."},
+   {hw:"rf",au:"hw",wt:"Portadora FM",ws:"5.8 GHz analógica",det:"El RF del Sparrow2 es de banda ancha: le da igual OFDM o FM."},
+   {hw:"rxdfe",au:"hw",wt:"ADC + decimación",ws:"→ IQ 15.36 MS/s",det:"Mismo RXDFE: anillo IQ a 15.36 MS/s, 8 B por instante."},
+   {hw:"dsp",au:"ter",wt:"Discriminador FM",ws:"reusa FIR/AGC de DJI",det:"EL APORTE DEL TERCERO corre aquí: dentro del firmware del módem que ellos arrancan, el DSP/L1C discrimina FM reutilizando las primitivas de DJI (filtros FIR, AGC, correlación) + pegamento propio. Saca CVBS escalar ya demodulado (bloques FMS1 de 15 360 muestras int16)."},
+   {hw:"usb",au:"ter",wt:"CVBS escalar · zero‑copy",ws:"iface 7 · 30.7 MB/s",det:"El vídeo ya demodulado se drena zero‑copy por DMA a la interfaz bulk stock 7 (EP 0x88), ~30.72 MB/s. El M7 NO toca datos por muestra."},
+   {hw:"a53",au:"ter",wt:"Solo decode CVBS",ws:"edges · sync · chroma",det:"El A53 solo decodifica CVBS (libanalog_video: edges_predictive, seed_sync, chroma_lowpass). No demodula FM: eso ya vino hecho del módem."},
+   {hw:"disp",au:"hw",wt:"Compositor + panel",ws:"sin códec",det:"Al compositor. Sin decodificador de vídeo de por medio."}
+  ]},
+ {rn:"M7 «IQ crudo» (callejón)", by:"nos", lat:"NO cumple tiempo real",
+  cells:[
+   {hw:"src",au:"hw",wt:"VTX analógico",ws:"vídeo en FM",det:"Mismo origen analógico que el tercero."},
+   {hw:"rf",au:"hw",wt:"Portadora FM",ws:"5.8 GHz",det:"RF de banda ancha."},
+   {hw:"rxdfe",au:"hw",wt:"ADC + decimación",ws:"→ anillo IQ",det:"El RXDFE deja el IQ en el anillo de SHARERAM."},
+   {hw:"m7",au:"nos",wt:"M7 lee IQ crudo",ws:"palabra a palabra",det:"Enfoque INGENUO (nuestro 1.er hook y la base OpenDJI por ráfagas): el M7 lee el anillo NO cacheable una palabra por muestra para sacar IQ sin demodular. ~250 ns/muestra frente a 65 ns = 3.8× por encima; techo 4.12 MB/s. NO llega a tiempo real. Este es el callejón — y es solo el camino ingenuo, no 'el M7': ver la ruta AnalG3N, que SÍ usa el M7 bien."},
+   {hw:"usb",au:"nos",wt:"IQ crudo por USB",ws:"122.9 > 25.5 MB/s",det:"Mandar IQ crudo a 15.36 MS/s pide ~122.88 MB/s; el USB da ~25.5. No cabe: por eso además de lento, se cae."},
+   {hw:"a53",au:"nos",wt:"Decode CVBS",ws:"si llegara a tiempo",det:"El A53 decodificaría CVBS, pero el cuello está arriba, en el M7 y en el USB."},
+   {hw:"disp",au:"hw",wt:"Compositor + panel",ws:"",det:"Display."}
+  ]},
+ {rn:"AnalG3N (M7 + LUT)", by:"abi", lat:"~4–5 ms · BAJA",
+  cells:[
+   {hw:"src",au:"hw",wt:"VTX analógico",ws:"vídeo en FM",det:"Receptor analógico 5.8 GHz 100 % sobre el módem stock: SIN módulo receptor externo. Usa el propio módem digital como SDR."},
+   {hw:"rf",au:"hw",wt:"Portadora FM",ws:"5.8 GHz",det:"RF de banda ancha del Sparrow2, sintonizada a canales FPV analógicos."},
+   {hw:"rxdfe",au:"hw",wt:"ADC + decimación",ws:"→ IQ + L1C2 continuo",det:"RXDFE → anillo IQ (0x73278000). AnalG3N añade el parche L1C2 'rx_state==2' que elimina los silencios de escaneo O4 (60–480 ms) y deja la RX continua al 100 %."},
+   {hw:"m7",au:"abi",wt:"Demod FM + MRC en M7",ws:"LUT atan2 en ITCM → FM‑S8",det:"EL SALTO de AnalG3N: demodula FM en el propio M7 con una LUT atan2 6×6 en ITCM (0 wait‑states) y ensamblador Thumb‑2, combinando 2 antenas por MRC coherente (ANT2+ANT3). En vez de IQ crudo (8 B) saca 1 B/muestra (FM‑S8). La demod ya queda hecha ARRIBA y el USB deja de ser el cuello.",win:true},
+   {hw:"usb",au:"abi",wt:"FM‑S8 · 1 B/muestra",ws:"15.36 MB/s · URB async",det:"Al mandar 1 B/muestra, bastan 15.36 MB/s (color) y CABE en el USB. Bulk IN asíncrono con 32 URB de 3072 B para absorber el framing 2048 B + ZLP del G3 (~28 MB/s)."},
+   {hw:"a53",au:"abi",wt:"TBC + CVBS (NEON)",ws:"3 núcleos",det:"El A53 hace solo post‑proceso: TBC de 4 tiras (beam‑racing), decode CVBS, peine PAL, anti‑halo, TNR — con NEON en 3 núcleos. No demodula por muestra."},
+   {hw:"disp",au:"abi",wt:"DMA‑BUF UI + NEON 3×",ws:"genlock 100 Hz",det:"Presenta en la superficie UI GRAPH0 escalando 3× (640×360→1920×1080) por NEON (coste de CPU), con VSync Genlock a 100 Hz y doble buffer por futex (<30 µs). Modo '100 Hz Low‑Lat'."}
+  ]},
+ {rn:"Nuestra versión (M7 AnalG3N + VOP HW)", by:"nos", lat:"~3–4 ms · BAJA 🟡",
+  cells:[
+   {hw:"src",au:"hw",wt:"VTX analógico",ws:"vídeo en FM",det:"Igual que AnalG3N: analógico 5.8 GHz sobre el módem, sin receptor externo."},
+   {hw:"rf",au:"hw",wt:"Portadora FM",ws:"5.8 GHz",det:"RF de banda ancha."},
+   {hw:"rxdfe",au:"hw",wt:"ADC + decimación",ws:"→ IQ + L1C2 continuo",det:"RXDFE → anillo IQ con el parche L1C2 de RX continuo (adoptado de AnalG3N)."},
+   {hw:"m7",au:"nos",wt:"Demod FM + MRC (adoptado)",ws:"LUT atan2 → FM‑S8",det:"Adoptamos el front‑end de AnalG3N: demod FM + MRC coherente en el M7 con la LUT atan2 en ITCM → 1 B/muestra. Mismo principio, descrito y reverificado (clean‑room), con atribución a AnalG3N/OpenDJI.",win:true},
+   {hw:"usb",au:"nos",wt:"FM‑S8 · 1 B/muestra",ws:"15.36 MB/s · URB async",det:"1 B/muestra por USB con bulk IN asíncrono, igual que AnalG3N: cabe sin problema."},
+   {hw:"a53",au:"nos",wt:"TBC + CVBS (NEON)",ws:"3 núcleos",det:"Post‑proceso CVBS/TBC con NEON. (Nuestro demod base ya mejoró PAL +10 dB / NTSC +2.8 dB en host; la cadena TBC madura es de AnalG3N.)"},
+   {hw:"disp",au:"nos",wt:"Plano VOP por hardware",ws:"0 % CPU · NV12 🟡",det:"NUESTRA DIFERENCIA: en vez de escalar 3× por NEON, sacamos el vídeo a un plano VOP dedicado (VIDEO0) con escalador por hardware (SET_SCALE) y NV12 nativo → 0 % CPU en escalado/composición y menos jitter de presentación. Además sin tocar binarios stock en el arranque. 🟡 Falta validarlo en gafas.",win:true}
+  ]}
+];
+
+// ---- latencia (ordenada de menor a mayor) ----
+const LAT=[
+ {rn:"Tercero (FM en el DSP)", lvl:"lo", segs:[["demod DSP",0.6,"var(--dsp)"],["bloque + CVBS",1.2,"var(--a53)"]],
+  why:"El DSP demodula al ritmo de muestra, pegado al RXDFE: sin códec ni FEC, ~1–2 ms. El más bajo — pero vive en su firmware sellado del módem."},
+ {rn:"Nuestra versión (M7 + VOP HW)", lvl:"lo", segs:[["demod M7 (LUT)",0.6,"var(--m7)"],["USB FM‑S8 + TBC A53",2.4,"var(--a53)"],["plano VOP HW",0.6,"var(--a-nos)"]],
+  why:"Mismo front‑end M7 que AnalG3N, pero la composición va al plano VOP por hardware (0 % CPU) en vez de NEON → algo menos de carga y jitter. 🟡 Sin prueba en gafas todavía."},
+ {rn:"AnalG3N (M7 + LUT)", lvl:"lo", segs:[["demod M7 (LUT)",0.6,"var(--m7)"],["USB FM‑S8 + TBC A53",2.4,"var(--a53)"],["escalado 3× NEON + present",1.8,"var(--a-abi)"]],
+  why:"Demodula en el M7 con LUT atan2 → 1 B/muestra: el USB cabe y la demod ya está hecha arriba. Baja latencia; el coste extra es el escalado 3× por NEON (CPU). 44–52 FPS continuos, probado en G3."},
+ {rn:"Stock DJI (digital)", lvl:"hi", segs:[["encoder en el dron",10,"var(--dsp)"],["FEC + TX",4,"#b98010"],["decoder HW H.265",6,"var(--vdec)"]],
+  why:"Lo caro es el códec (comprimir en el dron + descomprimir en las gafas) y el FEC/interleaving. El de MÁS latencia — a cambio de robustez y nitidez digital."},
+ {rn:"M7 «IQ crudo»", lvl:"x", fail:"No cumple tiempo real — IQ crudo por el M7 va 3.8× sobre presupuesto y no cabe en USB",
+  why:"El callejón: mandar IQ crudo (8 B/muestra) y leerlo en el M7 no llega a 15.36 MS/s ni cabe en USB. La solución NO es cambiar de core, es demodular arriba (ruta AnalG3N)."}
+];
+
+const matrix=document.getElementById('matrix');
+const detail=document.getElementById('detail');
+const lats=document.getElementById('lats');
+document.getElementById('foot').innerHTML=
+ 'Procedencia: RE propia — <span class="mono">ANALG3N_ANALISIS_GEMINI.md</span>, <span class="mono">FMS1_PRODUCER_RE.md</span>, <span class="mono">ANALOG_RAW_A53.md</span>, <span class="mono">DSP_CEVA_*.md</span>. '+
+ 'AnalG3N = <span class="mono">codeberg.org/yi5/AnalG3N</span> (MIT, fork de LAP87/OpenDJI), analizado estático en solo‑lectura. '+
+ '✅ Confirmado: topología 2 chips + USB 3.0; anillo IQ 15.36 MS/s 8 B/instante; tercero demodula en el módem; M7 IQ crudo a 250 ns/muestra (3.8×); AnalG3N demodula FM+MRC en el M7 con LUT atan2 → FM‑S8 1 B/muestra, 44–52 FPS en G3; MRC coherente ANT2+ANT3. '+
+ '🟡 Sin prueba en gafas nuestra: plano VOP HW (0 % CPU) y arranque sin parches. '+
+ 'Las cifras de latencia son <b>orden de magnitud para ilustrar la física</b>, <b>no medidas glass‑to‑glass</b>.';
+
+// cabecera
+let head='<div class="mrow head"><div class="cell rowlab">Ruta ⟍ etapa</div>';
+COLS.forEach(c=>head+=`<div class="cell">${c}</div>`);
+head+='</div>';
+matrix.innerHTML=head;
+
+ROUTES.forEach((r)=>{
+  const row=document.createElement('div'); row.className='mrow';
+  const au=AUTH[r.by];
+  const lvlClass = r.lat.includes('NO')?'x':r.lat.includes('ALTA')?'hi':r.lat.includes('BAJA')?'lo':'mid';
+  row.innerHTML=`<div class="cell rowlab"><div class="rn">${r.rn}</div>
+     <div class="rby" style="color:${au.c}">● ${au.lbl}</div>
+     <div class="rlat"><span class="pill ${lvlClass}">${r.lat}</span></div></div>`;
+  r.cells.forEach((cell,ci)=>{
+    const hw=HW[cell.hw], au2=AUTH[cell.au];
+    const el=document.createElement('div');
+    el.className='cell box'+(cell.win?' win':'');
+    el.innerHTML=`<span class="edge-l" style="background:${hw.c}"></span>
+      <div class="hw" style="color:${hw.c}"><span class="d" style="background:${hw.c}"></span>${hw.n}</div>
+      <div class="wt">${cell.wt}</div><div class="ws">${cell.ws}</div>
+      <span class="badge" style="background:${au2.c}22;color:${au2.c};border:1px solid ${au2.c}55">${au2.t}</span>`;
+    el.onmouseenter=()=>showDet(cell,hw,au2,el);
+    el.onclick=()=>showDet(cell,hw,au2,el,true);
+    if(ci<r.cells.length-1) el.innerHTML+='<span class="arrow">▸</span>';
+    row.appendChild(el);
+  });
+  matrix.appendChild(row);
+});
+
+let fixed=null;
+function showDet(cell,hw,au,el,click){
+  if(fixed&&!click&&fixed!==el) return;
+  if(click){ fixed = (fixed===el)?null:el; }
+  document.querySelectorAll('.cell.box').forEach(c=>c.classList.remove('sel'));
+  if(click&&fixed) el.classList.add('sel');
+  detail.innerHTML=`<div class="dt" style="color:${hw.c}">${hw.n}
+     <span class="chiptag">${hw.chip||'—'}</span>
+     <span class="chiptag" style="color:${au.c};border-color:${au.c}55">${au.lbl}</span></div>
+     <div class="dm"><b style="color:var(--txt)">${cell.wt}.</b> ${cell.det}</div>`;
+}
+
+// latencia
+LAT.forEach(l=>{
+  const row=document.createElement('div'); row.className='latrow';
+  let track;
+  if(l.fail){
+    track=`<div class="track fail"><div class="hatch">✗ ${l.fail}</div></div>`;
+  } else {
+    let segs='';
+    l.segs.forEach(s=>{segs+=`<div class="seg" style="width:${(s[1]/SCALE*100).toFixed(2)}%;background:${s[2]}" title="${s[0]}: ${s[1]} ms">${s[1]>=2.2?s[0]:''}</div>`;});
+    track=`<div class="track">${segs}</div>`;
+  }
+  const pill = l.lvl==='lo'?'<span class="pill lo">BAJA</span>':l.lvl==='mid'?'<span class="pill mid">MEDIA</span>':l.lvl==='hi'?'<span class="pill hi">ALTA</span>':'<span class="pill x">N/A</span>';
+  row.innerHTML=`<div class="ln"><b>${l.rn}</b> ${pill}</div>${track}<div class="why">${l.why}</div>`;
+  lats.appendChild(row);
+});
+</script>
+</body>
+</html>

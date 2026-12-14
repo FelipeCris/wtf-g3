@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugins en las DJI Goggles 3 · cómo funcionan</title>
+<style>
+  :root{
+    --bg:#FAFAFB; --panel:#FFFFFF; --panel2:#F3F4F7; --ink:#0C0D11; --ink2:#2b2d35;
+    --muted:#5a5f6b; --faint:#949aa6;
+    --line:rgba(12,13,17,.09); --line2:rgba(12,13,17,.16);
+    --mag:#FF1E6F; --mag2:#FF5A94; --mag-ink:#D60E59; --mag-soft:rgba(255,30,111,.07); --mag-soft2:rgba(255,30,111,.16);
+    --grad:linear-gradient(145deg,#FF3B82 0%,#E20B5B 100%);
+    --ok:#0A7D52; --part:#B4530B;
+    --sh-sm:0 1px 2px rgba(12,13,17,.06), 0 2px 6px rgba(12,13,17,.045);
+    --sh-md:0 2px 4px rgba(12,13,17,.05), 0 10px 24px rgba(12,13,17,.07);
+    --sh-lg:0 6px 14px rgba(12,13,17,.07), 0 24px 60px rgba(12,13,17,.11);
+    --sh-mag:0 10px 30px rgba(255,30,111,.30), 0 2px 6px rgba(255,30,111,.25);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    --maxw:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;}
+  body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:radial-gradient(900px 480px at 88% -8%, rgba(255,30,111,.10), transparent 58%),
+               radial-gradient(700px 420px at -5% 6%, rgba(12,13,17,.035), transparent 60%);}
+  ::selection{background:var(--mag-soft2)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 30px; position:relative; z-index:1}
+  .mono{font-family:var(--mono)}
+  svg{display:block}
+
+  /* icon chips */
+  .chip{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none;
+    background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-sm); color:var(--ink)}
+  .chip svg{width:23px;height:23px}
+  .chip.tint{background:var(--mag-soft); border-color:var(--mag-soft2); color:var(--mag-ink)}
+  .chip.grad{background:var(--grad); border:0; color:#fff; box-shadow:var(--sh-mag)}
+  .chip.lg{width:58px;height:58px;border-radius:16px} .chip.lg svg{width:28px;height:28px}
+
+  /* NAV */
+  nav{position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.5) blur(14px);
+    background:rgba(250,250,251,.8); border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex; align-items:center; gap:20px; height:60px}
+  nav .brand{font-family:var(--mono); font-weight:600; font-size:13px; letter-spacing:.2px; display:flex; align-items:center; gap:10px}
+  nav .brand .d{width:9px;height:9px;border-radius:50%;background:var(--mag);box-shadow:0 0 0 4px var(--mag-soft)}
+  nav .links{display:flex; gap:22px; margin-left:auto; overflow:auto; scrollbar-width:none}
+  nav .links::-webkit-scrollbar{display:none}
+  nav .links a{color:var(--muted); font-family:var(--mono); font-size:11.5px; letter-spacing:.3px; text-decoration:none; white-space:nowrap; transition:color .18s}
+  nav .links a:hover{color:var(--mag-ink)}
+
+  /* HERO */
+  header{padding:76px 0 70px; border-bottom:1px solid var(--line)}
+  .hgrid{display:grid; grid-template-columns:1.08fr .92fr; gap:48px; align-items:center}
+  .kick{display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:11px; letter-spacing:2.4px; text-transform:uppercase; color:var(--mag-ink); margin-bottom:24px;
+    background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-sm); padding:8px 14px; border-radius:999px}
+  .kick .d{width:7px;height:7px;border-radius:50%;background:var(--mag)}
+  h1{font-size:clamp(40px,6.2vw,68px); line-height:1.0; letter-spacing:-2.3px; margin:0 0 22px; font-weight:820}
+  h1 em{font-style:normal; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sub{font-size:clamp(17px,2.1vw,20px); color:var(--muted); max-width:31ch; margin:0 0 30px; line-height:1.5}
+  .metas{display:flex; flex-wrap:wrap; gap:10px}
+  .metapill{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--muted); background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-sm); padding:9px 14px; border-radius:11px}
+  .metapill b{color:var(--ink); font-weight:700}
+  .metapill .dot{width:7px;height:7px;border-radius:50%;background:var(--mag)}
+
+  /* HERO emblem (hub) */
+  .emblem{position:relative; width:100%; max-width:440px; margin-left:auto; aspect-ratio:1/1}
+  .emblem .lines{position:absolute; inset:0; width:100%; height:100%}
+  .nodecard{position:absolute; transform:translate(-50%,-50%); background:var(--panel); border:1px solid var(--line);
+    box-shadow:var(--sh-md); border-radius:15px; padding:11px 14px; display:flex; align-items:center; gap:10px; white-space:nowrap}
+  .nodecard .t{font-size:13px; font-weight:700; letter-spacing:-.2px}
+  .nodecard .s{font-family:var(--mono); font-size:10px; color:var(--faint)}
+  .nodecard .mini{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--mag-soft);color:var(--mag-ink);flex:none}
+  .nodecard .mini svg{width:17px;height:17px}
+  .core{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:150px; height:150px; border-radius:30px;
+    background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-lg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px}
+  .core .ring{position:absolute; inset:-9px; border-radius:38px; border:1px solid var(--mag-soft2)}
+  .core .ci{width:54px;height:54px;border-radius:15px;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:var(--sh-mag)}
+  .core .ci svg{width:28px;height:28px}
+  .core .cl{font-family:var(--mono); font-size:11px; letter-spacing:1.5px; color:var(--ink); font-weight:600}
+
+  /* SECTIONS */
+  section{padding:84px 0; border-bottom:1px solid var(--line)}
+  .ey{display:flex; align-items:center; gap:13px; margin-bottom:16px}
+  .ey .n{font-family:var(--mono); font-size:12px; color:var(--mag-ink); font-weight:700}
+  .ey .t{font-family:var(--mono); font-size:11px; letter-spacing:2.4px; text-transform:uppercase; color:var(--faint)}
+  .ey .ln{height:1px; flex:1; background:var(--line)}
+  h2{font-size:clamp(28px,4.2vw,44px); line-height:1.04; letter-spacing:-1.1px; margin:0 0 14px; font-weight:800; max-width:17ch}
+  h2 em{font-style:normal; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .cap{font-size:18px; color:var(--muted); max-width:56ch; margin:0}
+  .cap b{color:var(--ink); font-weight:650}
+
+  /* LAYER STACK */
+  .stack{margin-top:44px; display:flex; flex-direction:column; gap:0; max-width:760px}
+  .layer{display:flex; align-items:center; gap:18px; background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-md); border-radius:18px; padding:22px 24px}
+  .layer.top{border-color:var(--mag-soft2); background:linear-gradient(180deg,#fff, #fff5f9)}
+  .layer .lt{flex:1}
+  .layer .lt h4{margin:0; font-size:17px; letter-spacing:-.3px}
+  .layer .lt p{margin:4px 0 0; font-size:14px; color:var(--muted)}
+  .layer .tagcol{display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; max-width:230px}
+  .tg{font-family:var(--mono); font-size:11px; color:var(--muted); background:var(--panel2); border:1px solid var(--line); padding:4px 10px; border-radius:7px}
+  .tg.mag{background:var(--mag-soft); color:var(--mag-ink); border-color:var(--mag-soft2)}
+  .conn-v{height:46px; width:2px; margin:0 0 0 47px; background:linear-gradient(var(--mag),rgba(255,30,111,.15)); position:relative}
+  .conn-v .lbl{position:absolute; left:16px; top:50%; transform:translateY(-50%); font-family:var(--mono); font-size:11px; color:var(--mag-ink); white-space:nowrap}
+  .conn-v::after{content:"▾"; position:absolute; left:-5px; bottom:-2px; color:var(--mag); font-size:12px}
+
+  /* PIPELINE */
+  .pipe{margin-top:46px; display:grid; grid-template-columns:repeat(4,1fr); gap:0; align-items:start}
+  .pnode{display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; position:relative; padding:0 10px}
+  .pnode .pc{background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-md); border-radius:18px; width:88px;height:88px; display:grid; place-items:center}
+  .pnode.hero-node .pc{background:var(--grad); border:0; box-shadow:var(--sh-mag)}
+  .pnode .pc svg{width:34px;height:34px; color:var(--mag-ink)}
+  .pnode.hero-node .pc svg{color:#fff}
+  .pnode h4{margin:0; font-size:15.5px; letter-spacing:-.2px}
+  .pnode p{margin:-6px 0 0; font-size:13px; color:var(--muted)}
+  .pnode .cx{position:absolute; top:44px; right:-50%; width:100%; height:2px; background:repeating-linear-gradient(90deg,var(--line2) 0 6px,transparent 6px 12px); z-index:0}
+  .pnode:last-child .cx{display:none}
+  .pnode .pc{position:relative; z-index:1}
+  .pulse{position:absolute; top:40px; left:50%; width:9px;height:9px;border-radius:50%; background:var(--mag); box-shadow:0 0 0 4px var(--mag-soft); z-index:2}
+
+  /* RUNTIME MAP */
+  .rmap{margin-top:46px; display:flex; flex-wrap:wrap; align-items:center; gap:18px}
+  .rnode{background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-md); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; min-width:0}
+  .rnode .t{display:block; font-size:14.5px; font-weight:700; letter-spacing:-.2px; line-height:1.2}
+  .rnode .s{display:block; font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-top:3px}
+  .rgroup{display:flex; align-items:center; gap:20px; flex:1; min-width:280px}
+  .rarrow{color:var(--mag); display:grid; place-items:center}
+  .rarrow svg{width:26px;height:26px}
+  .hub{background:var(--grad); color:#fff; border:0; box-shadow:var(--sh-mag); border-radius:18px; padding:20px 22px; text-align:center}
+  .hub .hc{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.18);display:grid;place-items:center;margin:0 auto 10px}
+  .hub .hc svg{width:26px;height:26px;color:#fff}
+  .hub .t{font-size:16px;font-weight:800}
+  .hub .s{font-family:var(--mono); font-size:10.5px; opacity:.9; margin-top:3px}
+  .leaf{display:flex; flex-direction:column; gap:10px}
+  .leafrow{display:flex; align-items:center; gap:11px; background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-sm); border-radius:12px; padding:10px 14px}
+  .leafrow .d{width:8px;height:8px;border-radius:50%;background:var(--mag);flex:none}
+  .leafrow .t{font-family:var(--mono); font-size:12.5px; font-weight:600}
+  .rnote{margin-top:22px; font-size:14px; color:var(--muted)}
+  .rnote b{color:var(--ink)}
+
+  /* TRUST metaphor */
+  .duo{margin-top:46px; display:grid; grid-template-columns:1fr auto 1fr; gap:0; align-items:stretch}
+  .panel{background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-md); border-radius:22px; padding:34px; text-align:center; display:flex; flex-direction:column; align-items:center}
+  .panel.open{background:linear-gradient(180deg,#fff,#fff5f9); border-color:var(--mag-soft2)}
+  .panel .big{width:92px;height:92px;border-radius:24px; display:grid; place-items:center; margin-bottom:20px}
+  .panel.lock .big{background:#fff; border:1px solid var(--line); box-shadow:var(--sh-md); color:var(--part)}
+  .panel.open .big{background:var(--grad); color:#fff; box-shadow:var(--sh-mag)}
+  .panel .big svg{width:44px;height:44px}
+  .panel .ph{font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px}
+  .panel.lock .ph{color:var(--part)} .panel.open .ph{color:var(--mag-ink)}
+  .panel .pp{margin:0; font-size:14.5px; color:var(--muted)}
+  .panel .pp b{color:var(--ink)}
+  .vs{display:grid; place-items:center; padding:0 22px}
+  .vs span{font-family:var(--mono); font-size:12px; color:var(--faint); background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-sm); width:46px;height:46px;border-radius:50%; display:grid; place-items:center}
+  .verdict{margin:34px auto 0; text-align:center; font-size:clamp(19px,2.6vw,25px); font-weight:800; letter-spacing:-.5px; max-width:24ch}
+  .verdict em{font-style:normal; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+  /* 3 plugins */
+  .cards3{margin-top:46px; display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .pcard{background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-md); border-radius:20px; padding:28px 26px; transition:transform .22s ease, box-shadow .22s ease}
+  .pcard:hover{transform:translateY(-4px); box-shadow:var(--sh-lg)}
+  .pcard .nm{font-family:var(--mono); font-size:14px; color:var(--ink); font-weight:700; margin:16px 0 2px}
+  .pcard .role{font-family:var(--mono); font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:var(--mag-ink); margin-bottom:12px}
+  .pcard p{margin:0; font-size:14px; color:var(--muted); line-height:1.5}
+
+  /* steps */
+  .steps3{margin-top:46px; display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .scard{position:relative; background:var(--panel); border:1px solid var(--line); box-shadow:var(--sh-md); border-radius:20px; padding:28px 26px; overflow:hidden; transition:transform .22s ease, box-shadow .22s ease}
+  .scard:hover{transform:translateY(-4px); box-shadow:var(--sh-lg)}
+  .scard .sn{position:absolute; top:20px; right:24px; font-family:var(--mono); font-size:46px; font-weight:800; line-height:1;
+    background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; opacity:.22}
+  .scard h4{margin:16px 0 6px; font-size:17px; letter-spacing:-.3px}
+  .scard p{margin:0; font-size:14px; color:var(--muted)}
+  .spill{display:inline-block; font-family:var(--mono); font-size:10.5px; padding:3px 9px; border-radius:6px; font-weight:600; margin-top:12px; background:rgba(180,83,11,.12); color:var(--part)}
+
+  footer{padding:56px 0 84px; color:var(--faint); font-size:13px}
+  footer .wrap{display:flex; flex-wrap:wrap; gap:24px; justify-content:space-between; align-items:flex-end}
+  footer .big{font-family:var(--mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--mag-ink); margin-bottom:9px}
+  footer .mono{color:var(--muted)}
+
+  .js .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1; transform:none}
+  @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.pulse{display:none}}
+  @media print{.js .reveal{opacity:1!important;transform:none!important}}
+
+  @media(max-width:900px){
+    .hgrid{grid-template-columns:1fr; gap:40px}
+    .sub{max-width:none}
+    .emblem{margin:0 auto; max-width:380px}
+  }
+  @media(max-width:720px){
+    .wrap{padding:0 20px}
+    .pipe{grid-template-columns:1fr; gap:14px}
+    .pnode{flex-direction:row; justify-content:flex-start; text-align:left; gap:16px}
+    .pnode .cx{display:none} .pulse{display:none}
+    .pnode p{margin-top:2px}
+    .rmap{flex-direction:column; align-items:stretch; gap:14px}
+    .rgroup{flex-direction:column; align-items:stretch; min-width:0}
+    .rarrow{transform:rotate(90deg)}
+    .cards3,.steps3{grid-template-columns:1fr}
+    .duo{grid-template-columns:1fr; gap:14px} .vs{transform:rotate(90deg); padding:6px 0}
+    .layer .tagcol{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="d"></span>GOGGLES.3 // PLUGINS</div>
+    <div class="links">
+      <a href="#idea">la idea</a>
+      <a href="#instala">instalación</a>
+      <a href="#arranca">cómo arrancan</a>
+      <a href="#firma">la clave</a>
+      <a href="#tres">los 3</a>
+      <a href="#propio">el tuyo</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="hgrid">
+      <div class="reveal">
+        <span class="kick"><span class="d"></span>Ingeniería inversa · hardware propio</span>
+        <h1>Así se instalan <em>plugins</em> en las DJI&nbsp;Goggles&nbsp;3</h1>
+        <p class="sub">Cómo entran, cómo arrancan dentro de las gafas y qué hace falta para crear el tuyo — contado con diagramas, no con jerga.</p>
+        <div class="metas">
+          <span class="metapill"><span class="dot"></span><b>3</b>&nbsp;plugins analizados</span>
+          <span class="metapill"><span class="dot"></span>dump&nbsp;<b>3.9&nbsp;GB</b></span>
+          <span class="metapill"><span class="dot"></span>verificado en&nbsp;<b>binario</b></span>
+        </div>
+      </div>
+
+      <div class="reveal" aria-hidden="true">
+        <div class="emblem">
+          <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FF3B82"/><stop offset="1" stop-color="#E20B5B"/></linearGradient></defs>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,30,111,.14)" stroke-width=".5"/>
+            <line x1="50" y1="50" x2="50" y2="13" stroke="url(#g)" stroke-width=".8"/>
+            <line x1="50" y1="50" x2="16" y2="83" stroke="url(#g)" stroke-width=".8"/>
+            <line x1="50" y1="50" x2="84" y2="83" stroke="url(#g)" stroke-width=".8"/>
+          </svg>
+          <div class="core">
+            <span class="ring"></span>
+            <span class="ci"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2m0-20v2m5 16v2m0-20v2M2 12h2m-2 5h2M2 7h2m16 5h2m-2 5h2M20 7h2M7 20v2M7 2v2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></svg></span>
+            <span class="cl">GOGGLES 3</span>
+          </div>
+          <div class="nodecard" style="left:50%;top:9%">
+            <span class="mini"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6"/></svg></span>
+            <span><span class="t">font-engine</span><br><span class="s">texto · OSD</span></span>
+          </div>
+          <div class="nodecard" style="left:15%;top:84%">
+            <span class="mini"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+            <span><span class="t">goggles-ui</span><br><span class="s">menús</span></span>
+          </div>
+          <div class="nodecard" style="left:85%;top:84%">
+            <span class="mini"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.247 7.761a6 6 0 0 1 0 8.478m2.828-11.306a10 10 0 0 1 0 14.134m-14.15 0a10 10 0 0 1 0-14.134m2.828 11.306a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg></span>
+            <span><span class="t">analog-video</span><br><span class="s">radio RF</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="idea">
+  <div class="wrap">
+    <div class="ey reveal"><span class="n">01</span><span class="t">La idea en 10 segundos</span><span class="ln"></span></div>
+    <h2 class="reveal">Se montan <em>encima</em>, no reemplazan</h2>
+    <p class="cap reveal">Las gafas ya traen de fábrica el software que dibuja la pantalla y procesa el vídeo. Un plugin <b>no cambia eso</b>: se cuela dentro al arrancar y le añade cosas, reutilizando lo que las gafas ya saben hacer.</p>
+
+    <div class="stack">
+      <div class="layer top reveal">
+        <span class="chip tint"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474a2.5 2.5 0 1 1 3.014 3.015a1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474a2.5 2.5 0 1 0-3.014 3.015a1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474a2.5 2.5 0 1 1-3.014-3.015a1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474a2.5 2.5 0 1 0 3.014-3.015a1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></span>
+        <div class="lt"><h4>Tus añadidos · plugins</h4><p>Menús nuevos, fuentes y OSD, vídeo analógico.</p></div>
+        <div class="tagcol"><span class="tg mag">font-engine</span><span class="tg mag">goggles-ui</span><span class="tg mag">analog-video</span></div>
+      </div>
+      <div class="conn-v reveal"><span class="lbl">se inyectan al arrancar</span></div>
+      <div class="layer reveal">
+        <span class="chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span>
+        <div class="lt"><h4>Software de fábrica (DJI)</h4><p>Motor gráfico, pipeline de vídeo y servicios del sistema.</p></div>
+        <div class="tagcol"><span class="tg">intacto</span></div>
+      </div>
+      <div class="conn-v reveal" style="background:linear-gradient(var(--line2),transparent)"><span class="lbl" style="color:var(--faint)">corre sobre</span></div>
+      <div class="layer reveal">
+        <span class="chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2m0-20v2m5 16v2m0-20v2M2 12h2m-2 5h2M2 7h2m16 5h2m-2 5h2M20 7h2M7 20v2M7 2v2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></svg></span>
+        <div class="lt"><h4>Hardware · Android embebido</h4><p>Exynos 9810, pantalla y radio.</p></div>
+        <div class="tagcol"><span class="tg">aarch64</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="instala">
+  <div class="wrap">
+    <div class="ey reveal"><span class="n">02</span><span class="t">Cómo llegan</span><span class="ln"></span></div>
+    <h2 class="reveal">Un paquete cifrado que las gafas abren solas</h2>
+    <p class="cap reveal">La app de escritorio manda un paquete <b>sellado</b>. Dentro, un chip de seguridad comprueba que es auténtico, lo descifra y coloca los archivos. Toda la protección vive <b>aquí, en la entrega</b>.</p>
+
+    <div class="pipe reveal">
+      <div class="pnode">
+        <div class="cx"></div>
+        <div class="pc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zm1 .27V12"/><path d="M3.29 7L12 12l8.71-5M7.5 4.27l9 5.15"/></svg></div>
+        <span class="pulse"></span>
+        <h4>Paquete</h4><p>cifrado y sellado</p>
+      </div>
+      <div class="pnode hero-node">
+        <div class="cx"></div>
+        <div class="pc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></svg></div>
+        <h4>Chip seguro</h4><p>lo autentica</p>
+      </div>
+      <div class="pnode">
+        <div class="cx"></div>
+        <div class="pc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <span class="pulse"></span>
+        <h4>Instala</h4><p>y prepara todo</p>
+      </div>
+      <div class="pnode">
+        <div class="pc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h4>Listo</h4><p>archivos en claro</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="arranca">
+  <div class="wrap">
+    <div class="ey reveal"><span class="n">03</span><span class="t">Cómo arrancan dentro</span><span class="ln"></span></div>
+    <h2 class="reveal">Al encender, cada plugin se engancha solo</h2>
+    <p class="cap reveal">Cuando las gafas arrancan, una pieza intermedia carga los plugins de una <b>lista</b> y los conecta a un <b>coordinador central</b>. Desde ahí añaden menús o modifican lo que se dibuja.</p>
+
+    <div class="rmap reveal">
+      <div class="rnode">
+        <span class="chip tint"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2m0-20v2m5 16v2m0-20v2M2 12h2m-2 5h2M2 7h2m16 5h2m-2 5h2M20 7h2M7 20v2M7 2v2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></svg></span>
+        <span><span class="t">Arranque</span><span class="s">del sistema</span></span>
+      </div>
+      <div class="rarrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7l-7 7"/></svg></div>
+      <div class="rnode">
+        <span class="chip tint"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5m3-9V2m2 6a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1zM9 8V2"/></svg></span>
+        <span><span class="t">Cargador</span><span class="s">abre los .so del plan</span></span>
+      </div>
+      <div class="rarrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7l-7 7"/></svg></div>
+      <div class="rgroup">
+        <div class="hub">
+          <span class="hc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.586 5.414l-5.172 5.172m13.172 2.828l-5.172 5.172M6 12h12"/><circle cx="12" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/></svg></span>
+          <span class="t">coordinador</span>
+          <span class="s">registra comandos</span>
+        </div>
+        <div class="leaf">
+          <div class="leafrow"><span class="d"></span><span class="t">plugin</span></div>
+          <div class="leafrow"><span class="d"></span><span class="t">plugin</span></div>
+          <div class="leafrow"><span class="d"></span><span class="t">plugin</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="rnote reveal">Cada plugin puede <b>interceptar</b> lo que el firmware va a dibujar y meter lo suyo — sin tocar el binario original.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="firma">
+  <div class="wrap">
+    <div class="ey reveal"><span class="n">04</span><span class="t">El hallazgo clave</span><span class="ln"></span></div>
+    <h2 class="reveal">El candado está en la puerta, no en los estantes</h2>
+    <p class="cap reveal">Para <b>entrar</b> (instalar) hay un muro criptográfico fuerte. Pero una vez dentro, al <b>cargar</b> un plugin, nadie vuelve a comprobar nada. Por eso los plugins no necesitan ir firmados.</p>
+
+    <div class="duo reveal">
+      <div class="panel lock">
+        <div class="big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="ph">Al instalar</div>
+        <p class="pp">Paquete sellado + chip seguro atado al equipo. <b style="color:var(--part)">Muro duro.</b></p>
+      </div>
+      <div class="vs"><span>vs</span></div>
+      <div class="panel open">
+        <div class="big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474a2.5 2.5 0 1 1 3.014 3.015a1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474a2.5 2.5 0 1 0-3.014 3.015a1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474a2.5 2.5 0 1 1-3.014-3.015a1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474a2.5 2.5 0 1 0 3.014-3.015a1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></div>
+        <div class="ph">Al cargar</div>
+        <p class="pp">Solo mira compatibilidad. <b style="color:var(--mag-ink)">Ningún plugin se firma.</b></p>
+      </div>
+    </div>
+    <p class="verdict reveal">Añadir un plugin propio <em>no requiere firmar nada</em>.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="tres">
+  <div class="wrap">
+    <div class="ey reveal"><span class="n">05</span><span class="t">Los que ya vienen</span><span class="ln"></span></div>
+    <h2 class="reveal">Tres plugins, tres cosas distintas</h2>
+    <p class="cap reveal">El catálogo real instalado, analizado uno por uno. Juntos muestran todo lo que un plugin puede hacer.</p>
+
+    <div class="cards3">
+      <div class="pcard reveal">
+        <span class="chip grad lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6"/></svg></span>
+        <div class="nm">font-engine</div><div class="role">la plantilla</div>
+        <p>Dibuja el texto y el OSD del FPV. Es el ejemplo más limpio de cómo se construye un plugin.</p>
+      </div>
+      <div class="pcard reveal">
+        <span class="chip grad lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+        <div class="nm">goggles-ui</div><div class="role">la interfaz</div>
+        <p>Los menús de las gafas. <b style="color:var(--ink)">Ofrece una API</b> para que otros plugins añadan su propio menú.</p>
+      </div>
+      <div class="pcard reveal">
+        <span class="chip grad lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.247 7.761a6 6 0 0 1 0 8.478m2.828-11.306a10 10 0 0 1 0 14.134m-14.15 0a10 10 0 0 1 0-14.134m2.828 11.306a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <div class="nm">analog-video</div><div class="role">el ambicioso</div>
+        <p>Recibe vídeo analógico: habla con el módem de radio y lo decodifica con su propio procesador.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="propio">
+  <div class="wrap">
+    <div class="ey reveal"><span class="n">06</span><span class="t">Crear el tuyo</span><span class="ln"></span></div>
+    <h2 class="reveal">Tu propio plugin, en tres pasos</h2>
+    <p class="cap reveal">Con todo lo anterior entendido, el camino para uno propio es directo. Solo queda probarlo en las gafas de verdad.</p>
+
+    <div class="steps3">
+      <div class="scard reveal">
+        <span class="sn">1</span>
+        <span class="chip tint lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5m-10 4.5L8 15l2 2.5m4-5l2 2.5l-2 2.5"/></svg></span>
+        <h4>Escribirlo</h4>
+        <p>Un módulo pequeño siguiendo la plantilla que ya tenemos de font-engine.</p>
+      </div>
+      <div class="scard reveal">
+        <span class="sn">2</span>
+        <span class="chip tint lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Zm0 11a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1ZM3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/></svg></span>
+        <h4>Colocarlo</h4>
+        <p>Dejar el archivo en su carpeta y añadir su nombre a la lista de carga.</p>
+      </div>
+      <div class="scard reveal">
+        <span class="sn">3</span>
+        <span class="chip tint lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474a2.5 2.5 0 1 1 3.014 3.015a1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474a2.5 2.5 0 1 0-3.014 3.015a1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474a2.5 2.5 0 1 1-3.014-3.015a1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474a2.5 2.5 0 1 0 3.014-3.015a1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></span>
+        <h4>Aparece</h4>
+        <p>Al reiniciar, se carga solo y puede mostrar su menú propio.</p>
+        <span class="spill">validación en vivo pendiente</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="big">DJI Goggles 3 · e3t_zv902</div>
+      <div class="mono">Investigación de interoperabilidad sobre hardware propio</div>
+    </div>
+    <div class="mono" style="text-align:right">dump 2026-12-04 · verificado contra binario</div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    document.documentElement.classList.add('js');
+    var els=[].slice.call(document.querySelectorAll('.reveal'));
+    var all=function(){els.forEach(function(e){e.classList.add('in')})};
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(reduce||!('IntersectionObserver'in window)){all();return;}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -8% 0px'});
+    els.forEach(function(e){io.observe(e)});
+    setTimeout(all,2800); window.addEventListener('beforeprint',all);
+  })();
+</script>
+</body>
+</html>

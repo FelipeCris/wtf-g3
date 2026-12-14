@@ -1,0 +1,9 @@
+{
+  "id": "analog-source",
+  "name": "WTFG3 Analog source card",
+  "version": "0.1.0",
+  "so": "mod_analog_source.so",
+  "type": "hook",
+  "default": false,
+  "note": "Adds an WTFG3 Analog card to Status > Switch on DJI Goggles 3 fw 01.00.1600 / build 38460. Confirm publishes analog to menu.cmd. Cancel or return to stock publishes close. Boot opt-in: /data/local/tmp/wtfg3/analog-source-on."
+}

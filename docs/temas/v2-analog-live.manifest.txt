@@ -1,0 +1,11 @@
+# v2-analog-live — volcado en vivo del framework (G3 v2, analógico activo, pluginloaderd congelado)
+# fecha: 2026-12-11 | metodo: ADB root + watchdog congelado | origen: captures/v2-analog-live-20261211/ (IGNORADA por git)
+# estado capturado: modo analogico ACTIVO (the third-party framework-analog-host vivo), command service (pluginloaderd) congelado
+# the third-party framework tree: 448 archivos, 292M
+# sockets omitidos (esperado): run/analog-control.sock, run/control.sock
+## sha256 de artefactos clave:
+3815cbfde5a89a1d7429e424a3c83e9d70ba227f90a75103e70ff683384f6533 *the third-party framework/var/log/goggles-ui.log
+8ca7d75c2242119f19d8c106aa774f963a80905b7b40d60feba253a65b709a84 *the third-party framework/var/log/analog-session.log
+e96f0691bc79ee75cd80648ea668ec547c346abe979f3ab35735ec5347da9116 *the third-party framework/var/state/runtime/analog-video
+17cbf2103a6a008e85b5063f264de1687a4edf385dc9d5147e5dc776e43e8fa4 *analog_proc_maps.txt
+1da0591bfcfeb38ae9784f068d513c4751218c485f826631101676aecd26e516 *meta_ps.txt

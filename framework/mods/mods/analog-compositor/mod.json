@@ -1,0 +1,9 @@
+{
+  "id": "analog-compositor",
+  "name": "WTFG3 Analog canvas compositor (G3)",
+  "version": "0.1.0",
+  "so": "mod_analog_compositor.so",
+  "type": "app",
+  "default": false,
+  "note": "DJI Goggles 3 fw 01.00.1600 / build 38460 only (gate: libduml_hal.so, libdisp_eng.so and libew_gls.so build-ids, ioctl words, GOT slot checks). While /data/local/tmp/wtfg3/analog-on exists, supports mode=gui|plane|plane-punch: gui (default) draws sdr-canvas.bin into the GUI frame pushed to GRAPH0 via a pass-through GOT hook on duss_hal_display_push_frame (layout=window 2x or full 3x); plane uses its own VOP plane (order 0 under GRAPH0); plane-punch uses VIDEO0 at order 0 and punches the EW disconnect background (DuBackgroundBackgroundImage) in GRAPH0 to alpha 0 from the GUI thread, restoring it on exit. Plane pixel format: fmt=auto|argb|nv12 (auto = nv12 in plane-punch, validated with 2048-byte rows; argb in plane). Without analog-on the hook only forwards and the mod touches no /dev/input and no display. Boot opt-in: /data/local/tmp/wtfg3/analog-compositor-on. Optional analog-compositor.conf (mode, layout, fmt, order, plane, aspect, peek, peek_ms, release, stale_ms, frame_ms). In plane-punch, source=file (default) or source=test (memory-only animated bars); test_fps=60 by default or 0 for uncapped."
+}

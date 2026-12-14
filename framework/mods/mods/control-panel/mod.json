@@ -1,0 +1,9 @@
+{
+  "id": "control-panel",
+  "name": "G3 control panel prototype",
+  "version": "0.3.1",
+  "so": "mod_control_panel.so",
+  "type": "app",
+  "default": false,
+  "note": "Right-edge native menu for G3 1400/1600 built from stock DJI menu classes: an icon bar (Plugins, Settings, Info; Level2Menu, IconTextMenuItem, RegularFocusRing) with up to two panels cascading to the left (LabelMenuItem rows, stock switch rows DuThemedControlsSwitchMenuItem). 5D left opens only on a clean stock UI (root focus on DuOSDView, which also covers DJI menus, drawers, dialogs and hints; an unreadable focus keeps the key with stock); left/centre enter a '<' row, centre toggles a switch, right/Back go back and close from the bar; consumed 5D presses play the stock click unless Panel sounds is off. Settings in /data/local/tmp/wtfg3/control-panel.settings (own A/B slots, Adler-32), plugin start flags /data/local/tmp/wtfg3/<mod>-on written off the GUI thread. Without the cascade classes the bar falls back to the v0.2.2 list. Startup opt-in: /data/local/tmp/wtfg3/control-panel-on; force open once with /data/local/tmp/wtfg3/control-panel-open. The drawer scan is an optional diagnostic since v0.3.1: off by default, enabled with /data/local/tmp/wtfg3/control-panel-scan-on, never run while the panel is attached, and never required to open."
+}

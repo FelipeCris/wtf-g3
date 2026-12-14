@@ -1,0 +1,14 @@
+; Plantilla de config del simulador TRACE32 (PBI=SIM, sin hardware ni licencia).
+; Sustituir __TRACE32_SYS__ por la carpeta 'files' del arbol TRACE32 extraido
+; (p.ej. <CEVA_ROOT>\TRACE32\files) y __TMP__ por una carpeta temporal.
+OS=
+SYS=__TRACE32_SYS__
+TMP=__TMP__
+ID=T32CEVASIM
+
+PBI=SIM
+
+SCREEN=
+HEADER=TRACE32 Sim CEVA
+
+PRINTER=WINDOWS
