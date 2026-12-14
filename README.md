@@ -49,8 +49,6 @@ and methods. See *Provenance* below.
   ±1 LSB, ~96% exact) and its generator.
 - `test_fm_cvbs.c`, `test_fm_synth.h`, `fms1_cvbs_offline.c` — **synthetic** NTSC/PAL test harness
   with PSNR/NCC/hsync/color metrics and an offline driver.
-- `s2_usb_stream.{c,h}`, `s2_ring.h`, `test_s2_usb_stream.c` — asynchronous usbfs
-  (`SUBMITURB`/`REAPURB`) reader + lossless SPSC ring, for streaming modem samples to the AP.
 
 ## Quick start
 
@@ -61,10 +59,6 @@ python scripts/sparrow2_imh_inspect.py --selftest
 # 2) Build & run the FM->CVBS measurement harness (synthetic vectors):
 cc -O2 -o test_fm_cvbs framework/sdr/test_fm_cvbs.c framework/sdr/fm_cvbs_demod.c
 ./test_fm_cvbs
-
-# 3) Build & run the USB stream / ring self-test:
-cc -O2 -o test_s2_usb_stream framework/sdr/test_s2_usb_stream.c framework/sdr/s2_usb_stream.c
-./test_s2_usb_stream
 ```
 
 To fingerprint a profile you need a dump of **your own** Goggles 3 modem images

@@ -55,24 +55,22 @@ imágenes; el parser es nuestro. No hay nada del framework de terceros.
 
 ---
 
-## M2 · Capturar la salida continua del módem por USB sin pérdidas  ✅
+## M2 · Capturar la salida continua del módem por USB sin pérdidas  🟡
 
 **Pregunta que responde:** ¿cómo subo al AP (Linux) el flujo continuo de muestras del módem sin
 perder bytes, para luego demodular?
 
-**Herramienta nuestra:** [`framework/sdr/s2_usb_stream.{c,h}`](../framework/sdr/s2_usb_stream.c)
-+ [`s2_ring.h`](../framework/sdr/s2_ring.h) (lector usbfs asíncrono `SUBMITURB`/`REAPURB` +
-anillo SPSC sin pérdidas silenciosas; `test_s2_usb_stream.c` lo prueba en host). Genérico: no sabe
-nada del contenido, solo mueve bytes de un endpoint a un anillo.
+**Método:** un lector usbfs asíncrono (`SUBMITURB`/`REAPURB`) volcando a un anillo SPSC sin
+pérdidas silenciosas; apuntas el lector al endpoint del módem y vuelcas el anillo a un
+consumidor. En host se verifica el transporte y el anillo a GB/s.
 
-**Procedimiento (host de prueba):**
-```sh
-cc -O2 -o test_s2_usb_stream framework/sdr/test_s2_usb_stream.c framework/sdr/s2_usb_stream.c
-./test_s2_usb_stream        # verifica el transporte y el anillo a GB/s
-```
-En dispositivo, apuntas el lector al endpoint del módem y vuelcas el anillo a un fichero/consumidor.
+**Herramienta nuestra (`s2_usb_stream.{c,h}` + `s2_ring.h`): no incluida en este repo todavía.**
+Nuestra implementación va acoplada al protocolo de cable de nuestro AP hook (aún no publicado,
+pendiente de separar el linaje OpenDJI/MIT), así que se publicará junto con el hook. Disponible
+bajo petición. El método de arriba lo puedes reimplementar con usbfs genérico.
 
-**Clean-room:** transporte genérico sobre usbfs; aplicable a cualquier endpoint. Nada del tercero.
+**Clean-room:** el transporte en sí es genérico sobre usbfs; lo que se retiene es solo el
+acoplamiento al protocolo del hook no publicado.
 
 ---
 
@@ -147,11 +145,11 @@ capturas vienen de un dispositivo de terceros; el mantenedor puede cerrar el laz
 
 ## Resumen de qué es directamente publicable vs. qué revisar
 
-- **✅ publicable y replicable tal cual:** M1 (perfil/#99), M2 (transporte USB), M5 (medición
+- **✅ publicable y replicable tal cual (incluido en este repo):** M1 (perfil/#99) y M5 (medición
   FM→CVBS/#170). Son nuestras herramientas + método; el lector reproduce en su G3.
-- **🟡 publicar como *método + herramienta nuestra*, regenerando la observación en el equipo del
-  lector:** M3 (formato de muestras) y M4 (tap IQ/MRC). Se aporta el *cómo mirar* y *nuestro
-  parser/MRC*; el *layout/dirección* los confirma el mantenedor desde su propia captura. Confirmar
-  procedencia/licencia (OpenDJI MIT en el MRC) antes de marcarlos ✅.
+- **🟡 método publicado, herramienta aún no incluida:** M2 (transporte USB, acoplado al protocolo
+  del hook no publicado), M3 (formato de muestras) y M4 (tap IQ/MRC). Se publica el *cómo mirar*;
+  la herramienta sale junto con el hook / tras separar el linaje OpenDJI/MIT. Disponible bajo
+  petición.
 - **⛔ no se publica:** ningún byte/volcado del firmware del tercero ni código derivado de su binario.
   No hace falta para replicar: el método lo regenera en el dispositivo del lector.
